@@ -1,0 +1,85 @@
+<p align="center"><img src="assets/boxsentry-512.png" width="128" alt="BoxSentry"></p>
+
+<h1 align="center">BoxSentry Android</h1>
+
+<p align="center"><a href="README.md">Italiano</a> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <b>Deutsch</b></p>
+
+**Sicherheits- und Datenschutzprüfung für Android**, native App in Kotlin und Jetpack Compose. Ein Projekt von [Marco's Box](https://www.marcosbox.com). Es ist die Telefonversion von [BoxSentry für Computer](https://github.com/marcogiannini/boxsentry).
+
+BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Netzwerk), **Apps**, **Identität** und **Werkzeuge**. Zu jedem Problem erklärt es, **wie man es behebt**, und ändert nie selbst etwas.
+
+**Sprachen:** Italienisch, Englisch, Französisch, Deutsch und Spanisch. Die App folgt der Android-Sprache; ab Android 13 lässt sie sich nur für BoxSentry unter Einstellungen → Apps → BoxSentry → Sprache wählen.
+
+## Was geprüft wird
+
+### Telefon
+- Datum der Sicherheitspatches und ob die Android-Version noch unterstützt wird
+- Displaysperre und Speicherverschlüsselung
+- USB-Debugging und Entwickleroptionen
+- gerootete Telefone
+
+### Netzwerk
+- offenes WLAN oder WEP
+- privates DNS und VPN
+- DNS, das Antworten fälscht
+- offene Ports und bekannte Schwachstellen deiner öffentlichen IP über Shodan InternetDB (nur im WLAN ohne VPN)
+
+### Apps
+- Apps mit aktivierter Bedienungshilfe
+- Geräteadministratoren
+- Apps, die Benachrichtigungen oder SMS lesen
+- außerhalb der Stores installierte und sehr alte Apps
+- die Schwere steigt, wenn eine App mit gefährlichen Berechtigungen nicht aus einem Store stammt
+
+### Identität
+- E-Mail in Datenlecks (XposedOrNot und LeakCheck)
+- gestohlene Passwörter über Have I Been Pwned: nur die ersten 5 Zeichen des SHA-1-Hashes verlassen das Telefon (k-Anonymität)
+
+### Werkzeuge
+- Prüfung verdächtiger Links, auch über **Teilen** aus WhatsApp, SMS, E-Mail oder Browser: nachgeahmte Marken, ähnliche Namen, Buchstaben anderer Alphabete, IP-Adressen, „@“ im Link, gekürzte Links, Alter der Domain (RDAP) und Phishing-Listen. Die Seite wird nie geöffnet
+- Passwort- und Passphrase-Generator (EFF-Liste)
+- sucht Fotos mit GPS-Standort in der Galerie und entfernt nur die Koordinaten
+
+## Installation
+
+Lade `BoxSentry-…-android.apk` aus den [Releases](https://github.com/marcogiannini/boxsentry-android/releases) herunter und öffne sie auf dem Telefon (Android 8.0 oder neuer). Mit der Datei `SHA256SUMS` lässt sich der Download prüfen.
+
+Die App wird auch auf **F-Droid** veröffentlicht.
+
+## Berechtigungen
+
+- **Internet und Netzwerkstatus**: für die Netzwerkprüfungen und Online-Dienste
+- **Liste der installierten Apps** (`QUERY_ALL_PACKAGES`): um Apps mit gefährlichen Berechtigungen zu finden
+- **Fotos und Standort in Fotos**: nur bei der GPS-Fotosuche angefragt
+
+## Datenschutz
+
+Keine Konten, keine Werbung, keine Nutzungsstatistiken. Telefon- und App-Prüfungen bleiben auf dem Telefon. Nur die E-Mail-Suche, die Passwortprüfung (nur der Anfang des Hashes), die Link-Prüfung und im WLAN ohne VPN die Port-Prüfung deiner öffentlichen IP kontaktieren externe Dienste.
+
+## Aus dem Quellcode bauen
+
+Benötigt werden JDK 17 und das Android SDK (Plattform 35).
+
+```sh
+./gradlew :app:testDebugUnitTest :app:assembleRelease
+```
+
+## Signierung der APK
+
+Releases werden von der GitHub Action mit einem Schlüssel aus den Repository-Secrets signiert: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` und `ANDROID_KEY_PASSWORD`. Ohne sie wird die APK mit einem Debug-Schlüssel signiert und keine Release veröffentlicht. Bewahre eine Sicherung des Schlüssels auf: Ohne denselben Schlüssel lässt Android kein Update der installierten App zu.
+
+## Neue Versionen
+
+Ändere `versionName` und `versionCode` in `app/build.gradle.kts` und lege die Notizen in `.github/release-notes/vX.Y.Z.md` an: Die GitHub Action erstellt Tag und Release.
+
+## Danksagung
+
+Genutzte Dienste: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. Die Wortliste ist die [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation).
+
+## Hinweis
+
+BoxSentry führt grundlegende Prüfungen durch und gibt Ratschläge: Es ist kein Virenscanner und garantiert nicht, dass das Telefon sicher ist.
+
+## Lizenz
+
+[MIT](LICENSE) © Marco Giannini

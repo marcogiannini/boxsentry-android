@@ -1,0 +1,227 @@
+package com.marcosbox.boxsentry.ui
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.provider.MediaStore
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Phone
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.marcosbox.boxsentry.R
+
+/** Versione dell'avviso: se cambia il testo, va riaccettato. */
+private const val DISCLAIMER_VERSION = 1
+
+class MainActivity : ComponentActivity() {
+    private val vm: MainViewModel by viewModels()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) handleShare(intent)
+        setContent { BoxSentryTheme { App(vm) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleShare(intent)
+    }
+
+    private fun handleShare(intent: Intent?) {
+        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
+            intent.getStringExtra(Intent.EXTRA_TEXT)?.let { vm.shared(it) }
+        }
+    }
+}
+
+private fun photoPermissions(): Array<String> = buildList {
+    add(if (Build.VERSION.SDK_INT >= 33) Manifest.permission.READ_MEDIA_IMAGES else Manifest.permission.READ_EXTERNAL_STORAGE)
+    if (Build.VERSION.SDK_INT >= 29) add(Manifest.permission.ACCESS_MEDIA_LOCATION)
+}.toTypedArray()
+
+private fun hasPhotoAccess(ctx: Context): Boolean {
+    val read = if (Build.VERSION.SDK_INT >= 33) {
+        ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED ||
+            (Build.VERSION.SDK_INT >= 34 && ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) == PackageManager.PERMISSION_GRANTED)
+    } else {
+        ContextCompat.checkSelfPermission(ctx, Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+    }
+    return read
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun App(vm: MainViewModel) {
+    val s by vm.state.collectAsState()
+    val ctx = LocalContext.current
+    val prefs = remember { ctx.getSharedPreferences("boxsentry", Context.MODE_PRIVATE) }
+    var accepted by remember { mutableStateOf(prefs.getInt("disclaimer", 0) >= DISCLAIMER_VERSION) }
+    var photoDenied by remember { mutableStateOf(false) }
+
+    val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (hasPhotoAccess(ctx)) vm.scanPhotos() else photoDenied = true
+    }
+    var pending by remember { mutableStateOf(emptyList<android.net.Uri>()) }
+    val writeLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { r ->
+        if (r.resultCode == Activity.RESULT_OK) vm.removeGps(pending)
+    }
+
+    BackHandler(enabled = s.tab != Tab.HOME) { vm.select(Tab.HOME) }
+
+    if (!accepted) {
+        AlertDialog(
+            onDismissRequest = {},
+            title = { Text(stringResource(R.string.disclaimer_title)) },
+            text = { Text(stringResource(R.string.disclaimer_text), modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = {
+                Button(onClick = {
+                    prefs.edit().putInt("disclaimer", DISCLAIMER_VERSION).apply()
+                    accepted = true
+                }) { Text(stringResource(R.string.disclaimer_accept)) }
+            },
+            dismissButton = { TextButton(onClick = { (ctx as? Activity)?.finish() }) { Text(stringResource(R.string.disclaimer_exit)) } },
+        )
+    }
+    if (photoDenied) {
+        AlertDialog(
+            onDismissRequest = { photoDenied = false },
+            text = { Text(stringResource(R.string.photos_denied)) },
+            confirmButton = { TextButton(onClick = { photoDenied = false }) { Text("OK") } },
+        )
+    }
+
+    val tabs = listOf(
+        Triple(Tab.HOME, Icons.Filled.Home, R.string.tab_home),
+        Triple(Tab.PHONE, Icons.Filled.Phone, R.string.tab_phone),
+        Triple(Tab.APPS, Icons.AutoMirrored.Filled.List, R.string.tab_apps),
+        Triple(Tab.IDENTITY, Icons.Filled.Person, R.string.tab_identity),
+        Triple(Tab.TOOLS, Icons.Filled.Build, R.string.tab_tools),
+    )
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                navigationIcon = {
+                    if (s.tab == Tab.ABOUT) {
+                        IconButton(onClick = { vm.select(Tab.HOME) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+                    } else {
+                        Image(
+                            painterResource(R.mipmap.ic_launcher), null,
+                            Modifier.padding(start = 12.dp).size(32.dp).clip(RoundedCornerShape(8.dp)),
+                        )
+                    }
+                },
+                title = {
+                    Text(
+                        if (s.tab == Tab.ABOUT) stringResource(R.string.about) else "BoxSentry",
+                        fontWeight = FontWeight.Bold,
+                    )
+                },
+                actions = {
+                    if (s.tab != Tab.ABOUT) IconButton(onClick = { vm.select(Tab.ABOUT) }) { Icon(Icons.Filled.Info, stringResource(R.string.about)) }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+        bottomBar = {
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                tabs.forEach { (tab, icon, label) -> NavItem(s.tab == tab, icon, stringResource(label)) { vm.select(tab) } }
+            }
+        },
+    ) { pad ->
+        androidx.compose.foundation.layout.Box(Modifier.padding(pad)) {
+            when (s.tab) {
+                Tab.HOME -> HomeScreen(s, vm::scan, vm::select)
+                Tab.PHONE -> PhoneScreen(s, vm::scan)
+                Tab.APPS -> AppsScreen(s, vm::scan)
+                Tab.IDENTITY -> IdentityScreen(s, vm::checkEmail, vm::checkPassword)
+                Tab.TOOLS -> ToolsScreen(
+                    s,
+                    onLinkInput = vm::setLinkInput,
+                    onLink = { vm.checkLink() },
+                    onPassword = vm::generatePassword,
+                    onPassphrase = { vm.generatePassphrase(it) },
+                    onScanPhotos = {
+                        if (hasPhotoAccess(ctx)) vm.scanPhotos() else permLauncher.launch(photoPermissions())
+                    },
+                    onRemoveGps = {
+                        val uris = s.photos.found.orEmpty().map { it.uri }
+                        if (uris.isNotEmpty()) {
+                            if (Build.VERSION.SDK_INT >= 30) {
+                                // Android chiede una sola volta il permesso di modificare tutte le foto scelte.
+                                pending = uris
+                                val pi = MediaStore.createWriteRequest(ctx.contentResolver, uris)
+                                writeLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                            } else {
+                                vm.removeGps(uris)
+                            }
+                        }
+                    },
+                )
+                Tab.ABOUT -> AboutScreen()
+            }
+        }
+    }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.NavItem(selected: Boolean, icon: ImageVector, label: String, onClick: () -> Unit) {
+    NavigationBarItem(
+        selected = selected, onClick = onClick,
+        icon = { Icon(icon, null) },
+        label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelSmall) },
+        alwaysShowLabel = true,
+    )
+}
+

@@ -1,0 +1,106 @@
+package com.marcosbox.boxsentry.checks
+
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.net.wifi.WifiInfo
+import android.os.Build
+import com.marcosbox.boxsentry.R
+import org.json.JSONObject
+import java.net.Inet4Address
+import java.net.InetAddress
+
+/** Rete: Wi-Fi, DNS privato, VPN, DNS falsificato, porte aperte sull'IP pubblico. */
+object NetworkChecks {
+
+    /** Nomi con indirizzi fissi: se il DNS in uso risponde altro, sta falsificando le risposte. */
+    val FIXED = listOf(
+        "one.one.one.one" to listOf("1.1.1.1", "1.0.0.1"),
+        "dns.google" to listOf("8.8.8.8", "8.8.4.4"),
+        "dns.quad9.net" to listOf("9.9.9.9", "149.112.112.112"),
+    )
+
+    /** `true` se la maggioranza dei nomi risolti ha indirizzi sbagliati. */
+    fun hijacked(answers: List<List<String>?>): Boolean {
+        val checked = FIXED.zip(answers).filter { !it.second.isNullOrEmpty() }
+        val wrong = checked.count { (fixed, got) -> got!!.none { it in fixed.second } }
+        return checked.isNotEmpty() && wrong * 2 >= checked.size && wrong > 0
+    }
+
+    private fun resolve(name: String): List<String>? = try {
+        InetAddress.getAllByName(name).filterIsInstance<Inet4Address>().map { it.hostAddress ?: "" }
+    } catch (e: Exception) {
+        null
+    }
+
+    fun run(ctx: Context): List<Finding> {
+        val out = mutableListOf<Finding>()
+        fun f(sev: Severity, title: String, detail: String = "", vararg advice: String) = out.add(Finding(Area.NETWORK, sev, title, detail, advice.toList()))
+        val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return out
+        val net = cm.activeNetwork
+        val caps = net?.let { cm.getNetworkCapabilities(it) }
+        if (caps == null) {
+            f(Severity.INFO, ctx.getString(R.string.net_offline))
+            return out
+        }
+        val wifi = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+
+        // Sicurezza della Wi-Fi.
+        if (wifi && Build.VERSION.SDK_INT >= 31) {
+            val info = caps.transportInfo as? WifiInfo
+            when (info?.currentSecurityType) {
+                WifiInfo.SECURITY_TYPE_OPEN -> f(Severity.WARNING, ctx.getString(R.string.net_wifi_open), ctx.getString(R.string.net_wifi_open_detail), ctx.getString(R.string.net_wifi_open_a1))
+                WifiInfo.SECURITY_TYPE_WEP -> f(Severity.CRITICAL, ctx.getString(R.string.net_wifi_wep), ctx.getString(R.string.net_wifi_wep_detail), ctx.getString(R.string.net_wifi_wep_a1))
+                null, WifiInfo.SECURITY_TYPE_UNKNOWN -> {}
+                else -> f(Severity.OK, ctx.getString(R.string.net_wifi_ok))
+            }
+        }
+
+        // VPN.
+        if (caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+            f(Severity.INFO, ctx.getString(R.string.net_vpn), ctx.getString(R.string.net_vpn_detail))
+        }
+
+        // DNS privato (DNS su TLS).
+        if (Build.VERSION.SDK_INT >= 28) {
+            val lp = cm.getLinkProperties(net)
+            if (lp?.isPrivateDnsActive == true) {
+                f(Severity.OK, ctx.getString(R.string.net_pdns_ok), lp.privateDnsServerName ?: ctx.getString(R.string.net_pdns_auto))
+            } else {
+                f(Severity.INFO, ctx.getString(R.string.net_pdns_off), ctx.getString(R.string.net_pdns_detail), ctx.getString(R.string.net_pdns_a1))
+            }
+        }
+
+        // DNS falsificato.
+        val answers = FIXED.map { resolve(it.first) }
+        if (hijacked(answers)) {
+            val wrong = FIXED.zip(answers).filter { (fx, got) -> !got.isNullOrEmpty() && got.none { it in fx.second } }.map { (fx, got) -> "${fx.first} → ${got!!.joinToString(", ")}" }
+            f(Severity.CRITICAL, ctx.getString(R.string.net_hijack), bullets(wrong) + "\n\n" + ctx.getString(R.string.net_hijack_detail), ctx.getString(R.string.net_hijack_a1), ctx.getString(R.string.net_pdns_a1))
+        } else if (answers.any { !it.isNullOrEmpty() }) {
+            f(Severity.OK, ctx.getString(R.string.net_dns_ok))
+        }
+
+        // Porte aperte sull'IP pubblico (solo in Wi-Fi: sulla rete mobile l'IP è condiviso con altri).
+        if (wifi && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
+            val ip = Http.get("https://api.ipify.org")?.takeIf { it.code == 200 }?.body?.trim()
+            if (ip != null && ip.isNotEmpty()) {
+                val r = Http.get("https://internetdb.shodan.io/$ip")
+                when (r?.code) {
+                    404 -> f(Severity.OK, ctx.getString(R.string.net_shodan_ok), ctx.getString(R.string.net_shodan_ip, ip))
+                    200 -> {
+                        val j = try { JSONObject(r.body) } catch (e: Exception) { null }
+                        val ports = j?.optJSONArray("ports")?.let { a -> (0 until a.length()).map { a.optInt(it) } }.orEmpty()
+                        val vulns = j?.optJSONArray("vulns")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty()
+                        when {
+                            vulns.isNotEmpty() -> f(Severity.CRITICAL, ctx.getString(R.string.net_shodan_vulns, vulns.size), ctx.getString(R.string.net_shodan_ports, ip, ports.joinToString(", ")) + "\n" + bullets(vulns, 10), ctx.getString(R.string.net_shodan_a1), ctx.getString(R.string.net_shodan_a2))
+                            ports.isNotEmpty() -> f(Severity.WARNING, ctx.getString(R.string.net_shodan_open, ports.size), ctx.getString(R.string.net_shodan_ports, ip, ports.joinToString(", ")), ctx.getString(R.string.net_shodan_a1), ctx.getString(R.string.net_shodan_a2))
+                            else -> f(Severity.OK, ctx.getString(R.string.net_shodan_ok), ctx.getString(R.string.net_shodan_ip, ip))
+                        }
+                    }
+                    else -> {}
+                }
+            }
+        }
+        return out
+    }
+}
