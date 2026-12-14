@@ -37,6 +37,11 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 
 ### Werkzeuge
 - Prüfung verdächtiger Links, auch über **Teilen** aus WhatsApp, SMS, E-Mail oder Browser: nachgeahmte Marken, ähnliche Namen, Buchstaben anderer Alphabete, IP-Adressen, „@“ im Link, gekürzte Links, Alter der Domain (RDAP) und Phishing-Listen. Die Seite wird nie geöffnet
+- Prüfung verdächtiger **Nachrichten** (SMS, E-Mail, Chat), auch über **Teilen**: typische Betrugsformulierungen in fünf Sprachen (Zeitdruck, gesperrtes Konto, Codes, Pakete, Gewinne, „Hallo Mama“, Fernsteuerung, falsche Behörden) und Prüfung der enthaltenen Links, Nummern und IBANs
+- Lesen von **QR-Codes** aus Foto oder Screenshot (auch über **Teilen**): Links, WLANs, SEPA-Zahlungen, Nummern, SMS und Kryptowährungen
+- Prüfung von **Telefonnummern**: Land, Premium-Nummern, Satellitennetze und Vorwahlen von „Ping-Anrufen“ (Wangiri)
+- Prüfung von **IBANs** vor einer Überweisung: Prüfziffern, Länge, Land und Bank (ABI) bei italienischen IBANs
+- **SHA-256**-Fingerabdruck (und SHA-1, MD5) einer Datei zum Vergleich mit dem veröffentlichten; bei **APKs** Paketname, Signatur, Rechte von Banking-Trojanern und Vergleich mit der installierten App
 - Passwort- und Passphrase-Generator (EFF-Liste)
 - sucht Fotos mit GPS-Standort in der Galerie und entfernt nur die Koordinaten
 
@@ -54,7 +59,7 @@ Die App wird auch auf **F-Droid** veröffentlicht.
 
 ## Datenschutz
 
-Keine Konten, keine Werbung, keine Nutzungsstatistiken. Telefon- und App-Prüfungen bleiben auf dem Telefon. Nur die E-Mail-Suche, die Passwortprüfung (nur der Anfang des Hashes), die Link-Prüfung und im WLAN ohne VPN die Port-Prüfung deiner öffentlichen IP kontaktieren externe Dienste.
+Keine Konten, keine Werbung, keine Nutzungsstatistiken. Die Prüfungen von Telefon, Apps, Nachrichten, QR-Codes, Nummern, IBANs und Dateien bleiben auf dem Telefon; bei Nachrichten und QR-Codes werden nur die Links online geprüft. Nur die E-Mail-Suche, die Passwortprüfung (nur der Anfang des Hashes), die Link-Prüfung und im WLAN ohne VPN die Port-Prüfung deiner öffentlichen IP kontaktieren externe Dienste.
 
 ## Aus dem Quellcode bauen
 
@@ -74,7 +79,7 @@ Releases werden von der GitHub Action mit einem Schlüssel aus den Repository-Se
 
 ## Danksagung
 
-Genutzte Dienste: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. Die Wortliste ist die [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation).
+Genutzte Dienste: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. Die Wortliste ist die [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). QR-Codes werden mit [ZXing](https://github.com/zxing/zxing) gelesen (Apache 2.0).
 
 ## Hinweis
 

@@ -1,6 +1,7 @@
 package com.marcosbox.boxsentry.ui
 
 import android.text.format.DateUtils
+import android.text.format.Formatter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,11 +14,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.Call
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.LocationOn
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,13 +49,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
@@ -230,21 +247,98 @@ fun IdentityScreen(s: UiState, onEmail: (String) -> Unit, onPassword: (String) -
 
 // ───────────────────────── Strumenti ─────────────────────────
 
+/** Azioni che passano dall'Activity (permessi, fotocamera, scelta di file). */
+class ToolActions(
+    val onScanPhotos: () -> Unit,
+    val onRemoveGps: () -> Unit,
+    val onQrCamera: () -> Unit,
+    val onQrImage: () -> Unit,
+    val onPickFile: () -> Unit,
+)
+
+fun toolTitle(t: Tool): Int = when (t) {
+    Tool.LINK -> R.string.sec_link
+    Tool.MESSAGE -> R.string.sec_msg
+    Tool.QR -> R.string.sec_qr
+    Tool.NUMBER -> R.string.sec_num
+    Tool.IBAN -> R.string.sec_iban
+    Tool.FILE -> R.string.sec_file
+    Tool.GENERATOR -> R.string.sec_gen
+    Tool.PHOTOS -> R.string.sec_photos
+}
+
+private fun toolShort(t: Tool): Int = when (t) {
+    Tool.LINK -> R.string.tool_link_short
+    Tool.MESSAGE -> R.string.tool_msg_short
+    Tool.QR -> R.string.tool_qr_short
+    Tool.NUMBER -> R.string.tool_num_short
+    Tool.IBAN -> R.string.tool_iban_short
+    Tool.FILE -> R.string.tool_file_short
+    Tool.GENERATOR -> R.string.tool_gen_short
+    Tool.PHOTOS -> R.string.tool_photos_short
+}
+
+private fun toolIcon(t: Tool): ImageVector = when (t) {
+    Tool.LINK -> Icons.Filled.Share
+    Tool.MESSAGE -> Icons.Filled.Email
+    Tool.QR -> Icons.Filled.Search
+    Tool.NUMBER -> Icons.Filled.Call
+    Tool.IBAN -> Icons.Filled.AccountBox
+    Tool.FILE -> Icons.Filled.CheckCircle
+    Tool.GENERATOR -> Icons.Filled.Lock
+    Tool.PHOTOS -> Icons.Filled.LocationOn
+}
+
 @Composable
-fun ToolsScreen(
-    s: UiState,
-    onLinkInput: (String) -> Unit,
-    onLink: () -> Unit,
-    onPassword: (Int, Boolean) -> Unit,
-    onPassphrase: (Int) -> Unit,
-    onScanPhotos: () -> Unit,
-    onRemoveGps: () -> Unit,
-) {
-    val clip = LocalClipboardManager.current
+fun ToolsScreen(s: UiState, vm: MainViewModel, actions: ToolActions) {
+    when (s.tool) {
+        null -> ToolsMenu(vm::openTool)
+        Tool.LINK -> LinkTool(s, vm)
+        Tool.MESSAGE -> MessageTool(s, vm)
+        Tool.QR -> QrTool(s, actions)
+        Tool.NUMBER -> NumberTool(s, vm)
+        Tool.IBAN -> IbanTool(s, vm)
+        Tool.FILE -> FileTool(s, vm, actions)
+        Tool.GENERATOR -> GeneratorTool(s, vm)
+        Tool.PHOTOS -> PhotosTool(s, actions)
+    }
+}
+
+@Composable
+private fun ToolsMenu(onOpen: (Tool) -> Unit) {
     ScreenColumn {
-        SectionCard(stringResource(R.string.sec_link), stringResource(R.string.sec_link_sub)) {
+        Tool.values().forEach { t ->
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { onOpen(t) },
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(toolIcon(t), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.width(14.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(toolTitle(t)), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(toolShort(t)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PasteButton(onPaste: (String) -> Unit) {
+    val clip = LocalClipboardManager.current
+    OutlinedButton(onClick = { clip.getText()?.text?.let { onPaste(it.trim()) } }) { Text(stringResource(R.string.paste)) }
+}
+
+@Composable
+private fun LinkTool(s: UiState, vm: MainViewModel) {
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_link_sub)) {
             OutlinedTextField(
-                value = s.linkInput, onValueChange = onLinkInput, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                value = s.linkInput, onValueChange = vm::setLinkInput, singleLine = true, modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.link_hint)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
             )
@@ -252,18 +346,138 @@ fun ToolsScreen(
                 if (s.linkBusy) {
                     Busy(stringResource(R.string.checking))
                 } else {
-                    Button(onClick = onLink, enabled = s.linkInput.isNotBlank()) { Text(stringResource(R.string.check)) }
-                    OutlinedButton(onClick = { clip.getText()?.text?.let { onLinkInput(it.trim()) } }) { Text(stringResource(R.string.paste)) }
+                    Button(onClick = { vm.checkLink() }, enabled = s.linkInput.isNotBlank()) { Text(stringResource(R.string.check)) }
+                    PasteButton(vm::setLinkInput)
                 }
             }
-            s.linkResult?.let { FindingList(it) }
         }
+        s.linkResult?.let { FindingList(it) }
+    }
+}
 
-        var phrase by rememberSaveable { mutableStateOf(false) }
-        var len by rememberSaveable { mutableFloatStateOf(20f) }
-        var words by rememberSaveable { mutableFloatStateOf(6f) }
-        var symbols by rememberSaveable { mutableStateOf(true) }
-        SectionCard(stringResource(R.string.sec_gen), stringResource(R.string.sec_gen_sub)) {
+@Composable
+private fun MessageTool(s: UiState, vm: MainViewModel) {
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_msg_sub)) {
+            OutlinedTextField(
+                value = s.msgInput, onValueChange = vm::setMsgInput, minLines = 4, maxLines = 10, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.msg_hint)) },
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (s.msgBusy) {
+                    Busy(stringResource(R.string.checking))
+                } else {
+                    Button(onClick = vm::checkMessage, enabled = s.msgInput.isNotBlank()) { Text(stringResource(R.string.check)) }
+                    PasteButton(vm::setMsgInput)
+                }
+            }
+        }
+        s.msgResult?.let { FindingList(it) }
+    }
+}
+
+@Composable
+private fun QrTool(s: UiState, actions: ToolActions) {
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_qr_sub)) {
+            if (s.qr.busy) {
+                Busy(stringResource(R.string.checking))
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = actions.onQrCamera) { Text(stringResource(R.string.qr_camera)) }
+                    OutlinedButton(onClick = actions.onQrImage) { Text(stringResource(R.string.qr_image)) }
+                }
+            }
+        }
+        if (s.qr.notFound) {
+            FindingRow(Finding(Area.TOOLS, Severity.INFO, stringResource(R.string.qr_none), stringResource(R.string.qr_none_detail)))
+        }
+        s.qr.text?.let { text ->
+            SectionCard(stringResource(R.string.qr_content)) { SelectableMono(text, small = true) }
+        }
+        s.qr.result?.let { FindingList(it) }
+    }
+}
+
+@Composable
+private fun NumberTool(s: UiState, vm: MainViewModel) {
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_num_sub)) {
+            OutlinedTextField(
+                value = s.numInput, onValueChange = vm::setNumInput, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.num_hint)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = vm::checkNumber, enabled = s.numInput.any { it.isDigit() }) { Text(stringResource(R.string.check)) }
+                PasteButton(vm::setNumInput)
+            }
+        }
+        s.numResult?.let { FindingList(it) }
+    }
+}
+
+@Composable
+private fun IbanTool(s: UiState, vm: MainViewModel) {
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_iban_sub)) {
+            OutlinedTextField(
+                value = s.ibanInput, onValueChange = vm::setIbanInput, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.iban_hint)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false, capitalization = KeyboardCapitalization.Characters),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = vm::checkIban, enabled = s.ibanInput.count { it.isLetterOrDigit() } >= 5) { Text(stringResource(R.string.check)) }
+                PasteButton(vm::setIbanInput)
+            }
+        }
+        s.ibanResult?.let { FindingList(it) }
+    }
+}
+
+@Composable
+private fun FileTool(s: UiState, vm: MainViewModel, actions: ToolActions) {
+    val f = s.file
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_file_sub)) {
+            OutlinedTextField(
+                value = f.expected, onValueChange = vm::setFileExpected, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.file_expected_hint)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii, autoCorrectEnabled = false),
+            )
+            if (f.busy) {
+                Busy(stringResource(R.string.file_reading))
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = actions.onPickFile) { Text(stringResource(R.string.file_pick)) }
+                    PasteButton(vm::setFileExpected)
+                }
+            }
+        }
+        if (f.failed) FindingRow(Finding(Area.TOOLS, Severity.INFO, stringResource(R.string.file_failed)))
+        f.picked?.let { p ->
+            SectionCard(p.name, Formatter.formatShortFileSize(LocalContext.current, p.size)) {
+                Text("SHA-256", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                SelectableMono(p.hashes.sha256, small = true)
+                Text("SHA-1", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                SelectableMono(p.hashes.sha1, small = true)
+                Text("MD5", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                SelectableMono(p.hashes.md5, small = true)
+            }
+            if (p.findings.isNotEmpty()) FindingList(p.findings)
+        }
+    }
+}
+
+@Composable
+private fun GeneratorTool(s: UiState, vm: MainViewModel) {
+    var phrase by rememberSaveable { mutableStateOf(false) }
+    var len by rememberSaveable { mutableFloatStateOf(20f) }
+    var words by rememberSaveable { mutableFloatStateOf(6f) }
+    var symbols by rememberSaveable { mutableStateOf(true) }
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_gen_sub)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(selected = !phrase, onClick = { phrase = false }, label = { Text(stringResource(R.string.gen_password)) })
                 FilterChip(selected = phrase, onClick = { phrase = true }, label = { Text(stringResource(R.string.gen_passphrase)) })
@@ -279,25 +493,33 @@ fun ToolsScreen(
                     Switch(checked = symbols, onCheckedChange = { symbols = it })
                 }
             }
-            Button(onClick = { if (phrase) onPassphrase(words.roundToInt()) else onPassword(len.roundToInt(), symbols) }) {
+            Button(onClick = { if (phrase) vm.generatePassphrase(words.roundToInt()) else vm.generatePassword(len.roundToInt(), symbols) }) {
                 Text(stringResource(R.string.gen_do))
             }
             if (s.generated.isNotEmpty()) {
                 SelectableMono(s.generated)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(R.string.gen_bits, s.generatedBits), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    TextButton(onClick = { clip.setText(AnnotatedString(s.generated)) }) { Text(stringResource(R.string.copy)) }
+                    TextButton(onClick = { vm.copySecret(s.generated) }) { Text(stringResource(R.string.copy)) }
+                }
+                if (s.copiedSecret) {
+                    Text(stringResource(R.string.gen_copied), style = MaterialTheme.typography.bodySmall, color = Brand.Ok)
                 }
             }
         }
+    }
+}
 
-        SectionCard(stringResource(R.string.sec_photos), stringResource(R.string.sec_photos_sub)) {
+@Composable
+private fun PhotosTool(s: UiState, actions: ToolActions) {
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_photos_sub)) {
             val p = s.photos
             if (p.scanning) {
                 Busy(stringResource(R.string.photos_scanning, p.scanned))
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             } else {
-                Button(onClick = onScanPhotos) { Text(stringResource(if (p.found == null) R.string.photos_scan else R.string.scan_again)) }
+                Button(onClick = actions.onScanPhotos) { Text(stringResource(if (p.found == null) R.string.photos_scan else R.string.scan_again)) }
             }
             p.found?.let { found ->
                 if (found.isEmpty()) {
@@ -311,7 +533,7 @@ fun ToolsScreen(
                             listOf(stringResource(R.string.photos_a1), stringResource(R.string.photos_a2)),
                         ),
                     )
-                    Button(onClick = onRemoveGps) { Text(pluralStringResource(R.plurals.photos_remove, found.size, found.size)) }
+                    Button(onClick = actions.onRemoveGps) { Text(pluralStringResource(R.plurals.photos_remove, found.size, found.size)) }
                 }
             }
             p.removed?.let { n ->
@@ -323,9 +545,12 @@ fun ToolsScreen(
 }
 
 @Composable
-private fun SelectableMono(text: String) {
+private fun SelectableMono(text: String, small: Boolean = false) {
     androidx.compose.foundation.text.selection.SelectionContainer {
-        Text(text, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleMedium)
+        Text(
+            text, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold,
+            style = if (small) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.titleMedium,
+        )
     }
 }
 

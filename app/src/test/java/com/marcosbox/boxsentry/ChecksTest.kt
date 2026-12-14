@@ -2,11 +2,17 @@ package com.marcosbox.boxsentry
 
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.DeviceChecks
+import com.marcosbox.boxsentry.checks.FileCheck
 import com.marcosbox.boxsentry.checks.Finding
+import com.marcosbox.boxsentry.checks.IbanCheck
 import com.marcosbox.boxsentry.checks.Leaks
 import com.marcosbox.boxsentry.checks.LinkCheck
+import com.marcosbox.boxsentry.checks.MessageCheck
+import com.marcosbox.boxsentry.checks.MessageCheck.Signal
 import com.marcosbox.boxsentry.checks.NetworkChecks
 import com.marcosbox.boxsentry.checks.PassGen
+import com.marcosbox.boxsentry.checks.PhoneCheck
+import com.marcosbox.boxsentry.checks.QrCheck
 import com.marcosbox.boxsentry.checks.Severity
 import com.marcosbox.boxsentry.checks.score
 import org.junit.Assert.assertEquals
@@ -123,5 +129,129 @@ class ChecksTest {
         assertEquals("https://evil.example/a?b=1&c=2", LinkCheck.pageRedirect("<html><head><meta http-equiv=\"refresh\" content=\"0; url=https://evil.example/a?b=1&amp;c=2\"></head></html>"))
         assertEquals("https://evil.example/p", LinkCheck.pageRedirect("<script>window.location.replace(\"https:\\/\\/evil.example\\/p\");</script>"))
         assertNull(LinkCheck.pageRedirect("<html>niente</html>"))
+    }
+
+    // ───────── 0.2.0: nuovi strumenti ─────────
+
+    @Test fun iban() {
+        assertEquals(1, IbanCheck.mod97("IT60X0542811101000000123456"))
+        assertTrue(IbanCheck.parse("IT60 X054 2811 1010 0000 0123 456")!!.valid)
+        assertTrue(IbanCheck.parse("de89 3704 0044 0532 0130 00")!!.valid)
+        assertTrue(IbanCheck.parse("IBAN: GB82 WEST 1234 5698 7654 32")!!.valid)
+        val typo = IbanCheck.parse("IT61X0542811101000000123456")!!
+        assertFalse(typo.checksumOk)
+        assertFalse(IbanCheck.parse("IT60X054281110100000012345")!!.lengthOk)
+        assertFalse(IbanCheck.parse("ZZ60X0542811101000000123456")!!.knownCountry)
+        assertNull(IbanCheck.parse("ciao"))
+        val it = IbanCheck.parse("IT60X0542811101000000123456")!!
+        assertEquals("05428", it.abi)
+        assertEquals("11101", it.cab)
+        assertEquals("IT60 X054 2811 1010 0000 0123 456", IbanCheck.format(it.iban))
+        assertEquals(
+            listOf("IT60X0542811101000000123456"),
+            IbanCheck.find("Fai il bonifico su IT60 X054 2811 1010 0000 0123 456 intestato a Mario Rossi"),
+        )
+        assertTrue(IbanCheck.find("IBAN IT61X0542811101000000123456 sbagliato").isEmpty())
+    }
+
+    @Test fun phone() {
+        val it = PhoneCheck.parse("+39 899 123 456")!!
+        assertEquals("IT", it.region)
+        assertEquals(PhoneCheck.Kind.PREMIUM, it.kind)
+        assertEquals(PhoneCheck.Kind.MOBILE, PhoneCheck.parse("333 123 4567", "IT")!!.kind)
+        assertEquals("+393331234567", PhoneCheck.parse("333 123 4567", "IT")!!.display)
+        assertEquals(PhoneCheck.Kind.LANDLINE, PhoneCheck.parse("0039 06 1234 5678")!!.kind)
+        val tn = PhoneCheck.parse("+216 12 345 678")!!
+        assertEquals("TN", tn.region)
+        assertTrue(tn.scamRegion)
+        val jm = PhoneCheck.parse("+1 876 555 0101")!!
+        assertEquals("JM", jm.region)
+        assertTrue(jm.scamRegion)
+        assertFalse(jm.nanp)
+        assertTrue(PhoneCheck.parse("+1 212 555 0101")!!.nanp)
+        assertTrue(PhoneCheck.parse("+882 1234 5678")!!.intlNetwork)
+        assertEquals("FR", PhoneCheck.parse("+33 6 12 34 56 78")!!.region)
+        assertEquals(PhoneCheck.Kind.MOBILE, PhoneCheck.parse("+33 6 12 34 56 78")!!.kind)
+        assertEquals(PhoneCheck.Kind.PREMIUM, PhoneCheck.parse("0900 123456", "DE")!!.kind)
+        assertNull(PhoneCheck.parse("ciao"))
+        assertNull(PhoneCheck.parse("12"))
+        val found = PhoneCheck.find("Richiama subito il +44 7700 900123 oppure lo 899.123.456, grazie")
+        assertEquals(2, found.size)
+    }
+
+    @Test fun messageSignals() {
+        val sms = "Gentile cliente, il tuo conto è stato SOSPESO. Inserisci il codice di verifica entro 24 ore: https://bit.ly/x"
+        val sig = MessageCheck.signals(sms)
+        assertTrue(Signal.URGENCY in sig)
+        assertTrue(Signal.ACCOUNT in sig)
+        assertTrue(Signal.CREDENTIALS in sig)
+        assertEquals(Severity.CRITICAL, MessageCheck.verdict(sig.keys, null, 1, false, false))
+        val mamma = MessageCheck.signals("Ciao mamma, ho cambiato numero. Mi fai un bonifico?")
+        assertTrue(Signal.FAMILY in mamma)
+        assertEquals(Severity.CRITICAL, MessageCheck.verdict(mamma.keys, null, 0, false, false))
+        val ok = MessageCheck.signals("Ci vediamo stasera alle 8 da Luca, porto io il dolce")
+        assertTrue(ok.isEmpty())
+        assertEquals(Severity.OK, MessageCheck.verdict(ok.keys, null, 0, false, false))
+        assertEquals(Severity.INFO, MessageCheck.verdict(setOf(Signal.PARCEL), null, 0, false, false))
+        assertEquals(Severity.WARNING, MessageCheck.verdict(setOf(Signal.PARCEL), null, 1, false, false))
+        // Parole corte solo intere: «pin» non scatta in «spingere».
+        assertTrue(MessageCheck.signals("devi spingere forte").isEmpty())
+        assertEquals("perche e la", MessageCheck.norm("Perché È là"))
+        assertTrue(Signal.MONEY in MessageCheck.signals("Sie haben eine Rückerstattung erhalten"))
+        // Un vero SMS con il codice non basta per parlare di truffa; un premio mai giocato sì.
+        val otp = MessageCheck.signals("Il codice OTP per accedere è 123456. Non comunicarlo a nessuno.")
+        assertEquals(Severity.INFO, MessageCheck.verdict(otp.keys, null, 0, false, false))
+        val prize = MessageCheck.signals("Hai vinto un iPhone 16!")
+        assertEquals(Severity.WARNING, MessageCheck.verdict(prize.keys, null, 0, false, false))
+        val prize2 = MessageCheck.signals("Hai vinto un iPhone 16! Ritira il premio")
+        assertEquals(Severity.CRITICAL, MessageCheck.verdict(prize2.keys, null, 0, false, false))
+        val pacco = MessageCheck.signals("Il tuo pacco è in giacenza. Paga 1,99 euro di spese di spedizione")
+        assertEquals(Severity.CRITICAL, MessageCheck.verdict(pacco.keys, Severity.INFO, 1, false, false))
+        assertEquals(Severity.WARNING, MessageCheck.verdict(pacco.keys, Severity.OK, 1, false, false))
+    }
+
+    @Test fun messageUrls() {
+        val u = MessageCheck.urls("Il pacco è fermo: poste-italiane-verifica.info/pacco oppure https://bit.ly/abc. Scrivi a info@poste.it")
+        assertEquals(listOf("https://bit.ly/abc", "poste-italiane-verifica.info/pacco"), u)
+        assertTrue(MessageCheck.urls("Ci vediamo alle 10.30, file documento.pdf").isEmpty())
+    }
+
+    @Test fun summarizeKeepsWorst() {
+        val s = MessageCheck.summarize("Link: x", listOf(Finding(Area.TOOLS, Severity.OK, "ok"), Finding(Area.TOOLS, Severity.CRITICAL, "brutto", "dettaglio", listOf("a"))))
+        assertEquals(Severity.CRITICAL, s.severity)
+        assertEquals(listOf("a"), s.advice)
+        assertTrue(s.detail.startsWith("brutto"))
+    }
+
+    @Test fun qrClassify() {
+        val w = QrCheck.classify("WIFI:T:WPA;S:Casa\\;Rossi;P:segreta;H:false;;") as QrCheck.Wifi
+        assertEquals("Casa;Rossi", w.ssid)
+        assertEquals("WPA", w.security)
+        assertEquals("segreta", w.password)
+        assertEquals("nopass", (QrCheck.classify("WIFI:S:Bar;;") as QrCheck.Wifi).security)
+        val pay = QrCheck.classify("BCD\n002\n1\nSCT\nBPPIITRRXXX\nMario Rossi\nIT60X0542811101000000123456\nEUR12.50\n\n\nParcheggio") as QrCheck.Payment
+        assertEquals("Mario Rossi", pay.name)
+        assertEquals("IT60X0542811101000000123456", pay.iban)
+        assertEquals("EUR12.50", pay.amount)
+        assertEquals("Parcheggio", pay.text)
+        assertTrue(QrCheck.classify("https://example.com/a") is QrCheck.Url)
+        assertTrue(QrCheck.classify("example.com") is QrCheck.Url)
+        assertEquals("+39899123456", (QrCheck.classify("SMSTO:+39899123456:ATTIVA") as QrCheck.Sms).number)
+        assertEquals("+390612345678", (QrCheck.classify("tel:+390612345678") as QrCheck.Phone).number)
+        assertTrue(QrCheck.classify("bitcoin:bc1qxyz?amount=0.1") is QrCheck.Crypto)
+        assertTrue(QrCheck.classify("Buon compleanno!") is QrCheck.Text)
+    }
+
+    @Test fun fileHashes() {
+        val h = FileCheck.hash("abc".byteInputStream())
+        assertEquals("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", h.sha256)
+        assertEquals("a9993e364706816aba3e25717850c26c9cd0d89d", h.sha1)
+        assertEquals("900150983cd24fb0d6963f7d28e17f72", h.md5)
+        assertEquals(3L, h.size)
+        assertEquals(h.sha256, FileCheck.expectedHash("SHA256: BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD"))
+        assertEquals(h.sha256, FileCheck.expectedHash("${h.sha256}  BoxSentry-0.2.0-android.apk"))
+        assertEquals(h.sha1, FileCheck.expectedHash(h.sha1.chunked(2).joinToString(":")))
+        assertNull(FileCheck.expectedHash("niente"))
+        assertTrue(FileCheck.matches(h, h.md5.uppercase()))
     }
 }

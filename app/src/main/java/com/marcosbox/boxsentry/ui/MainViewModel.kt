@@ -1,19 +1,31 @@
 package com.marcosbox.boxsentry.ui
 
 import android.app.Application
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.net.Uri
+import android.os.Build
+import android.os.PersistableBundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.marcosbox.boxsentry.checks.AppChecks
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.DeviceChecks
+import com.marcosbox.boxsentry.checks.FileCheck
 import com.marcosbox.boxsentry.checks.Finding
+import com.marcosbox.boxsentry.checks.IbanCheck
 import com.marcosbox.boxsentry.checks.Leaks
 import com.marcosbox.boxsentry.checks.LinkCheck
+import com.marcosbox.boxsentry.checks.MessageCheck
 import com.marcosbox.boxsentry.checks.NetworkChecks
 import com.marcosbox.boxsentry.checks.PassGen
+import com.marcosbox.boxsentry.checks.PhoneCheck
 import com.marcosbox.boxsentry.checks.Photos
+import com.marcosbox.boxsentry.checks.QrCheck
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -21,6 +33,23 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 enum class Tab { HOME, PHONE, APPS, IDENTITY, TOOLS, ABOUT }
+
+/** Strumenti, nell'ordine del menu. */
+enum class Tool { LINK, MESSAGE, QR, NUMBER, IBAN, FILE, GENERATOR, PHOTOS }
+
+data class FileState(
+    val busy: Boolean = false,
+    val expected: String = "",
+    val picked: FileCheck.Picked? = null,
+    val failed: Boolean = false,
+)
+
+data class QrState(
+    val busy: Boolean = false,
+    val text: String? = null,
+    val notFound: Boolean = false,
+    val result: List<Finding>? = null,
+)
 
 data class PhotoState(
     val scanning: Boolean = false,
@@ -48,6 +77,17 @@ data class UiState(
     val generated: String = "",
     val generatedBits: Int = 0,
     val photos: PhotoState = PhotoState(),
+    val tool: Tool? = null,
+    val msgInput: String = "",
+    val msgBusy: Boolean = false,
+    val msgResult: List<Finding>? = null,
+    val qr: QrState = QrState(),
+    val numInput: String = "",
+    val numResult: List<Finding>? = null,
+    val ibanInput: String = "",
+    val ibanResult: List<Finding>? = null,
+    val file: FileState = FileState(),
+    val copiedSecret: Boolean = false,
 ) {
     val scanFindings: List<Finding> get() = device + network + apps
 }
@@ -61,7 +101,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ctx.assets.open("eff_large_wordlist.txt").bufferedReader().readLines().map { it.substringAfter('\t').trim() }.filter { it.isNotEmpty() }
     }
 
-    fun select(tab: Tab) = _state.update { it.copy(tab = tab) }
+    fun select(tab: Tab) = _state.update { it.copy(tab = tab, tool = null) }
+
+    fun openTool(tool: Tool) = _state.update { it.copy(tab = Tab.TOOLS, tool = tool) }
+
+    fun closeTool() = _state.update { it.copy(tool = null) }
 
     fun scan() {
         if (_state.value.scanning) return
@@ -106,11 +150,116 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    /** Testo ricevuto con «Condividi»: si apre Strumenti e si controlla il link. */
+    /**
+     * Testo ricevuto con «Condividi»: se è solo un link si controlla il link,
+     * altrimenti si analizza tutto il messaggio (link compresi).
+     */
     fun shared(text: String) {
-        val url = LinkCheck.extractUrl(text) ?: return
-        _state.update { it.copy(tab = Tab.TOOLS, linkInput = url) }
-        checkLink(url)
+        if (text.isBlank()) return
+        val url = LinkCheck.extractUrl(text)
+        val rest = if (url != null) text.replace(url, "").trim() else text.trim()
+        if (url != null && rest.length < 25) {
+            _state.update { it.copy(tab = Tab.TOOLS, tool = Tool.LINK, linkInput = url) }
+            checkLink(url)
+        } else {
+            _state.update { it.copy(tab = Tab.TOOLS, tool = Tool.MESSAGE, msgInput = text.trim()) }
+            checkMessage()
+        }
+    }
+
+    /** Immagine ricevuta con «Condividi» (per esempio lo screenshot di un QR code). */
+    fun sharedImage(uri: Uri) {
+        _state.update { it.copy(tab = Tab.TOOLS, tool = Tool.QR) }
+        qrFromUri(uri)
+    }
+
+    // ───────── Messaggio ─────────
+
+    fun setMsgInput(s: String) = _state.update { it.copy(msgInput = s) }
+
+    fun checkMessage() {
+        val text = _state.value.msgInput.trim()
+        if (text.isEmpty() || _state.value.msgBusy) return
+        _state.update { it.copy(msgBusy = true, msgResult = null) }
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { MessageCheck.check(ctx, text) }.getOrDefault(emptyList()) }
+            _state.update { it.copy(msgBusy = false, msgResult = r) }
+        }
+    }
+
+    // ───────── QR code ─────────
+
+    fun qrFromUri(uri: Uri) {
+        _state.update { it.copy(qr = QrState(busy = true)) }
+        viewModelScope.launch {
+            val text = withContext(Dispatchers.IO) { runCatching { QrCheck.decode(ctx, uri) }.getOrNull() }
+            cameraFile().delete()
+            if (text == null) {
+                _state.update { it.copy(qr = QrState(notFound = true)) }
+                return@launch
+            }
+            _state.update { it.copy(qr = QrState(busy = true, text = text)) }
+            val r = withContext(Dispatchers.IO) { runCatching { QrCheck.check(ctx, text) }.getOrDefault(emptyList()) }
+            _state.update { it.copy(qr = QrState(text = text, result = r)) }
+        }
+    }
+
+    fun qrCameraFailed() = _state.update { it.copy(qr = QrState(notFound = true)) }
+
+    /** File temporaneo per la foto del QR code (condiviso con la fotocamera tramite FileProvider). */
+    fun cameraFile(): java.io.File = java.io.File(java.io.File(ctx.cacheDir, "qr").apply { mkdirs() }, "photo.jpg")
+
+    // ───────── Numero e IBAN ─────────
+
+    fun setNumInput(s: String) = _state.update { it.copy(numInput = s, numResult = null) }
+
+    fun checkNumber() {
+        val n = _state.value.numInput
+        val r = PhoneCheck.check(ctx, n)
+        _state.update { it.copy(numResult = r) }
+    }
+
+    fun setIbanInput(s: String) = _state.update { it.copy(ibanInput = s, ibanResult = null) }
+
+    fun checkIban() {
+        val r = IbanCheck.check(ctx, _state.value.ibanInput, PhoneCheck.homeRegion(ctx))
+        _state.update { it.copy(ibanResult = r) }
+    }
+
+    // ───────── File ─────────
+
+    fun setFileExpected(s: String) = _state.update { it.copy(file = it.file.copy(expected = s)) }
+
+    fun checkFile(uri: Uri) {
+        val expected = _state.value.file.expected
+        _state.update { it.copy(file = FileState(busy = true, expected = expected)) }
+        viewModelScope.launch {
+            val p = withContext(Dispatchers.IO) { runCatching { FileCheck.check(ctx, uri, expected) }.getOrNull() }
+            _state.update { it.copy(file = FileState(expected = expected, picked = p, failed = p == null)) }
+        }
+    }
+
+    // ───────── Appunti ─────────
+
+    private var clipJob: Job? = null
+
+    /** Copia una password: segnata come «sensibile» (Android 13+) e cancellata dagli appunti dopo un minuto. */
+    fun copySecret(text: String) {
+        val cm = ctx.getSystemService(ClipboardManager::class.java) ?: return
+        val clip = ClipData.newPlainText("BoxSentry", text)
+        if (Build.VERSION.SDK_INT >= 33) {
+            clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        }
+        runCatching { cm.setPrimaryClip(clip) }
+        _state.update { it.copy(copiedSecret = true) }
+        clipJob?.cancel()
+        clipJob = viewModelScope.launch {
+            delay(60_000)
+            runCatching {
+                if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip() else cm.setPrimaryClip(ClipData.newPlainText("", ""))
+            }
+            _state.update { it.copy(copiedSecret = false) }
+        }
     }
 
     fun generatePassword(len: Int, symbols: Boolean) =

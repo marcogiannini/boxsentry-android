@@ -37,6 +37,11 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 
 ### Tools
 - suspicious link check, also via **Share** from WhatsApp, SMS, email or the browser: imitated brands, look-alike names, letters from other alphabets, IP addresses, «@» in the link, shortened links, domain age (RDAP) and phishing lists (OpenPhish, Phishing Army). The site is never opened
+- **message** check for suspicious texts, emails and chats, also via **Share**: typical scam phrases in five languages (urgency, blocked account, codes, parcels, prizes, «Hi Mum», remote control, fake authorities) plus a check of the links, numbers and IBANs they contain
+- **QR code** reading from a photo or screenshot (also via **Share**): links, Wi-Fi networks, SEPA payments, numbers, SMS and cryptocurrencies
+- **phone number** check: country, premium-rate numbers, satellite networks and the codes used by «one-ring» (wangiri) calls
+- **IBAN** check before a transfer: check digits, length, country and bank (ABI) for Italian IBANs
+- **SHA-256** fingerprint (plus SHA-1, MD5) of a file to compare with the published one; for **APKs** package name, signature, powers used by banking trojans and comparison with the installed app
 - password and passphrase generator (EFF list)
 - finds photos with GPS location in the Gallery and removes only the coordinates
 
@@ -54,7 +59,7 @@ The app will also be published on **F-Droid**.
 
 ## Privacy
 
-No accounts, no ads, no usage statistics. Phone and app checks stay on the phone. Only these contact outside services: the email search, the password check (only the start of the hash), the link check and, on Wi-Fi without VPN, the check of ports on your public IP (ipify and Shodan InternetDB).
+No accounts, no ads, no usage statistics. The checks of the phone, apps, messages, QR codes, numbers, IBANs and files stay on the phone; for messages and QR codes only the links are checked online. Only these contact outside services: the email search, the password check (only the start of the hash), the link check and, on Wi-Fi without VPN, the check of ports on your public IP (ipify and Shodan InternetDB).
 
 ## Building from source
 
@@ -74,7 +79,7 @@ Change `versionName` and `versionCode` in `app/build.gradle.kts` and add the not
 
 ## Credits
 
-Services used: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. The passphrase word list is the [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation).
+Services used: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. The passphrase word list is the [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). QR codes are read with [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
 
 ## Disclaimer
 

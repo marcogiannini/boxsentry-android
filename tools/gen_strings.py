@@ -3,7 +3,9 @@ sys.path.insert(0, os.path.dirname(__file__))
 from strings_a import S as A
 from strings_b import S as B, P
 from strings_c import S as C
-S = {**A, **B, **C}
+from strings_d import S as D, P as PD
+S = {**A, **B, **C, **D}
+P = {**P, **PD}
 LANGS = ["", "-it", "-fr", "-de", "-es"]
 ORDER = [1, 0, 2, 3, 4]  # values = en
 def esc(s):

@@ -37,6 +37,11 @@ BoxSentry controlla il telefono in cinque schede: **Panoramica**, **Telefono** (
 
 ### Strumenti
 - controllo dei link sospetti, anche con **Condividi** da WhatsApp, SMS, email o browser: marchi imitati (Poste, banche, corrieri…), nomi quasi uguali, lettere di altri alfabeti, indirizzi IP, «@» nel link, link accorciati, età del dominio (RDAP) e liste di phishing (OpenPhish, Phishing Army). Il sito non viene mai aperto
+- analisi dei **messaggi** sospetti (SMS, email, chat), anche con **Condividi**: frasi tipiche delle truffe in cinque lingue (fretta, conto bloccato, codici, pacchi, premi, «Ciao mamma», controllo remoto, finti enti) e controllo di link, numeri e IBAN contenuti
+- lettura dei **QR code** da foto o screenshot (anche con **Condividi**): link, reti Wi-Fi, pagamenti SEPA, numeri, SMS e criptovalute
+- controllo dei **numeri di telefono**: Paese, numeri a pagamento, reti satellitari e prefissi delle chiamate «a squillo» (wangiri)
+- controllo degli **IBAN** prima di un bonifico: cifre di controllo, lunghezza, Paese e banca (ABI) per gli IBAN italiani
+- impronta **SHA-256** (e SHA-1, MD5) di un file da confrontare con quella pubblicata; per gli **APK** nome del pacchetto, firma, poteri usati dai virus bancari e confronto con l'app già installata
 - generatore di password e passphrase (lista EFF)
 - ricerca delle foto con la posizione GPS nella Galleria e rimozione delle sole coordinate
 
@@ -54,7 +59,7 @@ L'app sarà pubblicata anche su **F-Droid**.
 
 ## Privacy
 
-Nessun account, nessuna pubblicità, nessuna statistica d'uso. I controlli del telefono e delle app restano sul telefono. Contattano servizi esterni solo la ricerca dell'email, il controllo della password (solo l'inizio dell'impronta), il controllo dei link e, in Wi-Fi senza VPN, il controllo delle porte sul tuo IP pubblico (ipify e Shodan InternetDB).
+Nessun account, nessuna pubblicità, nessuna statistica d'uso. I controlli del telefono, delle app, dei messaggi, dei QR code, dei numeri, degli IBAN e dei file restano sul telefono; dei messaggi e dei QR code vengono controllati solo i link. Contattano servizi esterni solo la ricerca dell'email, il controllo della password (solo l'inizio dell'impronta), il controllo dei link e, in Wi-Fi senza VPN, il controllo delle porte sul tuo IP pubblico (ipify e Shodan InternetDB).
 
 ## Compilare dal codice
 
@@ -74,7 +79,7 @@ Basta cambiare `versionName` e `versionCode` in `app/build.gradle.kts` e aggiung
 
 ## Riconoscimenti
 
-Servizi usati: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La lista di parole per le passphrase è la [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation).
+Servizi usati: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La lista di parole per le passphrase è la [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). I QR code sono letti con [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
 
 ## Avvertenze
 

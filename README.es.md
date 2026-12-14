@@ -37,6 +37,11 @@ BoxSentry comprueba el teléfono en cinco pestañas: **Resumen**, **Teléfono** 
 
 ### Herramientas
 - comprobación de enlaces sospechosos, también con **Compartir** desde WhatsApp, SMS, correo o navegador: marcas imitadas, nombres parecidos, letras de otros alfabetos, direcciones IP, «@» en el enlace, enlaces acortados, edad del dominio (RDAP) y listas de phishing. El sitio nunca se abre
+- análisis de **mensajes** sospechosos (SMS, correo, chat), también con **Compartir**: frases típicas de estafa en cinco idiomas (prisa, cuenta bloqueada, códigos, paquetes, premios, «Hola mamá», control remoto, falsos organismos) y comprobación de los enlaces, números e IBAN que contienen
+- lectura de **códigos QR** desde una foto o captura (también con **Compartir**): enlaces, redes Wi-Fi, pagos SEPA, números, SMS y criptomonedas
+- comprobación de **números de teléfono**: país, números de tarificación especial, redes satelitales y prefijos de las llamadas «de un tono» (wangiri)
+- comprobación del **IBAN** antes de una transferencia: dígitos de control, longitud, país y banco (ABI) en los IBAN italianos
+- huella **SHA-256** (y SHA-1, MD5) de un archivo para compararla con la publicada; en los **APK** nombre del paquete, firma, permisos usados por los troyanos bancarios y comparación con la app instalada
 - generador de contraseñas y frases de paso (lista EFF)
 - busca fotos con ubicación GPS en la Galería y quita solo las coordenadas
 
@@ -54,7 +59,7 @@ La app también se publicará en **F-Droid**.
 
 ## Privacidad
 
-Sin cuentas, sin publicidad, sin estadísticas de uso. Las comprobaciones del teléfono y de las apps se quedan en el teléfono. Solo contactan servicios externos la búsqueda del correo, la comprobación de la contraseña (solo el inicio de la huella), la de enlaces y, en Wi-Fi sin VPN, la de puertos en tu IP pública.
+Sin cuentas, sin publicidad, sin estadísticas de uso. Las comprobaciones del teléfono, las apps, los mensajes, los códigos QR, los números, los IBAN y los archivos se quedan en el teléfono; de los mensajes y los códigos QR solo se comprueban los enlaces. Solo contactan servicios externos la búsqueda del correo, la comprobación de la contraseña (solo el inicio de la huella), la de enlaces y, en Wi-Fi sin VPN, la de puertos en tu IP pública.
 
 ## Compilar desde el código
 
@@ -74,7 +79,7 @@ Cambia `versionName` y `versionCode` en `app/build.gradle.kts` y añade las nota
 
 ## Créditos
 
-Servicios usados: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La lista de palabras es la [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation).
+Servicios usados: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La lista de palabras es la [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Los códigos QR se leen con [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
 
 ## Advertencias
 

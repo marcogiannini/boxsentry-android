@@ -37,6 +37,11 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 
 ### Outils
 - vérification des liens suspects, aussi via **Partager** depuis WhatsApp, SMS, e-mail ou navigateur : marques imitées, noms ressemblants, lettres d'autres alphabets, adresses IP, « @ » dans le lien, liens raccourcis, âge du domaine (RDAP) et listes de phishing. Le site n'est jamais ouvert
+- analyse des **messages** suspects (SMS, e-mail, messagerie), aussi via **Partager** : phrases typiques des arnaques en cinq langues (urgence, compte bloqué, codes, colis, prix, « Coucou maman », contrôle à distance, faux organismes) et vérification des liens, numéros et IBAN qu'ils contiennent
+- lecture des **QR codes** depuis une photo ou une capture (aussi via **Partager**) : liens, réseaux Wi-Fi, paiements SEPA, numéros, SMS et cryptomonnaies
+- vérification des **numéros de téléphone** : pays, numéros surtaxés, réseaux satellites et indicatifs des appels « à une sonnerie » (wangiri)
+- vérification des **IBAN** avant un virement : chiffres de contrôle, longueur, pays et banque (ABI) pour les IBAN italiens
+- empreinte **SHA-256** (et SHA-1, MD5) d'un fichier à comparer avec celle publiée ; pour les **APK**, nom du paquet, signature, pouvoirs utilisés par les chevaux de Troie bancaires et comparaison avec l'appli installée
 - générateur de mots de passe et de phrases de passe (liste EFF)
 - recherche des photos avec position GPS dans la Galerie et suppression des seules coordonnées
 
@@ -54,7 +59,7 @@ L'appli sera aussi publiée sur **F-Droid**.
 
 ## Confidentialité
 
-Aucun compte, aucune publicité, aucune statistique d'utilisation. Les vérifications du téléphone et des applis restent sur le téléphone. Seuls contactent des services externes la recherche d'e-mail, la vérification du mot de passe (début de l'empreinte seulement), celle des liens et, en Wi-Fi sans VPN, celle des ports de votre IP publique.
+Aucun compte, aucune publicité, aucune statistique d'utilisation. Les vérifications du téléphone, des applis, des messages, des QR codes, des numéros, des IBAN et des fichiers restent sur le téléphone ; pour les messages et les QR codes, seuls les liens sont vérifiés en ligne. Seuls contactent des services externes la recherche d'e-mail, la vérification du mot de passe (début de l'empreinte seulement), celle des liens et, en Wi-Fi sans VPN, celle des ports de votre IP publique.
 
 ## Compiler depuis le code
 
@@ -74,7 +79,7 @@ Modifiez `versionName` et `versionCode` dans `app/build.gradle.kts` et ajoutez l
 
 ## Remerciements
 
-Services utilisés : XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La liste de mots est l'[EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation).
+Services utilisés : XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La liste de mots est l'[EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Les QR codes sont lus avec [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
 
 ## Avertissement
 

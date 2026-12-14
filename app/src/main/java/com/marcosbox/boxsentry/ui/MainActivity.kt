@@ -2,10 +2,12 @@ package com.marcosbox.boxsentry.ui
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
 import androidx.activity.ComponentActivity
@@ -14,6 +16,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.foundation.Image
@@ -48,6 +51,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,6 +62,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
+import androidx.core.content.IntentCompat
 import com.marcosbox.boxsentry.R
 
 /** Versione dell'avviso: se cambia il testo, va riaccettato. */
@@ -79,8 +85,12 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleShare(intent: Intent?) {
-        if (intent?.action == Intent.ACTION_SEND && intent.type?.startsWith("text/") == true) {
-            intent.getStringExtra(Intent.EXTRA_TEXT)?.let { vm.shared(it) }
+        val i = intent ?: return
+        if (i.action != Intent.ACTION_SEND) return
+        val type = i.type.orEmpty()
+        when {
+            type.startsWith("text/") -> i.getStringExtra(Intent.EXTRA_TEXT)?.let { vm.shared(it) }
+            type.startsWith("image/") -> IntentCompat.getParcelableExtra(i, Intent.EXTRA_STREAM, Uri::class.java)?.let { vm.sharedImage(it) }
         }
     }
 }
@@ -117,7 +127,22 @@ fun App(vm: MainViewModel) {
         if (r.resultCode == Activity.RESULT_OK) vm.removeGps(pending)
     }
 
-    BackHandler(enabled = s.tab != Tab.HOME) { vm.select(Tab.HOME) }
+    // Strumenti: si apre con la foto scattata, con un'immagine della Galleria o con un file qualsiasi.
+    var cameraUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    val cameraLauncher = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { ok ->
+        val u = cameraUri
+        if (ok && u != null) vm.qrFromUri(u)
+    }
+    val imageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) vm.qrFromUri(uri)
+    }
+    val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) vm.checkFile(uri)
+    }
+
+    BackHandler(enabled = s.tab != Tab.HOME || s.tool != null) {
+        if (s.tool != null) vm.closeTool() else vm.select(Tab.HOME)
+    }
 
     if (!accepted) {
         AlertDialog(
@@ -153,7 +178,9 @@ fun App(vm: MainViewModel) {
         topBar = {
             TopAppBar(
                 navigationIcon = {
-                    if (s.tab == Tab.ABOUT) {
+                    if (s.tab == Tab.TOOLS && s.tool != null) {
+                        IconButton(onClick = { vm.closeTool() }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
+                    } else if (s.tab == Tab.ABOUT) {
                         IconButton(onClick = { vm.select(Tab.HOME) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                     } else {
                         Image(
@@ -163,9 +190,15 @@ fun App(vm: MainViewModel) {
                     }
                 },
                 title = {
+                    val tool = s.tool
                     Text(
-                        if (s.tab == Tab.ABOUT) stringResource(R.string.about) else "BoxSentry",
+                        when {
+                            s.tab == Tab.ABOUT -> stringResource(R.string.about)
+                            s.tab == Tab.TOOLS && tool != null -> stringResource(toolTitle(tool))
+                            else -> "BoxSentry"
+                        },
                         fontWeight = FontWeight.Bold,
+                        maxLines = 1,
                     )
                 },
                 actions = {
@@ -187,27 +220,46 @@ fun App(vm: MainViewModel) {
                 Tab.APPS -> AppsScreen(s, vm::scan)
                 Tab.IDENTITY -> IdentityScreen(s, vm::checkEmail, vm::checkPassword)
                 Tab.TOOLS -> ToolsScreen(
-                    s,
-                    onLinkInput = vm::setLinkInput,
-                    onLink = { vm.checkLink() },
-                    onPassword = vm::generatePassword,
-                    onPassphrase = { vm.generatePassphrase(it) },
-                    onScanPhotos = {
-                        if (hasPhotoAccess(ctx)) vm.scanPhotos() else permLauncher.launch(photoPermissions())
-                    },
-                    onRemoveGps = {
-                        val uris = s.photos.found.orEmpty().map { it.uri }
-                        if (uris.isNotEmpty()) {
-                            if (Build.VERSION.SDK_INT >= 30) {
-                                // Android chiede una sola volta il permesso di modificare tutte le foto scelte.
-                                pending = uris
-                                val pi = MediaStore.createWriteRequest(ctx.contentResolver, uris)
-                                writeLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
-                            } else {
-                                vm.removeGps(uris)
+                    s, vm,
+                    ToolActions(
+                        onScanPhotos = {
+                            if (hasPhotoAccess(ctx)) vm.scanPhotos() else permLauncher.launch(photoPermissions())
+                        },
+                        onRemoveGps = {
+                            val uris = s.photos.found.orEmpty().map { it.uri }
+                            if (uris.isNotEmpty()) {
+                                if (Build.VERSION.SDK_INT >= 30) {
+                                    // Android chiede una sola volta il permesso di modificare tutte le foto scelte.
+                                    pending = uris
+                                    val pi = MediaStore.createWriteRequest(ctx.contentResolver, uris)
+                                    writeLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                                } else {
+                                    vm.removeGps(uris)
+                                }
                             }
-                        }
-                    },
+                        },
+                        onQrCamera = {
+                            val file = vm.cameraFile()
+                            file.delete()
+                            val u = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+                            cameraUri = u
+                            try {
+                                cameraLauncher.launch(u)
+                            } catch (e: ActivityNotFoundException) {
+                                vm.qrCameraFailed()
+                            }
+                        },
+                        onQrImage = {
+                            imageLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+                        },
+                        onPickFile = {
+                            try {
+                                fileLauncher.launch(arrayOf("*/*"))
+                            } catch (e: ActivityNotFoundException) {
+                                // Nessuna app per scegliere i file: non succede sui telefoni normali.
+                            }
+                        },
+                    ),
                 )
                 Tab.ABOUT -> AboutScreen()
             }
