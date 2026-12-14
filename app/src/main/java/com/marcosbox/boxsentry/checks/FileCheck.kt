@@ -104,18 +104,21 @@ object FileCheck {
             pi.signatures?.toList().orEmpty()
         }
 
+    /** Impronte SHA-256 dei certificati di firma. */
+    fun certs(pi: PackageInfo): List<String> = signers(pi).map { fingerprint(it.toByteArray()) }
+
     @Suppress("DEPRECATION")
     private fun flagsSignatures() = if (Build.VERSION.SDK_INT >= 28) PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES else PackageManager.GET_SIGNATURES
 
     @Suppress("DEPRECATION")
-    private fun archiveInfo(pm: PackageManager, path: String): PackageInfo? = try {
+    fun archiveInfo(pm: PackageManager, path: String): PackageInfo? = try {
         pm.getPackageArchiveInfo(path, PackageManager.GET_PERMISSIONS or PackageManager.GET_SERVICES or PackageManager.GET_RECEIVERS or flagsSignatures())
     } catch (e: Exception) {
         null
     }
 
     @Suppress("DEPRECATION")
-    private fun installedInfo(pm: PackageManager, pkg: String): PackageInfo? = try {
+    fun installedInfo(pm: PackageManager, pkg: String): PackageInfo? = try {
         pm.getPackageInfo(pkg, flagsSignatures())
     } catch (e: Exception) {
         null

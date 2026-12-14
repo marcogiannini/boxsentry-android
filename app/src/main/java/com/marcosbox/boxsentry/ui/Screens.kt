@@ -67,6 +67,7 @@ import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.Leaks
 import com.marcosbox.boxsentry.checks.Severity
+import com.marcosbox.boxsentry.checks.Updater
 import com.marcosbox.boxsentry.checks.score
 import kotlin.math.roundToInt
 
@@ -99,9 +100,70 @@ private fun issues(items: List<Finding>) = items.count { it.severity >= Severity
 
 // ───────────────────────── Panoramica ─────────────────────────
 
+// ───────────────────────── Aggiornamenti ─────────────────────────
+
+class UpdateActions(
+    val onCheck: () -> Unit,
+    val onDownload: () -> Unit,
+    val onInstall: () -> Unit,
+    val onDismiss: () -> Unit,
+    val onAuto: (Boolean) -> Unit,
+    val onOpenPage: (String) -> Unit,
+)
+
 @Composable
-fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit) {
+private fun UpdateFailure(f: Updater.Failure) {
+    Text(
+        stringResource(
+            when (f) {
+                Updater.Failure.NETWORK -> R.string.upd_error_net
+                Updater.Failure.DOWNLOAD -> R.string.upd_error_download
+                Updater.Failure.HASH -> R.string.upd_error_hash
+                Updater.Failure.SIGNATURE -> R.string.upd_error_cert
+            },
+        ),
+        color = Brand.Warn, style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+/** Versione nuova disponibile: novità, download con avanzamento e installazione. */
+@Composable
+private fun UpdateAvailable(u: UpdateState, a: UpdateActions, showDismiss: Boolean) {
+    val rel = u.release ?: return
+    SectionCard(stringResource(R.string.upd_available, rel.version), stringResource(R.string.upd_current, BuildConfig.VERSION_NAME)) {
+        val notes = Updater.plainNotes(rel.notes)
+        if (notes.isNotBlank()) {
+            var open by rememberSaveable { mutableStateOf(false) }
+            Text(stringResource(R.string.upd_news), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            Text(
+                notes, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (open) Int.MAX_VALUE else 6,
+                modifier = Modifier.clickable { open = !open },
+            )
+        }
+        when {
+            u.downloading -> {
+                Text(stringResource(R.string.upd_downloading, (u.progress * 100).roundToInt()), style = MaterialTheme.typography.bodyMedium)
+                LinearProgressIndicator(progress = { u.progress }, modifier = Modifier.fillMaxWidth())
+            }
+            u.file != null -> {
+                Button(onClick = a.onInstall) { Text(stringResource(R.string.upd_install)) }
+                if (u.needPermission) Text(stringResource(R.string.upd_permission), style = MaterialTheme.typography.bodySmall, color = Brand.Warn)
+            }
+            else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = a.onDownload) { Text(stringResource(R.string.upd_download)) }
+                if (showDismiss) TextButton(onClick = a.onDismiss) { Text(stringResource(R.string.upd_later)) }
+            }
+        }
+        u.failure?.let { UpdateFailure(it) }
+        TextButton(onClick = { a.onOpenPage(rel.pageUrl) }) { Text(stringResource(R.string.upd_page)) }
+    }
+}
+
+@Composable
+fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: UpdateActions) {
     ScreenColumn {
+        if (s.update.release != null && !s.update.dismissed) UpdateAvailable(s.update, upd, showDismiss = true)
         SectionCard {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 val sc = if (s.scanned) score(s.scanFindings) else null
@@ -557,9 +619,32 @@ private fun SelectableMono(text: String, small: Boolean = false) {
 // ───────────────────────── Informazioni ─────────────────────────
 
 @Composable
-fun AboutScreen() {
+fun AboutScreen(s: UiState, upd: UpdateActions) {
     val uri = LocalUriHandler.current
+    val u = s.update
     ScreenColumn {
+        if (u.release != null) UpdateAvailable(u, upd, showDismiss = false)
+        SectionCard(stringResource(R.string.upd_title)) {
+            if (u.store != null) {
+                Text(stringResource(R.string.upd_store, u.store), style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.upd_auto), style = MaterialTheme.typography.bodyLarge)
+                        Text(stringResource(R.string.upd_auto_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Switch(checked = u.auto, onCheckedChange = upd.onAuto)
+                }
+                if (u.checking) {
+                    Busy(stringResource(R.string.upd_checking))
+                } else {
+                    OutlinedButton(onClick = upd.onCheck) { Text(stringResource(R.string.upd_check)) }
+                }
+                if (u.upToDate) Text(stringResource(R.string.upd_latest, BuildConfig.VERSION_NAME), color = Brand.Ok, style = MaterialTheme.typography.bodyMedium)
+                if (u.release == null) u.failure?.let { UpdateFailure(it) }
+            }
+        }
         SectionCard("BoxSentry ${BuildConfig.VERSION_NAME}", stringResource(R.string.about_sub)) {
             Text(stringResource(R.string.about_text), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -582,6 +667,8 @@ fun AboutScreen() {
                     "Phishing Army — phishing.army",
                     "RDAP — rdap.org",
                     "EFF Large Wordlist (CC BY 3.0) — eff.org",
+                    "ZXing (Apache 2.0) — github.com/zxing/zxing",
+                    "GitHub Releases — github.com",
                 ).joinToString("\n") { "• $it" },
                 style = MaterialTheme.typography.bodyMedium,
             )

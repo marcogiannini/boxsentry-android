@@ -51,15 +51,20 @@ Téléchargez `BoxSentry-…-android.apk` depuis les [Releases](https://github.c
 
 L'appli sera aussi publiée sur **F-Droid**.
 
+## Mises à jour
+
+Au démarrage, BoxSentry vérifie sur GitHub s'il existe une nouvelle version et l'affiche dans l'Aperçu. D'un toucher, il télécharge l'APK, vérifie son empreinte avec `SHA256SUMS` et contrôle qu'il est signé avec la même clé que l'appli installée, puis le confie à l'installateur d'Android, qui demande confirmation. La vérification se désactive dans À propos → Mises à jour. Si l'appli a été installée depuis un store (F-Droid, Google Play…), les mises à jour restent gérées par le store.
+
 ## Autorisations
 
 - **Internet et état du réseau** : pour les vérifications réseau et les services en ligne
 - **Liste des applis installées** (`QUERY_ALL_PACKAGES`) : pour trouver les applis aux autorisations dangereuses
 - **Photos et position des photos** : demandé seulement pour la recherche des photos GPS
+- **Installer des applis** (`REQUEST_INSTALL_PACKAGES`) : uniquement pour installer les mises à jour de BoxSentry téléchargées depuis GitHub, toujours avec votre confirmation
 
 ## Confidentialité
 
-Aucun compte, aucune publicité, aucune statistique d'utilisation. Les vérifications du téléphone, des applis, des messages, des QR codes, des numéros, des IBAN et des fichiers restent sur le téléphone ; pour les messages et les QR codes, seuls les liens sont vérifiés en ligne. Seuls contactent des services externes la recherche d'e-mail, la vérification du mot de passe (début de l'empreinte seulement), celle des liens et, en Wi-Fi sans VPN, celle des ports de votre IP publique.
+Aucun compte, aucune publicité, aucune statistique d'utilisation. Les vérifications du téléphone, des applis, des messages, des QR codes, des numéros, des IBAN et des fichiers restent sur le téléphone ; pour les messages et les QR codes, seuls les liens sont vérifiés en ligne. Seuls contactent des services externes la recherche d'e-mail, la vérification du mot de passe (début de l'empreinte seulement), celle des liens et, en Wi-Fi sans VPN, celle des ports de votre IP publique. Si l'option est active, au démarrage BoxSentry demande à GitHub la dernière version.
 
 ## Compiler depuis le code
 

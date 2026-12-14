@@ -10,6 +10,7 @@ import android.os.Build
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -110,6 +111,31 @@ private fun hasPhotoAccess(ctx: Context): Boolean {
     return read
 }
 
+/**
+ * Passa l'APK scaricato all'installatore di Android, che chiede conferma. La prima volta Android
+ * chiede di consentire a BoxSentry di installare app: si aprono le impostazioni e poi si riprova.
+ */
+private fun installApk(ctx: Context, file: java.io.File): Boolean {
+    if (!ctx.packageManager.canRequestPackageInstalls()) {
+        try {
+            ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
+        } catch (e: ActivityNotFoundException) {
+            // Impostazione non disponibile: resta il messaggio con le istruzioni.
+        }
+        return false
+    }
+    val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+    val intent = Intent(Intent.ACTION_VIEW)
+        .setDataAndType(uri, "application/vnd.android.package-archive")
+        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+    return try {
+        ctx.startActivity(intent)
+        true
+    } catch (e: ActivityNotFoundException) {
+        false
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(vm: MainViewModel) {
@@ -139,6 +165,19 @@ fun App(vm: MainViewModel) {
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.checkFile(uri)
     }
+
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+    val upd = UpdateActions(
+        onCheck = { vm.checkUpdates(manual = true) },
+        onDownload = vm::downloadUpdate,
+        onInstall = {
+            val f = s.update.file
+            if (f != null) vm.setNeedPermission(!installApk(ctx, f) && !ctx.packageManager.canRequestPackageInstalls())
+        },
+        onDismiss = { vm.dismissUpdate() },
+        onAuto = vm::setAutoUpdate,
+        onOpenPage = { url -> runCatching { uriHandler.openUri(url) } },
+    )
 
     BackHandler(enabled = s.tab != Tab.HOME || s.tool != null) {
         if (s.tool != null) vm.closeTool() else vm.select(Tab.HOME)
@@ -215,7 +254,7 @@ fun App(vm: MainViewModel) {
     ) { pad ->
         androidx.compose.foundation.layout.Box(Modifier.padding(pad)) {
             when (s.tab) {
-                Tab.HOME -> HomeScreen(s, vm::scan, vm::select)
+                Tab.HOME -> HomeScreen(s, vm::scan, vm::select, upd)
                 Tab.PHONE -> PhoneScreen(s, vm::scan)
                 Tab.APPS -> AppsScreen(s, vm::scan)
                 Tab.IDENTITY -> IdentityScreen(s, vm::checkEmail, vm::checkPassword)
@@ -261,7 +300,7 @@ fun App(vm: MainViewModel) {
                         },
                     ),
                 )
-                Tab.ABOUT -> AboutScreen()
+                Tab.ABOUT -> AboutScreen(s, upd)
             }
         }
     }

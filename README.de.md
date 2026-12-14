@@ -51,15 +51,20 @@ Lade `BoxSentry-…-android.apk` aus den [Releases](https://github.com/marcogian
 
 Die App wird auch auf **F-Droid** veröffentlicht.
 
+## Updates
+
+Beim Start prüft BoxSentry auf GitHub, ob es eine neue Version gibt, und zeigt sie in der Übersicht. Ein Tipp lädt die APK herunter, prüft ihren Fingerabdruck mit `SHA256SUMS` und ob sie mit demselben Schlüssel wie die installierte App signiert ist, und übergibt sie dann dem Android-Installer, der um Bestätigung bittet. Die Prüfung lässt sich unter Über → Updates abschalten. Wurde die App aus einem Store (F-Droid, Google Play…) installiert, bleiben die Updates beim Store.
+
 ## Berechtigungen
 
 - **Internet und Netzwerkstatus**: für die Netzwerkprüfungen und Online-Dienste
 - **Liste der installierten Apps** (`QUERY_ALL_PACKAGES`): um Apps mit gefährlichen Berechtigungen zu finden
 - **Fotos und Standort in Fotos**: nur bei der GPS-Fotosuche angefragt
+- **Apps installieren** (`REQUEST_INSTALL_PACKAGES`): nur zum Installieren von BoxSentry-Updates von GitHub, immer mit deiner Bestätigung
 
 ## Datenschutz
 
-Keine Konten, keine Werbung, keine Nutzungsstatistiken. Die Prüfungen von Telefon, Apps, Nachrichten, QR-Codes, Nummern, IBANs und Dateien bleiben auf dem Telefon; bei Nachrichten und QR-Codes werden nur die Links online geprüft. Nur die E-Mail-Suche, die Passwortprüfung (nur der Anfang des Hashes), die Link-Prüfung und im WLAN ohne VPN die Port-Prüfung deiner öffentlichen IP kontaktieren externe Dienste.
+Keine Konten, keine Werbung, keine Nutzungsstatistiken. Die Prüfungen von Telefon, Apps, Nachrichten, QR-Codes, Nummern, IBANs und Dateien bleiben auf dem Telefon; bei Nachrichten und QR-Codes werden nur die Links online geprüft. Nur die E-Mail-Suche, die Passwortprüfung (nur der Anfang des Hashes), die Link-Prüfung und im WLAN ohne VPN die Port-Prüfung deiner öffentlichen IP kontaktieren externe Dienste. Wenn aktiviert, fragt BoxSentry beim Start bei GitHub nach der neuesten Version.
 
 ## Aus dem Quellcode bauen
 

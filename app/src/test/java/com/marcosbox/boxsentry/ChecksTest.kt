@@ -13,6 +13,7 @@ import com.marcosbox.boxsentry.checks.NetworkChecks
 import com.marcosbox.boxsentry.checks.PassGen
 import com.marcosbox.boxsentry.checks.PhoneCheck
 import com.marcosbox.boxsentry.checks.QrCheck
+import com.marcosbox.boxsentry.checks.Updater
 import com.marcosbox.boxsentry.checks.Severity
 import com.marcosbox.boxsentry.checks.score
 import org.junit.Assert.assertEquals
@@ -253,5 +254,33 @@ class ChecksTest {
         assertEquals(h.sha1, FileCheck.expectedHash(h.sha1.chunked(2).joinToString(":")))
         assertNull(FileCheck.expectedHash("niente"))
         assertTrue(FileCheck.matches(h, h.md5.uppercase()))
+    }
+
+    @Test fun updaterVersions() {
+        assertTrue(Updater.isNewer("0.2.0", "0.1.1"))
+        assertTrue(Updater.isNewer("v0.10.0", "0.9.9"))
+        assertTrue(Updater.isNewer("1.0", "0.9.9"))
+        assertFalse(Updater.isNewer("0.2.0", "0.2.0"))
+        assertFalse(Updater.isNewer("0.1.9", "0.2.0"))
+        assertFalse(Updater.isNewer("0.2", "0.2.0"))
+        assertEquals(listOf(0, 2, 10), Updater.parseVersion("v0.2.10-beta"))
+        val sums = "a".repeat(64) + "  BoxSentry-0.2.0-android.apk\n" + "b".repeat(64) + " *altro.apk\n"
+        assertEquals("a".repeat(64), Updater.sha256For(sums, "BoxSentry-0.2.0-android.apk"))
+        assertEquals("b".repeat(64), Updater.sha256For(sums, "altro.apk"))
+        assertNull(Updater.sha256For(sums, "manca.apk"))
+        assertEquals("Novità\n• Uno\n• Due", Updater.plainNotes("### Novità\n- **Uno**\n- Due\n"))
+    }
+
+    @Test fun updaterParse() {
+        val json = """{"tag_name":"v0.2.0","html_url":"https://github.com/x/r/releases/tag/v0.2.0","body":"### Novità","draft":false,"prerelease":false,
+            "assets":[{"name":"BoxSentry-0.2.0-android.apk","size":1500000,"browser_download_url":"https://github.com/x/r/releases/download/v0.2.0/BoxSentry-0.2.0-android.apk"},
+            {"name":"SHA256SUMS","size":94,"browser_download_url":"https://github.com/x/r/releases/download/v0.2.0/SHA256SUMS"}]}"""
+        val r = Updater.parse(json)!!
+        assertEquals("0.2.0", r.version)
+        assertEquals("BoxSentry-0.2.0-android.apk", r.apkName)
+        assertEquals(1500000L, r.apkSize)
+        assertTrue(r.sumsUrl!!.endsWith("/SHA256SUMS"))
+        assertNull(Updater.parse("""{"tag_name":"v0.3.0","draft":false,"prerelease":false,"assets":[]}"""))
+        assertNull(Updater.parse("non è json"))
     }
 }

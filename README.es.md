@@ -51,15 +51,20 @@ Descarga `BoxSentry-…-android.apk` de las [Releases](https://github.com/marcog
 
 La app también se publicará en **F-Droid**.
 
+## Actualizaciones
+
+Al iniciar, BoxSentry comprueba en GitHub si hay una versión nueva y la muestra en el Resumen. Con un toque descarga el APK, verifica su huella con `SHA256SUMS` y comprueba que esté firmado con la misma clave que la app instalada; luego lo pasa al instalador de Android, que pide confirmación. La comprobación se desactiva en Acerca de → Actualizaciones. Si la app se instaló desde una tienda (F-Droid, Google Play…), las actualizaciones siguen llegando de la tienda.
+
 ## Permisos
 
 - **Internet y estado de la red**: para las comprobaciones de red y los servicios en línea
 - **Lista de apps instaladas** (`QUERY_ALL_PACKAGES`): para encontrar apps con permisos peligrosos
 - **Fotos y ubicación de las fotos**: solo se pide al usar la búsqueda de fotos con GPS
+- **Instalar apps** (`REQUEST_INSTALL_PACKAGES`): solo para instalar las actualizaciones de BoxSentry descargadas de GitHub, siempre con tu confirmación
 
 ## Privacidad
 
-Sin cuentas, sin publicidad, sin estadísticas de uso. Las comprobaciones del teléfono, las apps, los mensajes, los códigos QR, los números, los IBAN y los archivos se quedan en el teléfono; de los mensajes y los códigos QR solo se comprueban los enlaces. Solo contactan servicios externos la búsqueda del correo, la comprobación de la contraseña (solo el inicio de la huella), la de enlaces y, en Wi-Fi sin VPN, la de puertos en tu IP pública.
+Sin cuentas, sin publicidad, sin estadísticas de uso. Las comprobaciones del teléfono, las apps, los mensajes, los códigos QR, los números, los IBAN y los archivos se quedan en el teléfono; de los mensajes y los códigos QR solo se comprueban los enlaces. Solo contactan servicios externos la búsqueda del correo, la comprobación de la contraseña (solo el inicio de la huella), la de enlaces y, en Wi-Fi sin VPN, la de puertos en tu IP pública. Si está activado, al iniciar BoxSentry pregunta a GitHub cuál es la última versión.
 
 ## Compilar desde el código
 

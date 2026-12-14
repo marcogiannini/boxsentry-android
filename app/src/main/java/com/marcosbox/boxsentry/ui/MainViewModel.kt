@@ -23,6 +23,9 @@ import com.marcosbox.boxsentry.checks.PassGen
 import com.marcosbox.boxsentry.checks.PhoneCheck
 import com.marcosbox.boxsentry.checks.Photos
 import com.marcosbox.boxsentry.checks.QrCheck
+import com.marcosbox.boxsentry.checks.Updater
+import com.marcosbox.boxsentry.BuildConfig
+import android.content.Context
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -42,6 +45,22 @@ data class FileState(
     val expected: String = "",
     val picked: FileCheck.Picked? = null,
     val failed: Boolean = false,
+)
+
+data class UpdateState(
+    val checking: Boolean = false,
+    /** Versione più recente di quella installata, se c'è. */
+    val release: Updater.Release? = null,
+    val upToDate: Boolean = false,
+    val downloading: Boolean = false,
+    val progress: Float = 0f,
+    val file: java.io.File? = null,
+    val failure: Updater.Failure? = null,
+    /** Store che gestisce gli aggiornamenti (F-Droid, Google Play…), se BoxSentry viene da lì. */
+    val store: String? = null,
+    val auto: Boolean = true,
+    val dismissed: Boolean = false,
+    val needPermission: Boolean = false,
 )
 
 data class QrState(
@@ -88,6 +107,7 @@ data class UiState(
     val ibanResult: List<Finding>? = null,
     val file: FileState = FileState(),
     val copiedSecret: Boolean = false,
+    val update: UpdateState = UpdateState(),
 ) {
     val scanFindings: List<Finding> get() = device + network + apps
 }
@@ -101,7 +121,71 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         ctx.assets.open("eff_large_wordlist.txt").bufferedReader().readLines().map { it.substringAfter('\t').trim() }.filter { it.isNotEmpty() }
     }
 
+    private val prefs get() = ctx.getSharedPreferences("boxsentry", Context.MODE_PRIVATE)
+
+    init {
+        val store = Updater.store(ctx)
+        val auto = prefs.getBoolean("update_auto", true)
+        _state.update { it.copy(update = UpdateState(store = store, auto = auto)) }
+        // Controllo automatico all'avvio, solo se l'app non viene da uno store che la aggiorna da solo.
+        if (auto && store == null) checkUpdates(manual = false)
+    }
+
     fun select(tab: Tab) = _state.update { it.copy(tab = tab, tool = null) }
+
+    // ───────── Aggiornamenti ─────────
+
+    fun setAutoUpdate(on: Boolean) {
+        prefs.edit().putBoolean("update_auto", on).apply()
+        _state.update { it.copy(update = it.update.copy(auto = on)) }
+    }
+
+    fun checkUpdates(manual: Boolean = true) {
+        if (_state.value.update.checking || _state.value.update.downloading) return
+        _state.update { it.copy(update = it.update.copy(checking = true, failure = null, upToDate = false)) }
+        viewModelScope.launch {
+            val rel = withContext(Dispatchers.IO) { runCatching { Updater.latest() }.getOrNull() }
+            _state.update { s ->
+                val u = s.update.copy(checking = false)
+                s.copy(
+                    update = when {
+                        rel == null -> u.copy(failure = if (manual) Updater.Failure.NETWORK else null)
+                        Updater.isNewer(rel.version, BuildConfig.VERSION_NAME) -> u.copy(release = rel, dismissed = false)
+                        else -> u.copy(release = null, upToDate = manual)
+                    },
+                )
+            }
+        }
+    }
+
+    fun downloadUpdate() {
+        val rel = _state.value.update.release ?: return
+        if (_state.value.update.downloading) return
+        _state.update { it.copy(update = it.update.copy(downloading = true, progress = 0f, failure = null, file = null)) }
+        viewModelScope.launch {
+            var last = -1
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    Updater.download(ctx, rel) { p ->
+                        val pct = (p * 100).toInt()
+                        if (pct != last) {
+                            last = pct
+                            _state.update { it.copy(update = it.update.copy(progress = p)) }
+                        }
+                    }
+                }
+            }
+            _state.update { s ->
+                val f = result.getOrNull()
+                val err = (result.exceptionOrNull() as? Updater.UpdateException)?.failure ?: if (f == null) Updater.Failure.DOWNLOAD else null
+                s.copy(update = s.update.copy(downloading = false, file = f, failure = err))
+            }
+        }
+    }
+
+    fun dismissUpdate() = _state.update { it.copy(update = it.update.copy(dismissed = true)) }
+
+    fun setNeedPermission(on: Boolean) = _state.update { it.copy(update = it.update.copy(needPermission = on)) }
 
     fun openTool(tool: Tool) = _state.update { it.copy(tab = Tab.TOOLS, tool = tool) }
 

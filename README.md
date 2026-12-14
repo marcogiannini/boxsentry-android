@@ -51,15 +51,20 @@ Scarica `BoxSentry-…-android.apk` dalle [Release](https://github.com/marcogian
 
 L'app sarà pubblicata anche su **F-Droid**.
 
+## Aggiornamenti
+
+All'avvio BoxSentry controlla su GitHub se c'è una versione nuova e la mostra nella Panoramica. Con un tocco scarica l'APK, ne verifica l'impronta con `SHA256SUMS` e controlla che sia firmato con la stessa chiave dell'app installata, poi lo passa all'installatore di Android, che chiede conferma. Il controllo si disattiva in Informazioni → Aggiornamenti. Se l'app è stata installata da uno store (F-Droid, Google Play…), gli aggiornamenti restano allo store.
+
 ## Permessi
 
 - **Internet e stato della rete**: per i controlli della rete e dei servizi online
 - **Elenco delle app installate** (`QUERY_ALL_PACKAGES`): per trovare le app con permessi pericolosi
 - **Foto e posizione nelle foto**: chiesto solo quando usi la ricerca delle foto con GPS
+- **Installare app** (`REQUEST_INSTALL_PACKAGES`): solo per installare gli aggiornamenti di BoxSentry scaricati da GitHub, sempre con la tua conferma
 
 ## Privacy
 
-Nessun account, nessuna pubblicità, nessuna statistica d'uso. I controlli del telefono, delle app, dei messaggi, dei QR code, dei numeri, degli IBAN e dei file restano sul telefono; dei messaggi e dei QR code vengono controllati solo i link. Contattano servizi esterni solo la ricerca dell'email, il controllo della password (solo l'inizio dell'impronta), il controllo dei link e, in Wi-Fi senza VPN, il controllo delle porte sul tuo IP pubblico (ipify e Shodan InternetDB).
+Nessun account, nessuna pubblicità, nessuna statistica d'uso. I controlli del telefono, delle app, dei messaggi, dei QR code, dei numeri, degli IBAN e dei file restano sul telefono; dei messaggi e dei QR code vengono controllati solo i link. Contattano servizi esterni solo la ricerca dell'email, il controllo della password (solo l'inizio dell'impronta), il controllo dei link e, in Wi-Fi senza VPN, il controllo delle porte sul tuo IP pubblico (ipify e Shodan InternetDB). Se è attivo, all'avvio BoxSentry chiede a GitHub qual è l'ultima versione.
 
 ## Compilare dal codice
 
