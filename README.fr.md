@@ -17,12 +17,14 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - verrouillage de l'écran et chiffrement du stockage
 - débogage USB et options pour les développeurs
 - téléphones rootés
+- certificats racine ajoutés par l'utilisateur (avec un avertissement pour les outils qui interceptent le trafic chiffré) et fichier hosts qui détourne ou bloque des sites importants
 
 ### Réseau
 - Wi-Fi ouvert ou en WEP
 - DNS privé et VPN
 - DNS qui falsifie les réponses
 - ports ouverts et vulnérabilités connues sur votre IP publique via Shodan InternetDB (Wi-Fi sans VPN uniquement)
+- proxy configuré et **votre connexion** : IP locale, IP publique IPv4 et IPv6, opérateur (Team Cymru) et serveurs DNS utilisés (reconnaît Cloudflare, Google, Quad9, AdGuard, NextDNS…)
 
 ### Applis
 - applis avec l'accessibilité activée
@@ -34,6 +36,7 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 ### Identité
 - e-mail dans les fuites de données (XposedOrNot et LeakCheck)
 - mots de passe volés via Have I Been Pwned : seuls les 5 premiers caractères de l'empreinte SHA-1 quittent le téléphone (k-anonymat)
+- pour les services touchés par une fuite, le lien vers le guide pour activer la **validation en deux étapes** ([2fa.directory](https://2fa.directory))
 
 ### Outils
 - vérification des liens suspects, aussi via **Partager** depuis WhatsApp, SMS, e-mail ou navigateur : marques imitées, noms ressemblants, lettres d'autres alphabets, adresses IP, « @ » dans le lien, liens raccourcis, âge du domaine (RDAP) et listes de phishing. Le site n'est jamais ouvert
@@ -44,6 +47,9 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - empreinte **SHA-256** (et SHA-1, MD5) d'un fichier à comparer avec celle publiée ; pour les **APK**, nom du paquet, signature, pouvoirs utilisés par les chevaux de Troie bancaires et comparaison avec l'appli installée
 - générateur de mots de passe et de phrases de passe (liste EFF)
 - recherche des photos avec position GPS dans la Galerie et suppression des seules coordonnées
+- vérification de l'**expéditeur d'un e-mail suspect**, comme dans la version de bureau : imitations de banques, postes, transporteurs et organismes (lettres échangées, autres alphabets, fautes de frappe, marque dans un domaine non officiel), noms affichés trompeurs, boîtes gratuites qui se font passer pour des entreprises ; en ligne, domaine existant, MX, SPF et DMARC (DNS chiffré de Cloudflare), date d'enregistrement (RDAP), adresses jetables et signalements StopForumSpam
+- **test de débit** avec les serveurs de Cloudflare : latence, gigue, téléchargement et envoi
+- **rapport de sécurité** à partager depuis l'Aperçu, en texte brut
 
 ## Installation
 
@@ -53,18 +59,17 @@ L'appli sera aussi publiée sur **F-Droid**.
 
 ## Mises à jour
 
-Au démarrage, BoxSentry vérifie sur GitHub s'il existe une nouvelle version et l'affiche dans l'Aperçu. D'un toucher, il télécharge l'APK, vérifie son empreinte avec `SHA256SUMS` et contrôle qu'il est signé avec la même clé que l'appli installée, puis le confie à l'installateur d'Android, qui demande confirmation. La vérification se désactive dans À propos → Mises à jour. Si l'appli a été installée depuis un store (F-Droid, Google Play…), les mises à jour restent gérées par le store.
+Au démarrage, BoxSentry vérifie sur GitHub s'il existe une nouvelle version et l'affiche dans l'Aperçu avec les nouveautés. Le bouton **Télécharger** ouvre le téléchargement de l'APK dans le navigateur : l'appli ne télécharge ni n'installe jamais d'APK seule et ne demande pas l'autorisation d'installer des applis. La vérification se désactive dans À propos → Mises à jour. Si l'appli a été installée depuis un store (F-Droid, Google Play…), les mises à jour restent gérées par le store.
 
 ## Autorisations
 
 - **Internet et état du réseau** : pour les vérifications réseau et les services en ligne
 - **Liste des applis installées** (`QUERY_ALL_PACKAGES`) : pour trouver les applis aux autorisations dangereuses
 - **Photos et position des photos** : demandé seulement pour la recherche des photos GPS
-- **Installer des applis** (`REQUEST_INSTALL_PACKAGES`) : uniquement pour installer les mises à jour de BoxSentry téléchargées depuis GitHub, toujours avec votre confirmation
 
 ## Confidentialité
 
-Aucun compte, aucune publicité, aucune statistique d'utilisation. Les vérifications du téléphone, des applis, des messages, des QR codes, des numéros, des IBAN et des fichiers restent sur le téléphone ; pour les messages et les QR codes, seuls les liens sont vérifiés en ligne. Seuls contactent des services externes la recherche d'e-mail, la vérification du mot de passe (début de l'empreinte seulement), celle des liens et, en Wi-Fi sans VPN, celle des ports de votre IP publique. Si l'option est active, au démarrage BoxSentry demande à GitHub la dernière version.
+Aucun compte, aucune publicité, aucune statistique d'utilisation. Les vérifications du téléphone, des applis, des messages, des QR codes, des numéros, des IBAN et des fichiers restent sur le téléphone ; pour les messages et les QR codes, seuls les liens sont vérifiés en ligne. Seuls contactent des services externes la recherche d'e-mail, la vérification du mot de passe (début de l'empreinte seulement), celle des liens et, en Wi-Fi sans VPN, celle des ports de votre IP publique. La vérification de l'expéditeur utilise le DNS chiffré de Cloudflare, RDAP, la liste des adresses jetables et StopForumSpam ; la vérification du réseau demande l'opérateur à Team Cymru ; le test de débit utilise les serveurs de Cloudflare. Si l'option est active, au démarrage BoxSentry demande à GitHub la dernière version.
 
 ## Compiler depuis le code
 
@@ -84,7 +89,7 @@ Modifiez `versionName` et `versionCode` dans `app/build.gradle.kts` et ajoutez l
 
 ## Remerciements
 
-Services utilisés : XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La liste de mots est l'[EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Les QR codes sont lus avec [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
+Services utilisés : XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La liste de mots est l'[EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Expéditeur : StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS de Cloudflare. Réseau : Team Cymru. Validation en deux étapes : [2fa.directory](https://2fa.directory). Test de débit : Cloudflare. Les QR codes sont lus avec [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
 
 ## Avertissement
 

@@ -2,6 +2,7 @@ package com.marcosbox.boxsentry.checks
 
 import android.content.Context
 import com.marcosbox.boxsentry.R
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.security.MessageDigest
@@ -65,13 +66,66 @@ object Leaks {
         if (a == null && b == null) return listOf(Finding(Area.IDENTITY, Severity.INFO, ctx.getString(R.string.leak_down)))
         val all = merge(listOfNotNull(a, b))
         if (all.isEmpty()) return listOf(Finding(Area.IDENTITY, Severity.OK, ctx.getString(R.string.leak_email_clean), ctx.getString(R.string.leak_email_clean_detail)))
-        return listOf(
+        val out = mutableListOf(
             Finding(
                 Area.IDENTITY, Severity.WARNING,
                 ctx.resources.getQuantityString(R.plurals.leak_email_found, all.size, all.size),
                 bullets(all.map { if (it.date.isBlank()) it.name else "${it.name} (${it.date})" }, 30),
                 listOf(ctx.getString(R.string.leak_email_a1), ctx.getString(R.string.leak_email_a2), ctx.getString(R.string.leak_email_a3)),
             ),
+        )
+        twoFactor(ctx, all)?.let { out += it }
+        return out
+    }
+
+    // ───────── Verifica in due passaggi per i servizi coinvolti (2fa.directory, open source) ─────────
+
+    /** "www.LinkedIn.com" → "linkedin". */
+    fun baseName(s: String): String {
+        val t = s.trim().lowercase().removePrefix("www.")
+        val dot = t.lastIndexOf('.')
+        if (dot > 0) {
+            val tld = t.substring(dot + 1)
+            if (tld.length in 2..6 && tld.all { it in 'a'..'z' }) return t.substring(0, dot)
+        }
+        return t
+    }
+
+    /** Per ogni servizio coinvolto che offre la verifica in due passaggi: nome e link alla guida. */
+    fun match2fa(names: List<String>, directory: JSONArray): List<Pair<String, String>> {
+        val out = mutableListOf<Pair<String, String>>()
+        for (name in names) {
+            val key = baseName(name)
+            if (key.length < 3) continue
+            for (i in 0 until directory.length()) {
+                val e = directory.optJSONArray(i) ?: continue
+                val n = e.optString(0)
+                val d = e.optJSONObject(1) ?: continue
+                val domains = mutableListOf<String>()
+                d.optString("domain").takeIf { it.isNotEmpty() }?.let { domains += it }
+                d.optJSONArray("additional-domains")?.let { a -> for (j in 0 until a.length()) domains += a.optString(j) }
+                if (n.lowercase() != key && domains.none { baseName(it) == key }) continue
+                val tfa = d.optJSONArray("tfa")
+                if (tfa != null && tfa.length() > 0) {
+                    val link = d.optString("documentation").ifEmpty { d.optString("domain").takeIf { it.isNotEmpty() }?.let { "https://$it" } ?: "" }
+                    if (out.none { it.first == n }) out += n to link
+                }
+                break
+            }
+        }
+        return out
+    }
+
+    private fun twoFactor(ctx: Context, breaches: List<Breach>): Finding? {
+        val r = Http.get("https://api.2fa.directory/v3/all.json", timeoutMs = 20000)?.takeIf { it.code == 200 } ?: return null
+        val dir = try { JSONArray(r.body) } catch (e: Exception) { return null }
+        val hits = match2fa(breaches.map { it.name }, dir)
+        if (hits.isEmpty()) return null
+        return Finding(
+            Area.IDENTITY, Severity.INFO,
+            ctx.resources.getQuantityString(R.plurals.leak_tfa_title, hits.size, hits.size),
+            ctx.getString(R.string.leak_tfa_detail) + "\n" + bullets(hits.map { (n, l) -> if (l.isEmpty()) n else "$n: $l" }, 30),
+            listOf(ctx.getString(R.string.leak_tfa_a1)),
         )
     }
 

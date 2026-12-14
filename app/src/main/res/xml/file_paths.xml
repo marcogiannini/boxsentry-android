@@ -2,6 +2,4 @@
 <paths>
     <!-- Foto temporanea del QR code, cancellata dopo la lettura. -->
     <cache-path name="qr" path="qr/" />
-    <!-- APK dell'aggiornamento scaricato da GitHub, passato all'installatore di Android. -->
-    <cache-path name="update" path="update/" />
 </paths>

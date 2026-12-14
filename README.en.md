@@ -17,12 +17,14 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - screen lock and storage encryption
 - USB debugging and developer options
 - rooted phones
+- root certificates added by the user (with a warning for tools that intercept encrypted traffic) and a hosts file that redirects or blocks important sites
 
 ### Network
 - open or WEP Wi-Fi
 - Private DNS and VPN
 - DNS that forges answers (names with fixed addresses resolved differently)
 - open ports and known vulnerabilities on your public IP via Shodan InternetDB (Wi-Fi without VPN only)
+- proxy settings and **your connection**: local IP, public IPv4 and IPv6, provider (Team Cymru) and DNS servers in use (recognises Cloudflare, Google, Quad9, AdGuard, NextDNS…)
 
 ### Apps
 - apps with accessibility turned on (the favourite permission of banking trojans)
@@ -34,6 +36,7 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 ### Identity
 - email in data breaches (XposedOrNot and LeakCheck)
 - stolen passwords via Have I Been Pwned: only the first 5 characters of the SHA-1 hash leave the phone (k-anonymity)
+- for the services involved in a breach, the link to the guide for turning on **two-step verification** ([2fa.directory](https://2fa.directory))
 
 ### Tools
 - suspicious link check, also via **Share** from WhatsApp, SMS, email or the browser: imitated brands, look-alike names, letters from other alphabets, IP addresses, «@» in the link, shortened links, domain age (RDAP) and phishing lists (OpenPhish, Phishing Army). The site is never opened
@@ -44,6 +47,9 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - **SHA-256** fingerprint (plus SHA-1, MD5) of a file to compare with the published one; for **APKs** package name, signature, powers used by banking trojans and comparison with the installed app
 - password and passphrase generator (EFF list)
 - finds photos with GPS location in the Gallery and removes only the coordinates
+- **suspicious email sender** check, as in the desktop version: imitations of banks, postal services, couriers and public bodies (swapped letters, other alphabets, typos, brand inside an unofficial domain), misleading display names, free mailboxes pretending to be companies; online, existing domain, MX, SPF and DMARC (Cloudflare encrypted DNS), registration date (RDAP), disposable addresses and StopForumSpam reports
+- **speed test** with Cloudflare's servers: latency, jitter, download and upload
+- **security report** to share from the Overview, as plain text
 
 ## Installation
 
@@ -53,18 +59,17 @@ The app will also be published on **F-Droid**.
 
 ## Updates
 
-At startup BoxSentry checks GitHub for a new version and shows it in the Overview. One tap downloads the APK, verifies its fingerprint against `SHA256SUMS` and checks that it's signed with the same key as the installed app, then hands it to the Android installer, which asks for confirmation. The check can be turned off in About → Updates. If the app was installed from a store (F-Droid, Google Play…), updates stay with the store.
+At startup BoxSentry checks GitHub for a new version and shows it in the Overview with what's new. The **Download** button opens the APK download in the browser: the app never downloads or installs APKs by itself and doesn't ask for permission to install apps. The check can be turned off in About → Updates. If the app was installed from a store (F-Droid, Google Play…), updates stay with the store.
 
 ## Permissions
 
 - **Internet and network state**: for the network checks and online services
 - **List of installed apps** (`QUERY_ALL_PACKAGES`): to find apps with dangerous permissions
 - **Photos and photo location**: requested only when you use the GPS photo search
-- **Install apps** (`REQUEST_INSTALL_PACKAGES`): only to install BoxSentry updates downloaded from GitHub, always with your confirmation
 
 ## Privacy
 
-No accounts, no ads, no usage statistics. The checks of the phone, apps, messages, QR codes, numbers, IBANs and files stay on the phone; for messages and QR codes only the links are checked online. Only these contact outside services: the email search, the password check (only the start of the hash), the link check and, on Wi-Fi without VPN, the check of ports on your public IP (ipify and Shodan InternetDB). If enabled, at startup BoxSentry asks GitHub for the latest version.
+No accounts, no ads, no usage statistics. The checks of the phone, apps, messages, QR codes, numbers, IBANs and files stay on the phone; for messages and QR codes only the links are checked online. Only these contact outside services: the email search, the password check (only the start of the hash), the link check and, on Wi-Fi without VPN, the check of ports on your public IP (ipify and Shodan InternetDB). The email sender check uses Cloudflare encrypted DNS, RDAP, the disposable address list and StopForumSpam; the network check asks Team Cymru for the provider; the speed test uses Cloudflare's servers. If enabled, at startup BoxSentry asks GitHub for the latest version.
 
 ## Building from source
 
@@ -84,7 +89,7 @@ Change `versionName` and `versionCode` in `app/build.gradle.kts` and add the not
 
 ## Credits
 
-Services used: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. The passphrase word list is the [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). QR codes are read with [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
+Services used: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. The passphrase word list is the [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Sender check: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), Cloudflare DNS-over-HTTPS. Network: Team Cymru. Two-step verification: [2fa.directory](https://2fa.directory). Speed test: Cloudflare. QR codes are read with [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
 
 ## Disclaimer
 

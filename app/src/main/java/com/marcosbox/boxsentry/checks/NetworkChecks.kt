@@ -80,10 +80,18 @@ object NetworkChecks {
             f(Severity.OK, ctx.getString(R.string.net_dns_ok))
         }
 
+        // Proxy impostato nel sistema o nella rete.
+        Trust.proxy(ctx)?.let { out += it }
+
+        val publicIp = Http.get("https://api.ipify.org")?.takeIf { it.code == 200 }?.body?.trim()?.takeIf { it.isNotEmpty() && !it.contains('<') }
+
+        // La tua connessione: IP, operatore, server DNS (solo informazioni).
+        Trust.connection(ctx, publicIp)?.let { out += it }
+
         // Porte aperte sull'IP pubblico (solo in Wi-Fi: sulla rete mobile l'IP è condiviso con altri).
         if (wifi && !caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) {
-            val ip = Http.get("https://api.ipify.org")?.takeIf { it.code == 200 }?.body?.trim()
-            if (ip != null && ip.isNotEmpty()) {
+            val ip = publicIp
+            if (ip != null) {
                 val r = Http.get("https://internetdb.shodan.io/$ip")
                 when (r?.code) {
                     404 -> f(Severity.OK, ctx.getString(R.string.net_shodan_ok), ctx.getString(R.string.net_shodan_ip, ip))

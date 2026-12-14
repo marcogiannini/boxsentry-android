@@ -23,6 +23,10 @@ import com.marcosbox.boxsentry.checks.PassGen
 import com.marcosbox.boxsentry.checks.PhoneCheck
 import com.marcosbox.boxsentry.checks.Photos
 import com.marcosbox.boxsentry.checks.QrCheck
+import com.marcosbox.boxsentry.checks.Report
+import com.marcosbox.boxsentry.checks.SenderCheck
+import com.marcosbox.boxsentry.checks.SpeedTest
+import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Updater
 import com.marcosbox.boxsentry.BuildConfig
 import android.content.Context
@@ -38,7 +42,7 @@ import kotlinx.coroutines.withContext
 enum class Tab { HOME, PHONE, APPS, IDENTITY, TOOLS, ABOUT }
 
 /** Strumenti, nell'ordine del menu. */
-enum class Tool { LINK, MESSAGE, QR, NUMBER, IBAN, FILE, GENERATOR, PHOTOS }
+enum class Tool { LINK, MESSAGE, SENDER, QR, NUMBER, IBAN, FILE, SPEED, GENERATOR, PHOTOS }
 
 data class FileState(
     val busy: Boolean = false,
@@ -52,15 +56,19 @@ data class UpdateState(
     /** Versione più recente di quella installata, se c'è. */
     val release: Updater.Release? = null,
     val upToDate: Boolean = false,
-    val downloading: Boolean = false,
-    val progress: Float = 0f,
-    val file: java.io.File? = null,
-    val failure: Updater.Failure? = null,
+    /** Il controllo fatto a mano non è riuscito (GitHub non raggiungibile). */
+    val failed: Boolean = false,
     /** Store che gestisce gli aggiornamenti (F-Droid, Google Play…), se BoxSentry viene da lì. */
     val store: String? = null,
     val auto: Boolean = true,
     val dismissed: Boolean = false,
-    val needPermission: Boolean = false,
+)
+
+data class SpeedState(
+    val running: Boolean = false,
+    val phase: SpeedTest.Phase? = null,
+    val result: SpeedTest.Result? = null,
+    val failed: Boolean = false,
 )
 
 data class QrState(
@@ -108,6 +116,10 @@ data class UiState(
     val file: FileState = FileState(),
     val copiedSecret: Boolean = false,
     val update: UpdateState = UpdateState(),
+    val senderInput: String = "",
+    val senderBusy: Boolean = false,
+    val senderResult: List<Finding>? = null,
+    val speed: SpeedState = SpeedState(),
 ) {
     val scanFindings: List<Finding> get() = device + network + apps
 }
@@ -141,15 +153,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun checkUpdates(manual: Boolean = true) {
-        if (_state.value.update.checking || _state.value.update.downloading) return
-        _state.update { it.copy(update = it.update.copy(checking = true, failure = null, upToDate = false)) }
+        if (_state.value.update.checking) return
+        _state.update { it.copy(update = it.update.copy(checking = true, failed = false, upToDate = false)) }
         viewModelScope.launch {
             val rel = withContext(Dispatchers.IO) { runCatching { Updater.latest() }.getOrNull() }
             _state.update { s ->
                 val u = s.update.copy(checking = false)
                 s.copy(
                     update = when {
-                        rel == null -> u.copy(failure = if (manual) Updater.Failure.NETWORK else null)
+                        rel == null -> u.copy(failed = manual)
                         Updater.isNewer(rel.version, BuildConfig.VERSION_NAME) -> u.copy(release = rel, dismissed = false)
                         else -> u.copy(release = null, upToDate = manual)
                     },
@@ -158,34 +170,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun downloadUpdate() {
-        val rel = _state.value.update.release ?: return
-        if (_state.value.update.downloading) return
-        _state.update { it.copy(update = it.update.copy(downloading = true, progress = 0f, failure = null, file = null)) }
-        viewModelScope.launch {
-            var last = -1
-            val result = withContext(Dispatchers.IO) {
-                runCatching {
-                    Updater.download(ctx, rel) { p ->
-                        val pct = (p * 100).toInt()
-                        if (pct != last) {
-                            last = pct
-                            _state.update { it.copy(update = it.update.copy(progress = p)) }
-                        }
-                    }
-                }
-            }
-            _state.update { s ->
-                val f = result.getOrNull()
-                val err = (result.exceptionOrNull() as? Updater.UpdateException)?.failure ?: if (f == null) Updater.Failure.DOWNLOAD else null
-                s.copy(update = s.update.copy(downloading = false, file = f, failure = err))
-            }
-        }
-    }
-
     fun dismissUpdate() = _state.update { it.copy(update = it.update.copy(dismissed = true)) }
-
-    fun setNeedPermission(on: Boolean) = _state.update { it.copy(update = it.update.copy(needPermission = on)) }
 
     fun openTool(tool: Tool) = _state.update { it.copy(tab = Tab.TOOLS, tool = tool) }
 
@@ -292,6 +277,50 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** File temporaneo per la foto del QR code (condiviso con la fotocamera tramite FileProvider). */
     fun cameraFile(): java.io.File = java.io.File(java.io.File(ctx.cacheDir, "qr").apply { mkdirs() }, "photo.jpg")
+
+    // ───────── Mittente email ─────────
+
+    fun setSenderInput(s: String) = _state.update { it.copy(senderInput = s) }
+
+    fun checkSender() {
+        val input = _state.value.senderInput.trim()
+        if (!SenderCheck.valid(input) || _state.value.senderBusy) return
+        _state.update { it.copy(senderBusy = true, senderResult = null) }
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { SenderCheck.check(ctx, input) }.getOrDefault(emptyList()) }
+            _state.update { it.copy(senderBusy = false, senderResult = r) }
+        }
+    }
+
+    // ───────── Test di velocità ─────────
+
+    fun runSpeedTest() {
+        if (_state.value.speed.running) return
+        _state.update { it.copy(speed = SpeedState(running = true)) }
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) {
+                runCatching { SpeedTest.run { p -> _state.update { s -> s.copy(speed = s.speed.copy(phase = p)) } } }.getOrNull()
+            }
+            _state.update { it.copy(speed = SpeedState(result = r, failed = r == null)) }
+        }
+    }
+
+    // ───────── Report ─────────
+
+    /** Report del controllo del telefono in testo semplice, da condividere. */
+    fun reportText(): String? {
+        val s = _state.value
+        if (!s.scanned) return null
+        return Report.text(
+            ctx,
+            listOf(
+                ctx.getString(R.string.sec_device) to s.device,
+                ctx.getString(R.string.sec_network) to s.network,
+                ctx.getString(R.string.tab_apps) to s.apps,
+            ),
+            s.lastScan,
+        )
+    }
 
     // ───────── Numero e IBAN ─────────
 

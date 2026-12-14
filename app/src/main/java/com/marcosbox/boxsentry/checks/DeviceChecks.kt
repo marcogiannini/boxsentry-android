@@ -83,6 +83,10 @@ object DeviceChecks {
         if (isRooted(ctx)) {
             f(Severity.WARNING, ctx.getString(R.string.dev_root), ctx.getString(R.string.dev_root_detail), ctx.getString(R.string.dev_root_a1))
         }
+        // Certificati radice aggiunti dall'utente e file hosts (come nella versione desktop).
+        out += Trust.userCertificates(ctx)
+        Trust.hosts(ctx)?.let { out += it }
+
         return out
     }
 

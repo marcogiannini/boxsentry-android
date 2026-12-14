@@ -3,19 +3,15 @@ package com.marcosbox.boxsentry.checks
 import android.content.Context
 import android.os.Build
 import org.json.JSONObject
-import java.io.File
-import java.net.HttpURLConnection
-import java.net.URL
 
 /**
- * Aggiornamento dalle release di GitHub: controlla l'ultima versione pubblicata, scarica l'APK,
- * verifica l'impronta con SHA256SUMS e la firma (deve essere la stessa dell'app installata) e
- * lo passa all'installatore di Android, che chiede sempre conferma.
+ * Aggiornamento dalle release di GitHub: controlla l'ultima versione pubblicata e mostra le novità.
+ * Il download si fa nel browser: l'app non scarica né installa APK da sola, così non le serve il
+ * permesso di installare app (che Play Protect associa ai virus che scaricano altre app).
  */
 object Updater {
     const val REPO = "marcogiannini/boxsentry-android"
     private const val API = "https://api.github.com/repos/$REPO/releases/latest"
-    private const val AGENT = "BoxSentry-Android (+https://github.com/$REPO)"
 
     /** Store che aggiornano l'app da soli: in questo caso BoxSentry non si aggiorna da GitHub. */
     val STORES = mapOf(
@@ -33,10 +29,6 @@ object Updater {
         val apkSize: Long,
         val sumsUrl: String?,
     )
-
-    enum class Failure { NETWORK, DOWNLOAD, HASH, SIGNATURE }
-
-    class UpdateException(val failure: Failure) : Exception(failure.name)
 
     /** "v0.2.10-beta" → [0, 2, 10]. */
     fun parseVersion(v: String): List<Int> = v.trim().removePrefix("v").removePrefix("V")
@@ -110,64 +102,5 @@ object Updater {
     fun latest(): Release? {
         val r = Http.get(API, mapOf("Accept" to "application/vnd.github+json")) ?: return null
         return if (r.code == 200) parse(r.body) else null
-    }
-
-    private fun open(url: String): HttpURLConnection {
-        val c = URL(url).openConnection() as HttpURLConnection
-        c.instanceFollowRedirects = true
-        c.connectTimeout = 20000
-        c.readTimeout = 30000
-        c.setRequestProperty("User-Agent", AGENT)
-        return c
-    }
-
-    fun updateDir(ctx: Context) = File(ctx.cacheDir, "update").apply { mkdirs() }
-
-    /** Scarica e verifica l'APK. [progress] riceve un valore da 0 a 1. */
-    fun download(ctx: Context, rel: Release, progress: (Float) -> Unit): File {
-        val dir = updateDir(ctx)
-        dir.listFiles()?.forEach { it.delete() }
-        val expected = rel.sumsUrl?.let { u -> Http.get(u)?.takeIf { it.code == 200 }?.body?.let { sha256For(it, rel.apkName) } }
-            ?: throw UpdateException(Failure.HASH)
-        val file = File(dir, rel.apkName.replace(Regex("[^A-Za-z0-9._-]"), "_"))
-        try {
-            val c = open(rel.apkUrl)
-            if (c.responseCode != 200) throw UpdateException(Failure.DOWNLOAD)
-            val total = c.contentLengthLong.takeIf { it > 0 } ?: rel.apkSize
-            var done = 0L
-            val digest = java.security.MessageDigest.getInstance("SHA-256")
-            c.inputStream.use { input ->
-                file.outputStream().use { out ->
-                    val buf = ByteArray(64 * 1024)
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n < 0) break
-                        out.write(buf, 0, n)
-                        digest.update(buf, 0, n)
-                        done += n
-                        if (total > 0) progress((done.toFloat() / total).coerceIn(0f, 1f))
-                    }
-                }
-            }
-            c.disconnect()
-            val got = digest.digest().joinToString("") { "%02x".format(it) }
-            if (got != expected) throw UpdateException(Failure.HASH)
-        } catch (e: UpdateException) {
-            file.delete()
-            throw e
-        } catch (e: Exception) {
-            file.delete()
-            throw UpdateException(Failure.DOWNLOAD)
-        }
-        // Stessa firma dell'app installata, altrimenti Android rifiuterebbe comunque l'aggiornamento.
-        val pm = ctx.packageManager
-        val newCerts = FileCheck.archiveInfo(pm, file.absolutePath)?.let { FileCheck.certs(it) }.orEmpty()
-        val myCerts = FileCheck.installedInfo(pm, ctx.packageName)?.let { FileCheck.certs(it) }.orEmpty()
-        val samePackage = FileCheck.archiveInfo(pm, file.absolutePath)?.packageName == ctx.packageName
-        if (!samePackage || newCerts.isEmpty() || newCerts.none { it in myCerts }) {
-            file.delete()
-            throw UpdateException(Failure.SIGNATURE)
-        }
-        return file
     }
 }

@@ -13,6 +13,9 @@ import com.marcosbox.boxsentry.checks.NetworkChecks
 import com.marcosbox.boxsentry.checks.PassGen
 import com.marcosbox.boxsentry.checks.PhoneCheck
 import com.marcosbox.boxsentry.checks.QrCheck
+import com.marcosbox.boxsentry.checks.SenderCheck
+import com.marcosbox.boxsentry.checks.SpeedTest
+import com.marcosbox.boxsentry.checks.Trust
 import com.marcosbox.boxsentry.checks.Updater
 import com.marcosbox.boxsentry.checks.Severity
 import com.marcosbox.boxsentry.checks.score
@@ -282,5 +285,72 @@ class ChecksTest {
         assertTrue(r.sumsUrl!!.endsWith("/SHA256SUMS"))
         assertNull(Updater.parse("""{"tag_name":"v0.3.0","draft":false,"prerelease":false,"assets":[]}"""))
         assertNull(Updater.parse("non è json"))
+    }
+
+    // ───────── 0.3.0: funzioni dalla versione desktop ─────────
+
+    private fun senderVerdict(input: String) = SenderCheck.verdict(SenderCheck.offline(SenderCheck.parse(input)!!).map { it.sev })
+
+    @Test fun senderOffline() {
+        val a = SenderCheck.parse("PayPal <avviso@pay-pal.xyz>")!!
+        assertEquals("PayPal", a.display)
+        assertEquals("pay-pal.xyz", a.domain)
+        assertNull(SenderCheck.parse("non è un indirizzo"))
+        assertEquals("poste.it", SenderCheck.registrable("mail.poste.it"))
+        assertEquals("agenziaentrate.gov.it", SenderCheck.registrable("x.agenziaentrate.gov.it"))
+        assertEquals(SenderCheck.skeleton("paypal"), SenderCheck.skeleton("paypa1"))
+        assertEquals(SenderCheck.skeleton("paypal"), SenderCheck.skeleton("раypal"))
+        assertEquals(1, SenderCheck.distance("amazom", "amazon"))
+        assertEquals(Severity.OK, senderVerdict("PayPal <service@paypal.com>"))
+        assertEquals(Severity.OK, senderVerdict("noreply@mail.poste.it"))
+        assertEquals(Severity.CRITICAL, senderVerdict("avviso@paypa1.com"))
+        assertEquals(Severity.CRITICAL, senderVerdict("info@poste.it.accesso-sicuro.com"))
+        assertEquals(Severity.CRITICAL, senderVerdict("Poste Italiane <info@poste-italiane-verifica.com>"))
+        assertEquals(Severity.WARNING, senderVerdict("assistenza.poste@gmail.com"))
+        assertEquals(Severity.CRITICAL, senderVerdict("\"supporto@paypal.com\" <x@gmail.com>"))
+        assertEquals(Severity.OK, senderVerdict("mario.rossi@gmail.com"))
+    }
+
+    @Test fun senderOnlineParsing() {
+        assertEquals(LocalDate.of(2026, 12, 1), SenderCheck.rdapRegistration("""{"events":[{"eventAction":"registration","eventDate":"2026-12-01T10:00:00Z"}]}"""))
+        assertEquals(Triple(3L, "2026-11-30", 80.0), SenderCheck.sfsParse("""{"success":1,"email":{"appears":1,"frequency":3,"lastseen":"2026-11-30 10:00:00","confidence":80}}"""))
+        assertEquals(0L, SenderCheck.sfsParse("""{"success":1,"email":{"appears":0,"frequency":0}}""")!!.first)
+        val (status, answers) = SenderCheck.dohAnswers("""{"Status":0,"Answer":[{"data":"\"v=spf1 include:_spf.google.com ~all\""}]}""")!!
+        assertEquals(0, status)
+        assertEquals(listOf("v=spf1 include:_spf.google.com ~all"), answers)
+    }
+
+    @Test fun trustHelpers() {
+        assertEquals("Cloudflare", Trust.knownDns("1.1.1.1"))
+        assertEquals("AdGuard DNS", Trust.knownDns("94.140.14.14"))
+        assertNull(Trust.knownDns("151.99.125.2"))
+        assertTrue(Trust.isLocal("192.168.1.1"))
+        assertTrue(Trust.isLocal("100.70.1.2"))
+        assertTrue(Trust.isLocal("fe80::1%wlan0"))
+        assertFalse(Trust.isLocal("8.8.8.8"))
+        assertEquals(3269, Trust.cymruOrigin("3269 | 79.0.0.0/10 | IT | ripencc | 2004-06-09"))
+        assertEquals("ASN-IBSNAZ", Trust.cymruName("3269 | IT | ripencc | 1997-11-24 | ASN-IBSNAZ, IT"))
+        assertEquals("mitmproxy", Trust.certName("CN=mitmproxy,O=mitmproxy"))
+        assertEquals("ACME", Trust.certName("O=ACME,C=IT"))
+        val h = Trust.parseHosts("127.0.0.1 localhost\n::1 ip6-localhost\n0.0.0.0 ads.example.com tracker.example.net\n1.2.3.4 www.poste.it\n0.0.0.0 android.clients.google.com # blocco\n")
+        assertEquals(listOf("www.poste.it → 1.2.3.4"), h.diverted)
+        assertEquals(listOf("android.clients.google.com"), h.blocked)
+        assertEquals(2, h.others)
+    }
+
+    @Test fun speedMath() {
+        val (m, j) = SpeedTest.medianJitter(listOf(20.0, 22.0, 21.0, 30.0))
+        assertEquals(21.5, m, 1e-9)
+        assertEquals((2.0 + 1.0 + 9.0) / 3.0, j, 1e-9)
+        assertEquals(100.0, SpeedTest.mbps(12_500_000, 1.0), 1e-9)
+    }
+
+    @Test fun twoFactorDirectory() {
+        assertEquals("linkedin", Leaks.baseName("www.LinkedIn.com"))
+        assertEquals("canva", Leaks.baseName("Canva"))
+        val dir = org.json.JSONArray("""[["LinkedIn",{"domain":"linkedin.com","documentation":"https://www.linkedin.com/help/linkedin/answer/544","tfa":["sms","totp"]}],
+            ["Dropbox",{"domain":"dropbox.com","tfa":["totp"]}],["Senza",{"domain":"senza.example"}]]""")
+        val hits = Leaks.match2fa(listOf("LinkedIn", "dropbox.com", "Senza", "Sconosciuto"), dir)
+        assertEquals(listOf("LinkedIn" to "https://www.linkedin.com/help/linkedin/answer/544", "Dropbox" to "https://dropbox.com"), hits)
     }
 }

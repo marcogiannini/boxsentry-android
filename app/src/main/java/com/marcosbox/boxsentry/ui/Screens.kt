@@ -3,6 +3,7 @@ package com.marcosbox.boxsentry.ui
 import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBox
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Email
@@ -49,6 +52,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -66,7 +70,9 @@ import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.Leaks
+import com.marcosbox.boxsentry.checks.SenderCheck
 import com.marcosbox.boxsentry.checks.Severity
+import com.marcosbox.boxsentry.checks.SpeedTest
 import com.marcosbox.boxsentry.checks.Updater
 import com.marcosbox.boxsentry.checks.score
 import kotlin.math.roundToInt
@@ -104,29 +110,12 @@ private fun issues(items: List<Finding>) = items.count { it.severity >= Severity
 
 class UpdateActions(
     val onCheck: () -> Unit,
-    val onDownload: () -> Unit,
-    val onInstall: () -> Unit,
     val onDismiss: () -> Unit,
     val onAuto: (Boolean) -> Unit,
     val onOpenPage: (String) -> Unit,
 )
 
-@Composable
-private fun UpdateFailure(f: Updater.Failure) {
-    Text(
-        stringResource(
-            when (f) {
-                Updater.Failure.NETWORK -> R.string.upd_error_net
-                Updater.Failure.DOWNLOAD -> R.string.upd_error_download
-                Updater.Failure.HASH -> R.string.upd_error_hash
-                Updater.Failure.SIGNATURE -> R.string.upd_error_cert
-            },
-        ),
-        color = Brand.Warn, style = MaterialTheme.typography.bodyMedium,
-    )
-}
-
-/** Versione nuova disponibile: novità, download con avanzamento e installazione. */
+/** Versione nuova disponibile: novità e download dal browser. */
 @Composable
 private fun UpdateAvailable(u: UpdateState, a: UpdateActions, showDismiss: Boolean) {
     val rel = u.release ?: return
@@ -141,27 +130,17 @@ private fun UpdateAvailable(u: UpdateState, a: UpdateActions, showDismiss: Boole
                 modifier = Modifier.clickable { open = !open },
             )
         }
-        when {
-            u.downloading -> {
-                Text(stringResource(R.string.upd_downloading, (u.progress * 100).roundToInt()), style = MaterialTheme.typography.bodyMedium)
-                LinearProgressIndicator(progress = { u.progress }, modifier = Modifier.fillMaxWidth())
-            }
-            u.file != null -> {
-                Button(onClick = a.onInstall) { Text(stringResource(R.string.upd_install)) }
-                if (u.needPermission) Text(stringResource(R.string.upd_permission), style = MaterialTheme.typography.bodySmall, color = Brand.Warn)
-            }
-            else -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = a.onDownload) { Text(stringResource(R.string.upd_download)) }
-                if (showDismiss) TextButton(onClick = a.onDismiss) { Text(stringResource(R.string.upd_later)) }
-            }
+        Text(stringResource(R.string.upd_how), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = { a.onOpenPage(rel.apkUrl) }) { Text(stringResource(R.string.upd_download)) }
+            if (showDismiss) TextButton(onClick = a.onDismiss) { Text(stringResource(R.string.upd_later)) }
         }
-        u.failure?.let { UpdateFailure(it) }
         TextButton(onClick = { a.onOpenPage(rel.pageUrl) }) { Text(stringResource(R.string.upd_page)) }
     }
 }
 
 @Composable
-fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: UpdateActions) {
+fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: UpdateActions, onShareReport: () -> Unit) {
     ScreenColumn {
         if (s.update.release != null && !s.update.dismissed) UpdateAvailable(s.update, upd, showDismiss = true)
         SectionCard {
@@ -200,6 +179,9 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
                     Button(onClick = onScan, modifier = Modifier.fillMaxWidth()) {
                         Text(stringResource(if (s.scanned) R.string.scan_again else R.string.scan_start))
                     }
+                }
+                if (s.scanned && !s.scanning) {
+                    OutlinedButton(onClick = onShareReport, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.report_share)) }
                 }
             }
         }
@@ -321,10 +303,12 @@ class ToolActions(
 fun toolTitle(t: Tool): Int = when (t) {
     Tool.LINK -> R.string.sec_link
     Tool.MESSAGE -> R.string.sec_msg
+    Tool.SENDER -> R.string.sec_sender
     Tool.QR -> R.string.sec_qr
     Tool.NUMBER -> R.string.sec_num
     Tool.IBAN -> R.string.sec_iban
     Tool.FILE -> R.string.sec_file
+    Tool.SPEED -> R.string.sec_speed
     Tool.GENERATOR -> R.string.sec_gen
     Tool.PHOTOS -> R.string.sec_photos
 }
@@ -332,10 +316,12 @@ fun toolTitle(t: Tool): Int = when (t) {
 private fun toolShort(t: Tool): Int = when (t) {
     Tool.LINK -> R.string.tool_link_short
     Tool.MESSAGE -> R.string.tool_msg_short
+    Tool.SENDER -> R.string.tool_sender_short
     Tool.QR -> R.string.tool_qr_short
     Tool.NUMBER -> R.string.tool_num_short
     Tool.IBAN -> R.string.tool_iban_short
     Tool.FILE -> R.string.tool_file_short
+    Tool.SPEED -> R.string.tool_speed_short
     Tool.GENERATOR -> R.string.tool_gen_short
     Tool.PHOTOS -> R.string.tool_photos_short
 }
@@ -343,10 +329,12 @@ private fun toolShort(t: Tool): Int = when (t) {
 private fun toolIcon(t: Tool): ImageVector = when (t) {
     Tool.LINK -> Icons.Filled.Share
     Tool.MESSAGE -> Icons.Filled.Email
+    Tool.SENDER -> Icons.Filled.AccountCircle
     Tool.QR -> Icons.Filled.Search
     Tool.NUMBER -> Icons.Filled.Call
     Tool.IBAN -> Icons.Filled.AccountBox
     Tool.FILE -> Icons.Filled.CheckCircle
+    Tool.SPEED -> Icons.Filled.PlayArrow
     Tool.GENERATOR -> Icons.Filled.Lock
     Tool.PHOTOS -> Icons.Filled.LocationOn
 }
@@ -357,10 +345,12 @@ fun ToolsScreen(s: UiState, vm: MainViewModel, actions: ToolActions) {
         null -> ToolsMenu(vm::openTool)
         Tool.LINK -> LinkTool(s, vm)
         Tool.MESSAGE -> MessageTool(s, vm)
+        Tool.SENDER -> SenderTool(s, vm)
         Tool.QR -> QrTool(s, actions)
         Tool.NUMBER -> NumberTool(s, vm)
         Tool.IBAN -> IbanTool(s, vm)
         Tool.FILE -> FileTool(s, vm, actions)
+        Tool.SPEED -> SpeedTool(s, vm)
         Tool.GENERATOR -> GeneratorTool(s, vm)
         Tool.PHOTOS -> PhotosTool(s, actions)
     }
@@ -435,6 +425,75 @@ private fun MessageTool(s: UiState, vm: MainViewModel) {
             }
         }
         s.msgResult?.let { FindingList(it) }
+    }
+}
+
+@Composable
+private fun SenderTool(s: UiState, vm: MainViewModel) {
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_sender_sub)) {
+            OutlinedTextField(
+                value = s.senderInput, onValueChange = vm::setSenderInput, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.sender_hint)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, autoCorrectEnabled = false),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (s.senderBusy) {
+                    Busy(stringResource(R.string.checking))
+                } else {
+                    Button(onClick = vm::checkSender, enabled = SenderCheck.valid(s.senderInput)) { Text(stringResource(R.string.check)) }
+                    PasteButton(vm::setSenderInput)
+                }
+            }
+        }
+        s.senderResult?.let { FindingList(it) }
+    }
+}
+
+@Composable
+private fun SpeedValue(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier.clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceContainerHigh).padding(vertical = 12.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SpeedTool(s: UiState, vm: MainViewModel) {
+    val sp = s.speed
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_speed_sub)) {
+            if (sp.running) {
+                Busy(
+                    stringResource(
+                        when (sp.phase) {
+                            SpeedTest.Phase.DOWNLOAD -> R.string.speed_download_now
+                            SpeedTest.Phase.UPLOAD -> R.string.speed_upload_now
+                            else -> R.string.speed_ping_now
+                        },
+                    ),
+                )
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else {
+                Button(onClick = vm::runSpeedTest) { Text(stringResource(if (sp.result == null) R.string.speed_start else R.string.speed_again)) }
+            }
+            if (sp.failed) Text(stringResource(R.string.speed_error), color = Brand.Warn, style = MaterialTheme.typography.bodyMedium)
+        }
+        sp.result?.let { r ->
+            SectionCard(stringResource(R.string.speed_result), r.server?.let { stringResource(R.string.speed_server, it) }) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    SpeedValue(stringResource(R.string.speed_down), "%.0f Mbps".format(r.downMbps), Modifier.weight(1f))
+                    SpeedValue(stringResource(R.string.speed_up), "%.0f Mbps".format(r.upMbps), Modifier.weight(1f))
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    SpeedValue(stringResource(R.string.speed_ping), "%.0f ms".format(r.pingMs), Modifier.weight(1f))
+                    SpeedValue(stringResource(R.string.speed_jitter), "%.1f ms".format(r.jitterMs), Modifier.weight(1f))
+                }
+            }
+        }
     }
 }
 
@@ -642,7 +701,7 @@ fun AboutScreen(s: UiState, upd: UpdateActions) {
                     OutlinedButton(onClick = upd.onCheck) { Text(stringResource(R.string.upd_check)) }
                 }
                 if (u.upToDate) Text(stringResource(R.string.upd_latest, BuildConfig.VERSION_NAME), color = Brand.Ok, style = MaterialTheme.typography.bodyMedium)
-                if (u.release == null) u.failure?.let { UpdateFailure(it) }
+                if (u.release == null && u.failed) Text(stringResource(R.string.upd_error_net), color = Brand.Warn, style = MaterialTheme.typography.bodyMedium)
             }
         }
         SectionCard("BoxSentry ${BuildConfig.VERSION_NAME}", stringResource(R.string.about_sub)) {
@@ -667,6 +726,11 @@ fun AboutScreen(s: UiState, upd: UpdateActions) {
                     "Phishing Army — phishing.army",
                     "RDAP — rdap.org",
                     "EFF Large Wordlist (CC BY 3.0) — eff.org",
+                    "StopForumSpam — stopforumspam.com",
+                    "disposable-email-domains — github.com/disposable-email-domains",
+                    "2fa.directory — 2fa.directory",
+                    "Cloudflare DNS-over-HTTPS / Speed Test — cloudflare.com",
+                    "Team Cymru IP to ASN — team-cymru.com",
                     "ZXing (Apache 2.0) — github.com/zxing/zxing",
                     "GitHub Releases — github.com",
                 ).joinToString("\n") { "• $it" },
