@@ -20,7 +20,7 @@ object LinkCheck {
         "bancoposta" to listOf("poste.it", "bancoposta.it"),
         "postepay" to listOf("poste.it", "postepay.it"),
         "paypal" to listOf("paypal.com", "paypal.it", "paypal.me"),
-        "amazon" to listOf("amazon.it", "amazon.com", "amazon.de", "amazon.fr", "amazon.es", "amazon.co.uk", "amazonaws.com"),
+        "amazon" to listOf("amazon.it", "amazon.com", "amzn.to", "amzn.eu", "a.co", "amazon.de", "amazon.fr", "amazon.es", "amazon.co.uk", "amazonaws.com"),
         "intesasanpaolo" to listOf("intesasanpaolo.com", "intesasanpaolo.it"),
         "unicredit" to listOf("unicredit.it", "unicredit.eu", "unicreditgroup.eu"),
         "fineco" to listOf("finecobank.com", "fineco.it"),
@@ -33,10 +33,10 @@ object LinkCheck {
         "icloud" to listOf("icloud.com", "apple.com"),
         "microsoft" to listOf("microsoft.com", "live.com", "office.com", "microsoftonline.com"),
         "outlook" to listOf("outlook.com", "live.com", "microsoft.com", "office.com"),
-        "google" to listOf("google.com", "google.it", "goo.gl", "youtube.com"),
+        "google" to listOf("google.com", "google.it", "google.de", "google.fr", "google.es", "google.co.uk", "goo.gl", "g.co", "share.google", "youtube.com", "youtu.be"),
         "gmail" to listOf("google.com", "gmail.com"),
         "netflix" to listOf("netflix.com"),
-        "facebook" to listOf("facebook.com", "fb.com", "fb.me"),
+        "facebook" to listOf("facebook.com", "fb.com", "fb.me", "fb.watch"),
         "instagram" to listOf("instagram.com"),
         "whatsapp" to listOf("whatsapp.com", "whatsapp.net", "wa.me"),
         "inps" to listOf("inps.it"),
@@ -52,7 +52,9 @@ object LinkCheck {
         "hype" to listOf("hype.it"),
     )
 
-    val SHORTENERS = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd", "cutt.ly", "rb.gy", "shorturl.at", "ow.ly", "t.co", "goo.su", "tiny.cc", "s.id", "v.gd", "buff.ly", "rebrand.ly", "bl.ink", "clck.ru")
+    val SHORTENERS = setOf("bit.ly", "tinyurl.com", "t.ly", "is.gd", "cutt.ly", "rb.gy", "shorturl.at", "ow.ly", "t.co", "goo.su", "tiny.cc", "s.id", "v.gd", "buff.ly", "rebrand.ly", "bl.ink", "clck.ru",
+        // Accorciatori ufficiali delle aziende: si espandono per vedere dove portano davvero.
+        "share.google", "g.co", "goo.gl", "youtu.be", "amzn.to", "amzn.eu", "a.co", "fb.me", "lnkd.in", "spoti.fi", "bit.do", "qrco.de")
 
     data class Analysis(
         val url: String,
@@ -66,6 +68,7 @@ object LinkCheck {
         val http: Boolean = false,
         val shortener: Boolean = false,
         val manySubdomains: Boolean = false,
+        val official: Boolean = false,
     )
 
     /** Primo link contenuto in un testo condiviso ("Guarda qui: https://…"). */
@@ -127,7 +130,7 @@ object LinkCheck {
         )
         if (ip) return a
         fun official(list: List<String>) = list.any { d -> host == d || domain == d || host.endsWith(".$d") }
-        if (BRANDS.any { official(it.second) }) return a
+        if (BRANDS.any { official(it.second) }) return a.copy(official = true)
         val words = host.split('.', '-')
         val path = (u.rawPath ?: "").lowercase()
         for ((brand, _) in BRANDS) {
@@ -174,19 +177,91 @@ object LinkCheck {
         null
     }
 
+    /** Pagine di uscita che contengono la destinazione in un parametro (es. google.com/url?q=…). */
+    private val WRAPPERS: List<Triple<Regex, String, List<String>>> = listOf(
+        Triple(Regex("^(www\\.)?google\\.[a-z.]+$"), "/url", listOf("q", "url")),
+        Triple(Regex("^(l|lm)\\.facebook\\.com$"), "/l.php", listOf("u")),
+        Triple(Regex("^l\\.instagram\\.com$"), "/", listOf("u")),
+        Triple(Regex("^(www\\.)?youtube\\.com$"), "/redirect", listOf("q")),
+        Triple(Regex("^l\\.messenger\\.com$"), "/l.php", listOf("u")),
+        Triple(Regex("^out\\.reddit\\.com$"), "", listOf("url")),
+    )
+
+    fun queryParam(u: URI, name: String): String? = u.rawQuery?.split('&')
+        ?.map { it.split('=', limit = 2) }
+        ?.firstOrNull { it.size == 2 && it[0] == name }
+        ?.let { java.net.URLDecoder.decode(it[1], "UTF-8") }
+
+    /** Destinazione nascosta in una pagina di uscita, senza contattare nessuno. */
+    fun unwrap(u: URI): URI? {
+        val host = u.host?.lowercase() ?: return null
+        val path = u.rawPath ?: ""
+        for ((re, prefix, params) in WRAPPERS) {
+            if (!re.matches(host) || !path.startsWith(prefix)) continue
+            for (p in params) {
+                val v = queryParam(u, p) ?: continue
+                return normalize(v)?.takeIf { it.scheme.startsWith("http") }
+            }
+        }
+        return null
+    }
+
+    private val META_REFRESH = Regex("<meta[^>]+http-equiv=[\"']?refresh[\"']?[^>]*content=[\"']?\\d+\\s*;\\s*url=([^\"'>\\s]+)", RegexOption.IGNORE_CASE)
+
+    private val JS_REDIRECT = Regex("location(?:\\.href)?(?:\\.replace|\\.assign)?\\s*(?:=|\\()\\s*[\"'](https?:[^\"']+)[\"']")
+
+    /** Destinazione scritta nella pagina (meta refresh o redirect in JavaScript). */
+    fun pageRedirect(body: String): String? {
+        val b = body.take(50000)
+        // Il redirect in JavaScript si cerca solo nelle pagine piccole, quelle fatte apposta per reindirizzare.
+        val raw = META_REFRESH.find(b)?.groupValues?.get(1)
+            ?: (if (body.length < 8000) JS_REDIRECT.find(b)?.groupValues?.get(1) else null)
+            ?: return null
+        return raw.replace("\\/", "/").replace("\\x2F", "/", ignoreCase = true).replace("\\u002F", "/", ignoreCase = true)
+            .replace("\\x3D", "=", ignoreCase = true).replace("\\x26", "&", ignoreCase = true).replace("\\u0026", "&", ignoreCase = true)
+            .replace("&amp;", "&")
+    }
+
+    /**
+     * Segue i reindirizzamenti di un link accorciato. Si contattano solo gli accorciatori e i siti
+     * ufficiali delle aziende (es. google.com): il primo sito sconosciuto è la destinazione e non viene aperto.
+     */
+    fun expand(start: URI): List<URI> {
+        val chain = mutableListOf(start)
+        var cur = start
+        repeat(8) {
+            val inner = unwrap(cur)
+            if (inner != null) {
+                chain += inner
+                cur = inner
+                return@repeat
+            }
+            val a = analyze(cur)
+            if (!a.shortener && !a.official) return chain
+            val r = Http.get(cur.toString(), mapOf("User-Agent" to "Mozilla/5.0 (Linux; Android 14) BoxSentry"), timeoutMs = 10000, followRedirects = false) ?: return chain
+            val loc = r.location ?: if (r.code == 200) pageRedirect(r.body) else null
+            val next = loc?.let { try { cur.resolve(it.trim()) } catch (e: Exception) { null } }?.takeIf { it.host != null && it != cur } ?: return chain
+            chain += next
+            cur = next
+        }
+        return chain
+    }
+
     fun check(ctx: Context, input: String): List<Finding> {
         val out = mutableListOf<Finding>()
         fun f(sev: Severity, title: String, detail: String = "", vararg advice: String) = out.add(Finding(Area.TOOLS, sev, title, detail, advice.toList()))
         var uri = normalize(input) ?: return listOf(Finding(Area.TOOLS, Severity.INFO, ctx.getString(R.string.link_invalid)))
         var a = analyze(uri)
-        if (a.shortener) {
-            val loc = Http.get(uri.toString(), followRedirects = false, timeoutMs = 10000)?.location
-            val dest = loc?.let { try { uri.resolve(it) } catch (e: Exception) { null } }
-            if (dest != null && dest.host != null) {
-                f(Severity.INFO, ctx.getString(R.string.link_short), ctx.getString(R.string.link_short_detail, dest.toString()))
+        if (a.shortener || unwrap(uri) != null) {
+            val chain = expand(uri)
+            val dest = chain.last()
+            if (chain.size > 1) {
+                val steps = if (chain.size > 2) "\n\n" + bullets(chain.dropLast(1).map { it.toString() }) else ""
+                f(Severity.INFO, ctx.getString(R.string.link_short), ctx.getString(R.string.link_short_detail, dest.toString()) + steps)
                 uri = dest
                 a = analyze(uri)
-            } else {
+            }
+            if (a.shortener) {
                 f(Severity.INFO, ctx.getString(R.string.link_short_unknown), "", ctx.getString(R.string.link_short_a1))
             }
         }

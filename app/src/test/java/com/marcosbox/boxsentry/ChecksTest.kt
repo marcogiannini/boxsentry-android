@@ -108,4 +108,20 @@ class ChecksTest {
         assertTrue(ph[0].isUpperCase())
         assertTrue(PassGen.passphraseBits(6, 7776) > 77)
     }
+
+    @Test fun shortenersAndWrappers() {
+        val g = a("https://share.google/shXwEW57Ya94MOr")
+        assertTrue(g.shortener)
+        assertTrue(g.official)
+        assertNull(g.brand)
+        assertTrue(a("https://goo.gl/maps/abc").shortener)
+        assertTrue(a("https://www.google.it/search?q=x").official)
+        assertFalse(a("https://google-verifica.com").official)
+        assertEquals("evil.example", LinkCheck.unwrap(URI("https://www.google.com/url?q=https%3A%2F%2Fevil.example%2Fx&sa=D"))?.host)
+        assertEquals("evil.example", LinkCheck.unwrap(URI("https://l.facebook.com/l.php?u=https%3A%2F%2Fevil.example%2F&h=AT0"))?.host)
+        assertNull(LinkCheck.unwrap(URI("https://www.google.com/search?q=ciao")))
+        assertEquals("https://evil.example/a?b=1&c=2", LinkCheck.pageRedirect("<html><head><meta http-equiv=\"refresh\" content=\"0; url=https://evil.example/a?b=1&amp;c=2\"></head></html>"))
+        assertEquals("https://evil.example/p", LinkCheck.pageRedirect("<script>window.location.replace(\"https:\\/\\/evil.example\\/p\");</script>"))
+        assertNull(LinkCheck.pageRedirect("<html>niente</html>"))
+    }
 }
