@@ -1,0 +1,7 @@
+• Controllo automatico ogni giorno con notifiche, anche per le email nei nuovi furti di dati
+• Scorciatoie dall'icona e riquadro nelle impostazioni rapide
+• Robustezza delle password con zxcvbn
+• Browser e WebView da aggiornare
+• Controllo del dominio email (SPF, DKIM, DMARC)
+• Router con UPnP e telecamere nella rete Wi-Fi
+• Report in PDF

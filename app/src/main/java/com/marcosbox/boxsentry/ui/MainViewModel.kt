@@ -25,6 +25,8 @@ import com.marcosbox.boxsentry.checks.Photos
 import com.marcosbox.boxsentry.checks.QrCheck
 import com.marcosbox.boxsentry.checks.Report
 import com.marcosbox.boxsentry.checks.SenderCheck
+import com.marcosbox.boxsentry.checks.DomainCheck
+import com.marcosbox.boxsentry.checks.Monitor
 import com.marcosbox.boxsentry.checks.SpeedTest
 import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Updater
@@ -42,7 +44,7 @@ import kotlinx.coroutines.withContext
 enum class Tab { HOME, PHONE, APPS, IDENTITY, TOOLS, ABOUT }
 
 /** Strumenti, nell'ordine del menu. */
-enum class Tool { LINK, MESSAGE, SENDER, QR, NUMBER, IBAN, FILE, SPEED, GENERATOR, PHOTOS }
+enum class Tool { LINK, MESSAGE, SENDER, DOMAIN, QR, NUMBER, IBAN, FILE, SPEED, GENERATOR, PHOTOS }
 
 data class FileState(
     val busy: Boolean = false,
@@ -120,6 +122,11 @@ data class UiState(
     val senderBusy: Boolean = false,
     val senderResult: List<Finding>? = null,
     val speed: SpeedState = SpeedState(),
+    val domainInput: String = "",
+    val domainBusy: Boolean = false,
+    val domainResult: List<Finding>? = null,
+    val monitorOn: Boolean = false,
+    val monitorEmails: List<String> = emptyList(),
 ) {
     val scanFindings: List<Finding> get() = device + network + apps
 }
@@ -138,7 +145,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         val store = Updater.store(ctx)
         val auto = prefs.getBoolean("update_auto", true)
-        _state.update { it.copy(update = UpdateState(store = store, auto = auto)) }
+        _state.update { it.copy(update = UpdateState(store = store, auto = auto), monitorOn = Monitor.enabled(ctx), monitorEmails = Monitor.emails(ctx)) }
         // Controllo automatico all'avvio, solo se l'app non viene da uno store che la aggiorna da solo.
         if (auto && store == null) checkUpdates(manual = false)
     }
@@ -182,10 +189,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val device = withContext(Dispatchers.Default) { runCatching { DeviceChecks.run(ctx) }.getOrDefault(emptyList()) }
             _state.update { it.copy(device = device) }
-            val apps = withContext(Dispatchers.Default) { runCatching { AppChecks.run(ctx) }.getOrDefault(emptyList()) }
+            val apps = withContext(Dispatchers.IO) { runCatching { AppChecks.run(ctx) }.getOrDefault(emptyList()) }
             _state.update { it.copy(apps = apps) }
             val net = withContext(Dispatchers.IO) { runCatching { NetworkChecks.run(ctx) }.getOrDefault(emptyList()) }
             _state.update { it.copy(network = net, scanning = false, scanned = true, lastScan = System.currentTimeMillis()) }
+            // Il controllo automatico non notificherà i problemi che hai appena visto.
+            if (Monitor.enabled(ctx)) Monitor.rememberProblems(ctx, device + apps)
         }
     }
 
@@ -292,6 +301,45 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    // ───────── Dominio email ─────────
+
+    fun setDomainInput(s: String) = _state.update { it.copy(domainInput = s) }
+
+    fun checkDomain() {
+        val input = _state.value.domainInput.trim()
+        if (!DomainCheck.valid(input) || _state.value.domainBusy) return
+        _state.update { it.copy(domainBusy = true, domainResult = null) }
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { DomainCheck.check(ctx, input) }.getOrDefault(emptyList()) }
+            _state.update { it.copy(domainBusy = false, domainResult = r) }
+        }
+    }
+
+    // ───────── Controllo automatico ─────────
+
+    fun setMonitor(on: Boolean) {
+        Monitor.setEnabled(ctx, on)
+        val s = _state.value
+        // I problemi già visti nell'ultimo controllo non verranno notificati.
+        if (on && s.scanned) Monitor.rememberProblems(ctx, s.device + s.apps)
+        _state.update { it.copy(monitorOn = on) }
+    }
+
+    /** Aggiunge un'email al controllo automatico; i furti già noti non vengono notificati. */
+    fun monitorEmail(email: String) {
+        if (!Leaks.validEmail(email)) return
+        viewModelScope.launch {
+            val known = withContext(Dispatchers.IO) { runCatching { Leaks.breaches(email) }.getOrNull() }
+            Monitor.addEmail(ctx, email, known?.map { it.name })
+            _state.update { it.copy(monitorEmails = Monitor.emails(ctx)) }
+        }
+    }
+
+    fun unmonitorEmail(email: String) {
+        Monitor.removeEmail(ctx, email)
+        _state.update { it.copy(monitorEmails = Monitor.emails(ctx)) }
+    }
+
     // ───────── Test di velocità ─────────
 
     fun runSpeedTest() {
@@ -307,19 +355,25 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     // ───────── Report ─────────
 
+    private fun reportSections(s: UiState) = listOf(
+        ctx.getString(R.string.sec_device) to s.device,
+        ctx.getString(R.string.sec_network) to s.network,
+        ctx.getString(R.string.tab_apps) to s.apps,
+    )
+
     /** Report del controllo del telefono in testo semplice, da condividere. */
     fun reportText(): String? {
         val s = _state.value
         if (!s.scanned) return null
-        return Report.text(
-            ctx,
-            listOf(
-                ctx.getString(R.string.sec_device) to s.device,
-                ctx.getString(R.string.sec_network) to s.network,
-                ctx.getString(R.string.tab_apps) to s.apps,
-            ),
-            s.lastScan,
-        )
+        return Report.text(ctx, reportSections(s), s.lastScan)
+    }
+
+    /** Report in PDF nella cache dell'app, da condividere. */
+    fun reportPdf(): java.io.File? {
+        val s = _state.value
+        if (!s.scanned) return null
+        val f = java.io.File(java.io.File(ctx.cacheDir, "report"), "BoxSentry-report.pdf")
+        return runCatching { Report.pdf(ctx, reportSections(s), s.lastScan, f); f }.getOrNull()
     }
 
     // ───────── Numero e IBAN ─────────

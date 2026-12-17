@@ -118,6 +118,9 @@ object AppChecks {
                 ctx.getString(R.string.apps_old_a1))
         }
         out.add(0, Finding(Area.APPS, Severity.OK, ctx.getString(R.string.apps_count, user.size)))
+        // Browser e WebView da aggiornare (come nella versione desktop).
+        runCatching { Browsers.check(ctx) }.getOrNull()?.let { out += it }
+
         return out
     }
 }

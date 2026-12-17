@@ -1,0 +1,42 @@
+Vérification de sécurité et de confidentialité pour Android, appli native en Kotlin et Jetpack Compose. Un projet de Marco's Box. C'est la version téléphone de BoxSentry pour ordinateur.
+
+BoxSentry vérifie le téléphone en cinq onglets : Aperçu, Téléphone (avec le réseau), Applis, Identité et Outils. Pour chaque problème il explique comment le résoudre et ne modifie jamais rien tout seul.
+
+Téléphone:
+• date des correctifs de sécurité et version d'Android encore suivie
+• verrouillage de l'écran et chiffrement du stockage
+• débogage USB et options pour les développeurs
+• téléphones rootés
+• certificats racine ajoutés par l'utilisateur (avec un avertissement pour les outils qui interceptent le trafic chiffré) et fichier hosts qui détourne ou bloque des sites importants
+
+Réseau:
+• Wi-Fi ouvert ou en WEP
+• DNS privé et VPN
+• DNS qui falsifie les réponses
+• ports ouverts et vulnérabilités connues sur votre IP publique via Shodan InternetDB (Wi-Fi sans VPN uniquement)
+• proxy configuré et votre connexion : IP locale, IP publique IPv4 et IPv6, opérateur (Team Cymru) et serveurs DNS utilisés (reconnaît Cloudflare, Google, Quad9, AdGuard, NextDNS…)
+• en Wi-Fi, ports ouverts automatiquement sur le routeur (UPnP) et caméras qui s'annoncent sur le réseau (ONVIF), avec un avertissement grave si une caméra est accessible depuis internet
+
+Applis:
+• applis avec l'accessibilité activée
+• administrateurs de l'appareil
+• applis qui lisent les notifications ou les SMS
+• applis installées hors des stores et applis très anciennes
+• la gravité augmente si une appli aux autorisations dangereuses vient d'hors des stores
+• navigateurs et Android System WebView à mettre à jour, comparés à la dernière version stable de Chrome, Edge, Firefox et Brave
+
+Identité:
+• e-mail dans les fuites de données (XposedOrNot et LeakCheck)
+• mots de passe volés via Have I Been Pwned : seuls les 5 premiers caractères de l'empreinte SHA-1 quittent le téléphone (k-anonymat)
+• pour les services touchés par une fuite, le lien vers le guide pour activer la validation en deux étapes (2fa.directory)
+• robustesse du mot de passe estimée avec zxcvbn (mots courants, noms, dates, suites, rangées du clavier) avec le temps pour le deviner
+
+Outils:
+• vérification des liens suspects, aussi via Partager depuis WhatsApp, SMS, e-mail ou navigateur : marques imitées, noms ressemblants, lettres d'autres alphabets, adresses IP, « @ » dans le lien, liens raccourcis, âge du domaine (RDAP) et listes de phishing. Le site n'est jamais ouvert
+• analyse des messages suspects (SMS, e-mail, messagerie), aussi via Partager : phrases typiques des arnaques en cinq langues (urgence, compte bloqué, codes, colis, prix, « Coucou maman », contrôle à distance, faux organismes) et vérification des liens, numéros et IBAN qu'ils contiennent
+• lecture des QR codes depuis une photo ou une capture (aussi via Partager) : liens, réseaux Wi-Fi, paiements SEPA, numéros, SMS et cryptomonnaies
+• vérification des numéros de téléphone : pays, numéros surtaxés, réseaux satellites et indicatifs des appels « à une sonnerie » (wangiri)
+• vérification des IBAN avant un virement : chiffres de contrôle, longueur, pays et banque (ABI) pour les IBAN italiens
+• empreinte SHA-256 (et SHA-1, MD5) d'un fichier à comparer avec celle publiée ; pour les APK, nom du paquet, signature, pouvoirs utilisés par les chevaux de Troie bancaires et comparaison avec l'appli installée
+• générateur de mots de passe et de phrases de passe (liste EFF)
+• recherche des photos avec position GPS dans la Galerie et suppression des seules coordonnées

@@ -31,7 +31,7 @@
     <string name="last_scan">Última comprobación: %1$s</string>
     <string name="area_ok">Todo bien</string>
     <string name="home_identity">Descubre si tu correo está en una filtración de datos y si una contraseña ya ha sido robada.</string>
-    <string name="home_tools">Comprueba enlaces, mensajes, remitentes de correo, códigos QR, números, IBAN y archivos sospechosos, mide la velocidad de tu conexión, crea contraseñas seguras y quita la ubicación GPS de las fotos.</string>
+    <string name="home_tools">Comprueba enlaces, mensajes, remitentes y dominios de correo, códigos QR, números, IBAN y archivos sospechosos, mide la velocidad, crea contraseñas seguras y quita la ubicación GPS de las fotos.</string>
     <string name="sec_device">Teléfono</string>
     <string name="sec_device_sub">Actualizaciones, bloqueo de pantalla, cifrado, depuración y root.</string>
     <string name="sec_network">Red</string>
@@ -67,7 +67,7 @@
     <string name="about_sub">Comprobador de seguridad y privacidad para Android, de Marco\'s Box.</string>
     <string name="about_text">BoxSentry comprueba los ajustes del teléfono, las apps con permisos peligrosos y la red, busca tu correo en filtraciones de datos y te ayuda a reconocer enlaces, mensajes, códigos QR, números, IBAN y apps fraudulentos. Es de código abierto y gratuito.</string>
     <string name="about_privacy">Privacidad</string>
-    <string name="about_privacy_text">BoxSentry no tiene cuentas, publicidad ni estadísticas de uso y no recoge datos. Las comprobaciones del teléfono, las apps, los mensajes, los códigos QR, los números, los IBAN y los archivos se quedan en el teléfono. Solo contactan servicios externos: la búsqueda del correo (y, si aparece en una filtración, la lista de 2fa.directory), la comprobación de la contraseña (solo el inicio de la huella), la comprobación de enlaces (listas de phishing y fecha de registro del dominio, también para los enlaces de mensajes y códigos QR), la comprobación del remitente (DNS cifrado de Cloudflare, RDAP, lista de direcciones desechables y StopForumSpam), la comprobación de la red (IP pública con ipify, operador con Team Cymru y, en Wi-Fi sin VPN, puertos abiertos con Shodan InternetDB), la prueba de velocidad (Cloudflare) y, si está activada, la búsqueda de actualizaciones en GitHub.</string>
+    <string name="about_privacy_text">BoxSentry no tiene cuentas, publicidad ni estadísticas de uso y no recoge datos. Las comprobaciones del teléfono, las apps, los mensajes, los códigos QR, los números, los IBAN y los archivos se quedan en el teléfono. Solo contactan servicios externos: la búsqueda del correo (y, si aparece en una filtración, la lista de 2fa.directory), la comprobación de la contraseña (solo el inicio de la huella), la comprobación de enlaces (listas de phishing y fecha de registro del dominio, también para los enlaces de mensajes y códigos QR), la comprobación del remitente (DNS cifrado de Cloudflare, RDAP, lista de direcciones desechables y StopForumSpam), la comprobación de la red (IP pública con ipify, operador con Team Cymru y, en Wi-Fi sin VPN, puertos abiertos con Shodan InternetDB), la prueba de velocidad (Cloudflare) y, si está activada, la búsqueda de actualizaciones en GitHub. La comprobación del dominio de correo también usa el DNS cifrado de Cloudflare; la comprobación de navegadores pregunta las últimas versiones a Google, Mozilla y GitHub; el router y las cámaras se buscan solo en la Wi-Fi de casa. Si activas la comprobación automática, los correos que vigilar se guardan solo en el teléfono y se buscan una vez al día en las filtraciones, como en la búsqueda manual.</string>
     <string name="about_services">Servicios usados</string>
     <string name="about_license">Licencia MIT · © Marco Giannini</string>
     <string name="disclaimer_title">Antes de empezar</string>
@@ -447,6 +447,92 @@
     <string name="trust_hosts_others_detail">Suelen ser listas para bloquear anuncios y rastreo (por ejemplo AdAway en móviles con root).</string>
     <string name="trust_hosts_a1">Si no has instalado una app que modifique el archivo hosts, haz una copia de seguridad y restablece el teléfono.</string>
     <string name="upd_how">El archivo se descarga con el navegador desde la página oficial de GitHub: ábrelo y confirma la instalación. Los datos de la app se conservan.</string>
+    <string name="dom_invalid">Escribe un dominio (ejemplo.es) o una dirección de correo</string>
+    <string name="dom_unavailable">Los servicios DNS no responden ahora: inténtalo más tarde</string>
+    <string name="dom_notfound">El dominio %1$s no existe o no tiene registros DNS</string>
+    <string name="dom_mx_ok">%1$s recibe correo</string>
+    <string name="dom_mx_none">%1$s no recibe correo (ningún registro MX)</string>
+    <string name="dom_mx_none_detail">Incluso un dominio sin correo debería indicarlo con SPF y DMARC, si no puede usarse para correos falsos.</string>
+    <string name="dom_spf_ok">SPF configurado: indica los servidores autorizados a enviar tu correo</string>
+    <string name="dom_spf_soft">Termina en ~all (soft fail): está bien junto con una política DMARC quarantine o reject.</string>
+    <string name="dom_spf_none">Ningún registro SPF</string>
+    <string name="dom_spf_none_detail">Sin SPF, los servidores que reciben no pueden saber si un correo de tu dominio lo enviaste de verdad tú.</string>
+    <string name="dom_spf_a1">Añade un registro TXT al dominio, por ejemplo «v=spf1 include:_spf.tuproveedor.es -all»: el valor exacto te lo da tu proveedor de correo.</string>
+    <string name="dom_spf_a_nomail">Para un dominio que no envía correo añade: TXT «v=spf1 -all» y TXT en _dmarc «v=DMARC1; p=reject».</string>
+    <string name="dom_spf_plus">El registro SPF permite a cualquiera enviar correo en tu nombre (+all)</string>
+    <string name="dom_spf_plus_detail">+all significa «todos los servidores del mundo están autorizados»: es peor que no tener SPF.</string>
+    <string name="dom_spf_weak">El registro SPF no bloquea nada</string>
+    <string name="dom_spf_weak_detail">Termina en ?all (o sin «all»): los correos de servidores no autorizados se consideran neutros, no se rechazan.</string>
+    <string name="dom_spf_a_strict">Haz que el registro termine en -all (o ~all si también pones DMARC en quarantine/reject).</string>
+    <string name="dom_spf_multi">Hay varios registros SPF: ninguno es válido</string>
+    <string name="dom_spf_a_multi">Únelos en un único registro TXT que empiece por v=spf1 (un «include:» por cada servicio que envía tu correo).</string>
+    <string name="dom_dmarc_ok">DMARC activo con política «%1$s»: los correos falsos se bloquean</string>
+    <string name="dom_dmarc_none">Ningún registro DMARC</string>
+    <string name="dom_dmarc_none_detail">DMARC dice a los servidores que reciben qué hacer con los correos que no superan SPF y DKIM. Sin él, los correos falsos en tu nombre suelen llegar a la bandeja. Gmail y Yahoo lo exigen a quien envía mucho correo.</string>
+    <string name="dom_dmarc_a1">Añade un registro TXT en _dmarc.tudominio: empieza con «v=DMARC1; p=none; rua=mailto:tu@tudominio» para recibir informes, luego pasa a p=quarantine y p=reject.</string>
+    <string name="dom_dmarc_monitor">DMARC solo en supervisión (p=none): los correos falsos no se bloquean</string>
+    <string name="dom_dmarc_monitor_detail">p=none es el primer paso correcto para recoger informes, pero no protege a nadie.</string>
+    <string name="dom_dmarc_a_enforce">Cuando los informes muestren solo tus servidores legítimos, cámbialo a p=quarantine y luego p=reject.</string>
+    <string name="dom_dmarc_partial">DMARC se aplica solo al %1$d %% de los correos</string>
+    <string name="dom_dmarc_a_pct">Quita «pct=» (o ponlo en 100) cuando estés seguro de que la configuración es correcta.</string>
+    <string name="dom_dkim_ok">Firma DKIM encontrada</string>
+    <string name="dom_dkim_selectors">Selectores: %1$s</string>
+    <string name="dom_dkim_unknown">DKIM no encontrado entre los selectores más comunes</string>
+    <string name="dom_dkim_unknown_detail">Las claves DKIM se publican con un nombre elegido por el proveedor, así que no se pueden encontrar todas. Mira la cabecera de un correo que hayas enviado: busca «DKIM-Signature: … s=selector».</string>
+    <string name="dom_dkim_a1">Si no hay firma, activa DKIM en el panel de tu proveedor de correo y publica el registro que te indique.</string>
+    <string name="dom_dnssec_ok">DNSSEC activo: los registros DNS del dominio están firmados</string>
+    <string name="dom_dnssec_off">DNSSEC no activo</string>
+    <string name="dom_dnssec_off_detail">Sin DNSSEC los registros del dominio pueden falsificarse por el camino (DNS spoofing). No es imprescindible, pero es una protección más.</string>
+    <string name="dom_dnssec_a1">Muchos registradores (OVH, IONOS, Cloudflare…) lo activan con un clic desde el panel del dominio.</string>
+    <string name="lan_upnp_off">UPnP no activo en el router</string>
+    <string name="lan_upnp_off_detail">Ningún dispositivo puede abrir puertos en el router automáticamente.</string>
+    <string name="lan_upnp_cam">Cámara abierta a internet mediante UPnP</string>
+    <string name="lan_upnp_cam_a1">Desactiva UPnP en el router (normalmente en Red / Avanzado / NAT).</string>
+    <string name="lan_upnp_cam_a2">En los ajustes de la cámara desactiva UPnP y, si no lo usas, el servicio en la nube/P2P.</string>
+    <string name="lan_upnp_cam_a3">Cambia la contraseña de la cámara y actualiza su firmware.</string>
+    <string name="lan_upnp_on">UPnP activado en el router</string>
+    <string name="lan_upnp_none">Por ahora no se ha abierto ningún puerto automáticamente.</string>
+    <string name="lan_upnp_a1">UPnP permite a cualquier dispositivo (incluso infectado) abrir puertos hacia internet: desactívalo si puedes.</string>
+    <string name="lan_upnp_a2">Si lo necesitan consolas o videollamadas, déjalo activo pero revisa esta lista de vez en cuando.</string>
+    <string name="lan_cam_none">No se encontró ninguna cámara ONVIF en la red</string>
+    <string name="lan_cam_none_detail">Algunas cámaras (p. ej. solo en la nube) no responden a ONVIF: si tienes alguna, revísala igualmente.</string>
+    <string name="lan_cam_a1">Abre cada cámara en el navegador (http://IP) y cambia la contraseña predeterminada.</string>
+    <string name="lan_cam_a2">Actualiza el firmware desde la web del fabricante.</string>
+    <string name="lan_cam_a3">Si el router lo permite, pon las cámaras en la red de invitados o en una VLAN separada.</string>
+    <string name="lan_upnp_list">Puertos abiertos automáticamente:</string>
+    <string name="sec_domain">Comprobar dominio de correo</string>
+    <string name="sec_domain_sub">Si tienes un correo con tu propio dominio (p. ej. nombre@tusitio.es), comprueba que nadie pueda enviar correos falsos en tu nombre: SPF, DKIM, DMARC, MX y DNSSEC. Solo se leen registros DNS públicos, con el DNS cifrado de Cloudflare.</string>
+    <string name="domain_hint">Dominio o dirección de correo</string>
+    <string name="tool_domain_short">¿Puede alguien enviar correos en tu nombre?</string>
+    <string name="pw_time">Tiempo estimado para adivinarla: %1$s (ataque a 10.000 intentos por segundo sobre una base robada).</string>
+    <string name="pw_t_instant">menos de un segundo</string>
+    <string name="pw_t_centuries">siglos</string>
+    <string name="br_ok">Navegadores actualizados</string>
+    <string name="br_line_ok">%1$s %2$s (última: %3$d)</string>
+    <string name="br_line_old">%1$s %2$s — por actualizar (última: %3$d)</string>
+    <string name="br_old_detail">Cada versión del navegador corrige fallos de seguridad: las páginas web pueden aprovechar los antiguos, incluso dentro de otras apps mediante WebView.</string>
+    <string name="br_a1">Actualiza desde Google Play (Perfil → Gestionar apps y dispositivo → Actualizar todo) o desde la tienda de la que las instalaste.</string>
+    <string name="br_a_webview">Android System WebView muestra páginas web dentro de muchas apps: actualízalo aunque no uses Chrome.</string>
+    <string name="br_a_android">En versiones muy antiguas de Android los navegadores dejan de actualizarse: plantéate un teléfono más reciente.</string>
+    <string name="mon_title">Comprobación automática</string>
+    <string name="mon_switch">Comprobar cada día en segundo plano</string>
+    <string name="mon_switch_sub">Repite las comprobaciones del teléfono y las apps y busca los correos de abajo en nuevas filtraciones. Solo te avisa si hay algo nuevo.</string>
+    <string name="mon_emails">Correos vigilados</string>
+    <string name="mon_emails_none">Ninguno: añádelos desde la pestaña Identidad después de comprobarlos.</string>
+    <string name="mon_email_remove">Quitar</string>
+    <string name="mon_email_add">Comprobar este correo cada día</string>
+    <string name="mon_email_watched">Este correo se comprueba cada día.</string>
+    <string name="mon_email_needs_on">Recuerda activar la comprobación automática en Acerca de.</string>
+    <string name="mon_channel">Comprobación automática</string>
+    <string name="mon_breach_title">%1$s aparece en una nueva filtración de datos</string>
+    <string name="report_pdf">Informe en PDF</string>
+    <string name="tile_label">Comprobar con BoxSentry</string>
+    <string name="sc_link_short">Comprobar enlace</string>
+    <string name="sc_link_long">Comprobar un enlace antes de abrirlo</string>
+    <string name="sc_qr_short">Leer un código QR</string>
+    <string name="sc_qr_long">Leer un código QR sin abrirlo</string>
+    <string name="sc_msg_short">Comprobar mensaje</string>
+    <string name="sc_msg_long">Comprobar un mensaje sospechoso</string>
     <plurals name="area_issues">
         <item quantity="one">%1$d problema</item>
         <item quantity="many">%1$d problemas</item>
@@ -526,5 +612,50 @@
         <item quantity="one">Archivo hosts con %1$d entrada añadida</item>
         <item quantity="many">Archivo hosts con %1$d entradas añadidas</item>
         <item quantity="other">Archivo hosts con %1$d entradas añadidas</item>
+    </plurals>
+    <plurals name="pw_t_seconds">
+        <item quantity="one">%1$d segundo</item>
+        <item quantity="many">%1$d segundos</item>
+        <item quantity="other">%1$d segundos</item>
+    </plurals>
+    <plurals name="pw_t_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="pw_t_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <plurals name="pw_t_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="many">%1$d días</item>
+        <item quantity="other">%1$d días</item>
+    </plurals>
+    <plurals name="pw_t_months">
+        <item quantity="one">%1$d mes</item>
+        <item quantity="many">%1$d meses</item>
+        <item quantity="other">%1$d meses</item>
+    </plurals>
+    <plurals name="pw_t_years">
+        <item quantity="one">%1$d año</item>
+        <item quantity="many">%1$d años</item>
+        <item quantity="other">%1$d años</item>
+    </plurals>
+    <plurals name="br_old">
+        <item quantity="one">%1$d navegador por actualizar</item>
+        <item quantity="many">%1$d navegadores por actualizar</item>
+        <item quantity="other">%1$d navegadores por actualizar</item>
+    </plurals>
+    <plurals name="lan_cam_found">
+        <item quantity="one">%1$d cámara encontrada en la red local</item>
+        <item quantity="many">%1$d cámaras encontradas en la red local</item>
+        <item quantity="other">%1$d cámaras encontradas en la red local</item>
+    </plurals>
+    <plurals name="mon_new_problems">
+        <item quantity="one">BoxSentry: %1$d problema nuevo</item>
+        <item quantity="many">BoxSentry: %1$d problemas nuevos</item>
+        <item quantity="other">BoxSentry: %1$d problemas nuevos</item>
     </plurals>
 </resources>

@@ -32,7 +32,7 @@
     <string name="last_scan">Last check: %1$s</string>
     <string name="area_ok">All good</string>
     <string name="home_identity">Find out whether your email was in a data breach and whether a password has already been stolen.</string>
-    <string name="home_tools">Check suspicious links, messages, email senders, QR codes, numbers, IBANs and files, measure your connection speed, create strong passwords and remove the GPS location from photos.</string>
+    <string name="home_tools">Check suspicious links, messages, email senders and domains, QR codes, numbers, IBANs and files, measure your connection speed, create strong passwords and remove the GPS location from photos.</string>
     <string name="sec_device">Phone</string>
     <string name="sec_device_sub">Updates, screen lock, encryption, debugging and root.</string>
     <string name="sec_network">Network</string>
@@ -68,7 +68,7 @@
     <string name="about_sub">Security and privacy checker for Android, by Marco\'s Box.</string>
     <string name="about_text">BoxSentry checks the phone settings, apps with dangerous permissions and the network, looks up your email in data breaches and helps you spot scam links, messages, QR codes, numbers, IBANs and apps. It is open source and free.</string>
     <string name="about_privacy">Privacy</string>
-    <string name="about_privacy_text">BoxSentry has no accounts, ads or usage statistics and collects no data. The checks of the phone, apps, messages, QR codes, numbers, IBANs and files stay on the phone. Only these contact outside services: the email search (and, if it appears in a breach, the 2fa.directory list), the password check (only the start of the hash), the link check (phishing lists and domain registration date, also for links found in messages and QR codes), the email sender check (Cloudflare encrypted DNS, RDAP, disposable address list and StopForumSpam), the network check (public IP with ipify, provider with Team Cymru and, on Wi-Fi without VPN, open ports with Shodan InternetDB), the speed test (Cloudflare) and, if enabled, the update check on GitHub.</string>
+    <string name="about_privacy_text">BoxSentry has no accounts, ads or usage statistics and collects no data. The checks of the phone, apps, messages, QR codes, numbers, IBANs and files stay on the phone. Only these contact outside services: the email search (and, if it appears in a breach, the 2fa.directory list), the password check (only the start of the hash), the link check (phishing lists and domain registration date, also for links found in messages and QR codes), the email sender check (Cloudflare encrypted DNS, RDAP, disposable address list and StopForumSpam), the network check (public IP with ipify, provider with Team Cymru and, on Wi-Fi without VPN, open ports with Shodan InternetDB), the speed test (Cloudflare) and, if enabled, the update check on GitHub. The email domain check also uses Cloudflare encrypted DNS; the browser check asks Google, Mozilla and GitHub for the latest versions; the router and cameras are searched only on your home Wi-Fi. If you turn on the automatic check, the emails to monitor are stored only on the phone and are looked up in data breaches once a day, as in the manual search.</string>
     <string name="about_services">Services used</string>
     <string name="about_license">MIT licence · © Marco Giannini</string>
     <string name="disclaimer_title">Before you start</string>
@@ -448,6 +448,92 @@
     <string name="trust_hosts_others_detail">These are usually lists that block ads and tracking (e.g. AdAway on rooted phones).</string>
     <string name="trust_hosts_a1">If you didn\'t install an app that edits the hosts file, back up your data and reset the phone.</string>
     <string name="upd_how">The file is downloaded by the browser from the official GitHub page: open it and confirm the installation. The app\'s data is kept.</string>
+    <string name="dom_invalid">Enter a domain (example.com) or an email address</string>
+    <string name="dom_unavailable">The DNS services can\'t be reached right now: try again later</string>
+    <string name="dom_notfound">The domain %1$s does not exist or has no DNS records</string>
+    <string name="dom_mx_ok">%1$s receives email</string>
+    <string name="dom_mx_none">%1$s doesn\'t receive email (no MX record)</string>
+    <string name="dom_mx_none_detail">Even a domain without email should say so with SPF and DMARC, otherwise it can be used for fake emails.</string>
+    <string name="dom_spf_ok">SPF configured: it lists the servers allowed to send your email</string>
+    <string name="dom_spf_soft">Ends with ~all (soft fail): fine together with a DMARC policy quarantine or reject.</string>
+    <string name="dom_spf_none">No SPF record</string>
+    <string name="dom_spf_none_detail">Without SPF, receiving servers can\'t tell whether an email from your domain was really sent by you.</string>
+    <string name="dom_spf_a1">Add a TXT record on the domain, for example «v=spf1 include:_spf.yourprovider.com -all»: your email provider tells you the exact value.</string>
+    <string name="dom_spf_a_nomail">For a domain that sends no email add: TXT «v=spf1 -all» and TXT on _dmarc «v=DMARC1; p=reject».</string>
+    <string name="dom_spf_plus">The SPF record allows anyone to send email as you (+all)</string>
+    <string name="dom_spf_plus_detail">+all means «every server in the world is authorized»: it\'s worse than having no SPF at all.</string>
+    <string name="dom_spf_weak">The SPF record doesn\'t block anything</string>
+    <string name="dom_spf_weak_detail">It ends with ?all (or without «all»): emails from unauthorized servers are treated as neutral, not refused.</string>
+    <string name="dom_spf_a_strict">End the record with -all (or ~all if you also set DMARC to quarantine/reject).</string>
+    <string name="dom_spf_multi">There are several SPF records: none of them is valid</string>
+    <string name="dom_spf_a_multi">Merge them into a single TXT record that starts with v=spf1 (one «include:» for each service that sends your email).</string>
+    <string name="dom_dmarc_ok">DMARC active with policy «%1$s»: fake emails are blocked</string>
+    <string name="dom_dmarc_none">No DMARC record</string>
+    <string name="dom_dmarc_none_detail">DMARC tells receiving servers what to do with emails that fail SPF and DKIM. Without it, fake emails in your name usually reach the inbox. Gmail and Yahoo require it from bulk senders.</string>
+    <string name="dom_dmarc_a1">Add a TXT record on _dmarc.yourdomain: start with «v=DMARC1; p=none; rua=mailto:you@yourdomain» to receive reports, then move to p=quarantine and p=reject.</string>
+    <string name="dom_dmarc_monitor">DMARC only monitors (p=none): fake emails are not blocked</string>
+    <string name="dom_dmarc_monitor_detail">p=none is the right first step to collect reports, but it doesn\'t protect anyone.</string>
+    <string name="dom_dmarc_a_enforce">When the reports show only your legitimate servers, change it to p=quarantine and then p=reject.</string>
+    <string name="dom_dmarc_partial">DMARC applies only to %1$d%% of emails</string>
+    <string name="dom_dmarc_a_pct">Remove «pct=» (or set it to 100) once you\'re sure the configuration is correct.</string>
+    <string name="dom_dkim_ok">DKIM signature found</string>
+    <string name="dom_dkim_selectors">Selectors: %1$s</string>
+    <string name="dom_dkim_unknown">DKIM not found among the most common selectors</string>
+    <string name="dom_dkim_unknown_detail">DKIM keys are published under a name chosen by the provider, so they can\'t all be found. Check the header of an email you sent: look for «DKIM-Signature: … s=selector».</string>
+    <string name="dom_dkim_a1">If there is no signature, turn on DKIM in your email provider\'s panel and publish the record it gives you.</string>
+    <string name="dom_dnssec_ok">DNSSEC active: the domain\'s DNS records are signed</string>
+    <string name="dom_dnssec_off">DNSSEC not active</string>
+    <string name="dom_dnssec_off_detail">Without DNSSEC the domain\'s records can be forged on the way (DNS spoofing). It\'s not essential, but it\'s an extra layer.</string>
+    <string name="dom_dnssec_a1">Many registrars (Aruba, Register, OVH, Cloudflare…) can turn it on with one click in the domain panel.</string>
+    <string name="lan_upnp_off">UPnP not active on the router</string>
+    <string name="lan_upnp_off_detail">No device can open ports on the router automatically.</string>
+    <string name="lan_upnp_cam">Camera opened to the internet via UPnP</string>
+    <string name="lan_upnp_cam_a1">Turn off UPnP in the router (usually under Network / Advanced / NAT).</string>
+    <string name="lan_upnp_cam_a2">In the camera settings turn off UPnP and, if unused, the cloud/P2P service.</string>
+    <string name="lan_upnp_cam_a3">Change the camera password and update its firmware.</string>
+    <string name="lan_upnp_on">UPnP enabled on the router</string>
+    <string name="lan_upnp_none">No port has been opened automatically right now.</string>
+    <string name="lan_upnp_a1">UPnP lets any device (even an infected one) open ports to the internet: turn it off if you can.</string>
+    <string name="lan_upnp_a2">If consoles or video calls need it, keep it on but check this list regularly.</string>
+    <string name="lan_cam_none">No ONVIF camera found on the network</string>
+    <string name="lan_cam_none_detail">Some cameras (e.g. cloud-only ones) don\'t answer ONVIF: if you have any, check them anyway.</string>
+    <string name="lan_cam_a1">Open each camera in the browser (http://IP) and change the default password.</string>
+    <string name="lan_cam_a2">Update the firmware from the manufacturer\'s website.</string>
+    <string name="lan_cam_a3">If the router allows it, put the cameras on the guest network or a separate VLAN.</string>
+    <string name="lan_upnp_list">Ports opened automatically:</string>
+    <string name="sec_domain">Email domain check</string>
+    <string name="sec_domain_sub">If you have an email address on your own domain (e.g. name@yoursite.com), check that nobody can send fake emails in your name: SPF, DKIM, DMARC, MX and DNSSEC. Only public DNS records are read, through Cloudflare\'s encrypted DNS.</string>
+    <string name="domain_hint">Domain or email address</string>
+    <string name="tool_domain_short">Can someone send emails in your name?</string>
+    <string name="pw_time">Estimated time to guess it: %1$s (attack at 10,000 guesses per second on a stolen database).</string>
+    <string name="pw_t_instant">less than a second</string>
+    <string name="pw_t_centuries">centuries</string>
+    <string name="br_ok">Browsers up to date</string>
+    <string name="br_line_ok">%1$s %2$s (latest: %3$d)</string>
+    <string name="br_line_old">%1$s %2$s — needs updating (latest: %3$d)</string>
+    <string name="br_old_detail">Every browser version fixes security holes: web pages can exploit the old ones, even inside other apps through WebView.</string>
+    <string name="br_a1">Update from Google Play (Profile → Manage apps &amp; device → Update all) or from the store you installed them from.</string>
+    <string name="br_a_webview">Android System WebView shows web pages inside many apps: update it even if you don\'t use Chrome.</string>
+    <string name="br_a_android">On very old Android versions browsers stop getting updates: consider a newer phone.</string>
+    <string name="mon_title">Automatic check</string>
+    <string name="mon_switch">Check every day in the background</string>
+    <string name="mon_switch_sub">Repeats the phone and app checks and looks up the emails below in new data breaches. It notifies you only if something is new.</string>
+    <string name="mon_emails">Monitored emails</string>
+    <string name="mon_emails_none">None: add them from the Identity tab after checking them.</string>
+    <string name="mon_email_remove">Remove</string>
+    <string name="mon_email_add">Check this email every day</string>
+    <string name="mon_email_watched">This email is checked every day.</string>
+    <string name="mon_email_needs_on">Remember to turn on the automatic check in About.</string>
+    <string name="mon_channel">Automatic check</string>
+    <string name="mon_breach_title">%1$s appears in a new data breach</string>
+    <string name="report_pdf">PDF report</string>
+    <string name="tile_label">Check with BoxSentry</string>
+    <string name="sc_link_short">Check a link</string>
+    <string name="sc_link_long">Check a link before opening it</string>
+    <string name="sc_qr_short">Read a QR code</string>
+    <string name="sc_qr_long">Read a QR code without opening it</string>
+    <string name="sc_msg_short">Check a message</string>
+    <string name="sc_msg_long">Check a suspicious message</string>
     <plurals name="area_issues">
         <item quantity="one">%1$d problem</item>
         <item quantity="other">%1$d problems</item>
@@ -511,5 +597,41 @@
     <plurals name="trust_hosts_others">
         <item quantity="one">Hosts file with %1$d added entry</item>
         <item quantity="other">Hosts file with %1$d added entries</item>
+    </plurals>
+    <plurals name="pw_t_seconds">
+        <item quantity="one">%1$d second</item>
+        <item quantity="other">%1$d seconds</item>
+    </plurals>
+    <plurals name="pw_t_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="pw_t_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <plurals name="pw_t_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <plurals name="pw_t_months">
+        <item quantity="one">%1$d month</item>
+        <item quantity="other">%1$d months</item>
+    </plurals>
+    <plurals name="pw_t_years">
+        <item quantity="one">%1$d year</item>
+        <item quantity="other">%1$d years</item>
+    </plurals>
+    <plurals name="br_old">
+        <item quantity="one">%1$d browser needs updating</item>
+        <item quantity="other">%1$d browsers need updating</item>
+    </plurals>
+    <plurals name="lan_cam_found">
+        <item quantity="one">%1$d camera found on the local network</item>
+        <item quantity="other">%1$d cameras found on the local network</item>
+    </plurals>
+    <plurals name="mon_new_problems">
+        <item quantity="one">BoxSentry: %1$d new problem</item>
+        <item quantity="other">BoxSentry: %1$d new problems</item>
     </plurals>
 </resources>

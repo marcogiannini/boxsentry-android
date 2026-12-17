@@ -1,0 +1,7 @@
+• Comprobación automática diaria con notificaciones, también para correos en nuevas filtraciones
+• Accesos directos del icono y panel de ajustes rápidos
+• Robustez de contraseñas con zxcvbn
+• Navegadores y WebView por actualizar
+• Comprobación del dominio de correo (SPF, DKIM, DMARC)
+• UPnP del router y cámaras en la Wi-Fi
+• Informe en PDF

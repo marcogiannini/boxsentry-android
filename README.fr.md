@@ -25,6 +25,7 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - DNS qui falsifie les réponses
 - ports ouverts et vulnérabilités connues sur votre IP publique via Shodan InternetDB (Wi-Fi sans VPN uniquement)
 - proxy configuré et **votre connexion** : IP locale, IP publique IPv4 et IPv6, opérateur (Team Cymru) et serveurs DNS utilisés (reconnaît Cloudflare, Google, Quad9, AdGuard, NextDNS…)
+- en Wi-Fi, ports ouverts automatiquement sur le routeur (UPnP) et caméras qui s'annoncent sur le réseau (ONVIF), avec un avertissement grave si une caméra est accessible depuis internet
 
 ### Applis
 - applis avec l'accessibilité activée
@@ -32,11 +33,13 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - applis qui lisent les notifications ou les SMS
 - applis installées hors des stores et applis très anciennes
 - la gravité augmente si une appli aux autorisations dangereuses vient d'hors des stores
+- navigateurs et Android System WebView à mettre à jour, comparés à la dernière version stable de Chrome, Edge, Firefox et Brave
 
 ### Identité
 - e-mail dans les fuites de données (XposedOrNot et LeakCheck)
 - mots de passe volés via Have I Been Pwned : seuls les 5 premiers caractères de l'empreinte SHA-1 quittent le téléphone (k-anonymat)
 - pour les services touchés par une fuite, le lien vers le guide pour activer la **validation en deux étapes** ([2fa.directory](https://2fa.directory))
+- robustesse du mot de passe estimée avec zxcvbn (mots courants, noms, dates, suites, rangées du clavier) avec le temps pour le deviner
 
 ### Outils
 - vérification des liens suspects, aussi via **Partager** depuis WhatsApp, SMS, e-mail ou navigateur : marques imitées, noms ressemblants, lettres d'autres alphabets, adresses IP, « @ » dans le lien, liens raccourcis, âge du domaine (RDAP) et listes de phishing. Le site n'est jamais ouvert
@@ -49,7 +52,9 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - recherche des photos avec position GPS dans la Galerie et suppression des seules coordonnées
 - vérification de l'**expéditeur d'un e-mail suspect**, comme dans la version de bureau : imitations de banques, postes, transporteurs et organismes (lettres échangées, autres alphabets, fautes de frappe, marque dans un domaine non officiel), noms affichés trompeurs, boîtes gratuites qui se font passer pour des entreprises ; en ligne, domaine existant, MX, SPF et DMARC (DNS chiffré de Cloudflare), date d'enregistrement (RDAP), adresses jetables et signalements StopForumSpam
 - **test de débit** avec les serveurs de Cloudflare : latence, gigue, téléchargement et envoi
-- **rapport de sécurité** à partager depuis l'Aperçu, en texte brut
+- **rapport de sécurité** à partager depuis l'Aperçu, en texte brut ou en PDF
+- vérification du **domaine e-mail** (SPF, DKIM, DMARC, MX et DNSSEC) : qui a une adresse sur son propre domaine voit si quelqu'un peut envoyer de faux e-mails en son nom
+- **raccourcis** par appui long sur l'icône (vérifier un lien, lire un QR code, vérifier un message) et la tuile **Vérifier avec BoxSentry** dans les réglages rapides
 
 ## Installation
 
@@ -57,19 +62,26 @@ Téléchargez `BoxSentry-…-android.apk` depuis les [Releases](https://github.c
 
 L'appli sera aussi publiée sur **F-Droid**.
 
+## Vérification automatique
+
+Dans À propos → Vérification automatique, BoxSentry peut vérifier le téléphone chaque jour en arrière-plan (uniquement avec une connexion et une batterie suffisante). Il refait les vérifications du téléphone et des applis et recherche dans les nouvelles fuites les e-mails choisis dans l'onglet Identité ; vous n'êtes averti qu'en cas de nouveauté. Les e-mails restent enregistrés uniquement sur le téléphone.
+
 ## Mises à jour
 
 Au démarrage, BoxSentry vérifie sur GitHub s'il existe une nouvelle version et l'affiche dans l'Aperçu avec les nouveautés. Le bouton **Télécharger** ouvre le téléchargement de l'APK dans le navigateur : l'appli ne télécharge ni n'installe jamais d'APK seule et ne demande pas l'autorisation d'installer des applis. La vérification se désactive dans À propos → Mises à jour. Si l'appli a été installée depuis un store (F-Droid, Google Play…), les mises à jour restent gérées par le store.
+
+Les nouveautés de chaque version sont dans le [CHANGELOG](CHANGELOG.md).
 
 ## Autorisations
 
 - **Internet et état du réseau** : pour les vérifications réseau et les services en ligne
 - **Liste des applis installées** (`QUERY_ALL_PACKAGES`) : pour trouver les applis aux autorisations dangereuses
 - **Photos et position des photos** : demandé seulement pour la recherche des photos GPS
+- **Notifications** : seulement si vous activez la vérification automatique
 
 ## Confidentialité
 
-Aucun compte, aucune publicité, aucune statistique d'utilisation. Les vérifications du téléphone, des applis, des messages, des QR codes, des numéros, des IBAN et des fichiers restent sur le téléphone ; pour les messages et les QR codes, seuls les liens sont vérifiés en ligne. Seuls contactent des services externes la recherche d'e-mail, la vérification du mot de passe (début de l'empreinte seulement), celle des liens et, en Wi-Fi sans VPN, celle des ports de votre IP publique. La vérification de l'expéditeur utilise le DNS chiffré de Cloudflare, RDAP, la liste des adresses jetables et StopForumSpam ; la vérification du réseau demande l'opérateur à Team Cymru ; le test de débit utilise les serveurs de Cloudflare. Si l'option est active, au démarrage BoxSentry demande à GitHub la dernière version.
+Aucun compte, aucune publicité, aucune statistique d'utilisation. Les vérifications du téléphone, des applis, des messages, des QR codes, des numéros, des IBAN et des fichiers restent sur le téléphone ; pour les messages et les QR codes, seuls les liens sont vérifiés en ligne. Seuls contactent des services externes la recherche d'e-mail, la vérification du mot de passe (début de l'empreinte seulement), celle des liens et, en Wi-Fi sans VPN, celle des ports de votre IP publique. La vérification de l'expéditeur utilise le DNS chiffré de Cloudflare, RDAP, la liste des adresses jetables et StopForumSpam ; la vérification du réseau demande l'opérateur à Team Cymru ; le test de débit utilise les serveurs de Cloudflare. Si l'option est active, au démarrage BoxSentry demande à GitHub la dernière version. La vérification du domaine e-mail utilise le DNS chiffré de Cloudflare ; celle des navigateurs demande les dernières versions à Google, Mozilla et GitHub ; le routeur et les caméras sont recherchés uniquement sur le Wi-Fi de la maison. Avec la vérification automatique, les e-mails choisis restent sur le téléphone et sont recherchés une fois par jour dans les fuites.
 
 ## Compiler depuis le code
 
@@ -85,11 +97,11 @@ Les releases sont signées par la GitHub Action avec une clé conservée dans le
 
 ## Nouvelles versions
 
-Modifiez `versionName` et `versionCode` dans `app/build.gradle.kts` et ajoutez les notes dans `.github/release-notes/vX.Y.Z.md` : la GitHub Action crée le tag et la release.
+Modifiez `versionName` et `versionCode` dans `app/build.gradle.kts` et ajoutez les notes dans `.github/release-notes/vX.Y.Z.md` : la GitHub Action crée le tag et la release. Ensuite `python3 tools/gen_changelog.py` met à jour le CHANGELOG et `python3 tools/gen_fastlane.py` les métadonnées F-Droid (dans `fastlane/`).
 
 ## Remerciements
 
-Services utilisés : XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La liste de mots est l'[EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Expéditeur : StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS de Cloudflare. Réseau : Team Cymru. Validation en deux étapes : [2fa.directory](https://2fa.directory). Test de débit : Cloudflare. Les QR codes sont lus avec [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
+Services utilisés : XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La liste de mots est l'[EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Expéditeur : StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS de Cloudflare. Réseau : Team Cymru. Validation en deux étapes : [2fa.directory](https://2fa.directory). Test de débit : Cloudflare. Les QR codes sont lus avec [ZXing](https://github.com/zxing/zxing) (Apache 2.0). Robustesse des mots de passe : [zxcvbn4j](https://github.com/nulab/zxcvbn4j) (MIT). Versions des navigateurs : Google, Mozilla, GitHub.
 
 ## Avertissement
 

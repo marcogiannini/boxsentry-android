@@ -2,4 +2,6 @@
 <paths>
     <!-- Foto temporanea del QR code, cancellata dopo la lettura. -->
     <cache-path name="qr" path="qr/" />
+    <!-- Report in PDF da condividere. -->
+    <cache-path name="report" path="report/" />
 </paths>

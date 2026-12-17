@@ -1,0 +1,45 @@
+Sicherheits- und Datenschutzprüfung für Android, native App in Kotlin und Jetpack Compose. Ein Projekt von Marco's Box. Es ist die Telefonversion von BoxSentry für Computer.
+
+BoxSentry prüft das Telefon in fünf Tabs: Übersicht, Telefon (mit Netzwerk), Apps, Identität und Werkzeuge. Zu jedem Problem erklärt es, wie man es behebt, und ändert nie selbst etwas.
+
+Telefon:
+• Datum der Sicherheitspatches und ob die Android-Version noch unterstützt wird
+• Displaysperre und Speicherverschlüsselung
+• USB-Debugging und Entwickleroptionen
+• gerootete Telefone
+• vom Nutzer hinzugefügte Stammzertifikate (mit Warnung bei Werkzeugen, die verschlüsselten Verkehr mitlesen) und eine hosts-Datei, die wichtige Seiten umleitet oder blockiert
+
+Netzwerk:
+• offenes WLAN oder WEP
+• privates DNS und VPN
+• DNS, das Antworten fälscht
+• offene Ports und bekannte Schwachstellen deiner öffentlichen IP über Shodan InternetDB (nur im WLAN ohne VPN)
+• eingerichteter Proxy und deine Verbindung: lokale IP, öffentliche IPv4 und IPv6, Anbieter (Team Cymru) und genutzte DNS-Server (erkennt Cloudflare, Google, Quad9, AdGuard, NextDNS…)
+• im WLAN automatisch geöffnete Ports am Router (UPnP) und Kameras, die sich im Netz melden (ONVIF), mit ernster Warnung, wenn eine Kamera aus dem Internet erreichbar ist
+
+Apps:
+• Apps mit aktivierter Bedienungshilfe
+• Geräteadministratoren
+• Apps, die Benachrichtigungen oder SMS lesen
+• außerhalb der Stores installierte und sehr alte Apps
+• die Schwere steigt, wenn eine App mit gefährlichen Berechtigungen nicht aus einem Store stammt
+• Browser und Android System WebView, die aktualisiert werden müssen, verglichen mit der neuesten stabilen Version von Chrome, Edge, Firefox und Brave
+
+Identität:
+• E-Mail in Datenlecks (XposedOrNot und LeakCheck)
+• gestohlene Passwörter über Have I Been Pwned: nur die ersten 5 Zeichen des SHA-1-Hashes verlassen das Telefon (k-Anonymität)
+• für die von einem Datenleck betroffenen Dienste der Link zur Anleitung für die Zwei-Faktor-Authentifizierung (2fa.directory)
+• Passwortstärke geschätzt mit zxcvbn (häufige Wörter, Namen, Daten, Folgen, Tastaturreihen) mit der Zeit zum Erraten
+
+Werkzeuge:
+• Prüfung verdächtiger Links, auch über Teilen aus WhatsApp, SMS, E-Mail oder Browser: nachgeahmte Marken, ähnliche Namen, Buchstaben anderer Alphabete, IP-Adressen, „@“ im Link, gekürzte Links, Alter der Domain (RDAP) und Phishing-Listen. Die Seite wird nie geöffnet
+• Prüfung verdächtiger Nachrichten (SMS, E-Mail, Chat), auch über Teilen: typische Betrugsformulierungen in fünf Sprachen (Zeitdruck, gesperrtes Konto, Codes, Pakete, Gewinne, „Hallo Mama“, Fernsteuerung, falsche Behörden) und Prüfung der enthaltenen Links, Nummern und IBANs
+• Lesen von QR-Codes aus Foto oder Screenshot (auch über Teilen): Links, WLANs, SEPA-Zahlungen, Nummern, SMS und Kryptowährungen
+• Prüfung von Telefonnummern: Land, Premium-Nummern, Satellitennetze und Vorwahlen von „Ping-Anrufen“ (Wangiri)
+• Prüfung von IBANs vor einer Überweisung: Prüfziffern, Länge, Land und Bank (ABI) bei italienischen IBANs
+• SHA-256-Fingerabdruck (und SHA-1, MD5) einer Datei zum Vergleich mit dem veröffentlichten; bei APKs Paketname, Signatur, Rechte von Banking-Trojanern und Vergleich mit der installierten App
+• Passwort- und Passphrase-Generator (EFF-Liste)
+• sucht Fotos mit GPS-Standort in der Galerie und entfernt nur die Koordinaten
+• Prüfung des Absenders einer verdächtigen E-Mail wie in der Desktop-Version: Nachahmungen von Banken, Post, Paketdiensten und Behörden (vertauschte Buchstaben, andere Alphabete, Tippfehler, Marke in einer inoffiziellen Domain), irreführende Anzeigenamen, kostenlose Postfächer, die sich als Firmen ausgeben; online existierende Domain, MX, SPF und DMARC (verschlüsseltes DNS von Cloudflare), Registrierungsdatum (RDAP), Wegwerfadressen und Meldungen bei StopForumSpam
+• Geschwindigkeitstest mit den Servern von Cloudflare: Latenz, Jitter, Download und Upload
+• Sicherheitsbericht zum Teilen aus der Übersicht, als Klartext oder PDF

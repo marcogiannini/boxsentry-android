@@ -1,0 +1,125 @@
+# Changelog
+
+Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [Release](https://github.com/marcogiannini/boxsentry-android/releases).
+
+<!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
+
+## [0.4.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.4.0) — 2026-12-17
+
+### Controllo automatico
+- In Informazioni → Controllo automatico puoi far controllare il telefono ogni giorno in background: BoxSentry rifà i controlli del telefono e delle app e ti avvisa con una notifica solo se compare un problema nuovo (per esempio un'app appena installata con permessi pericolosi)
+- Nella scheda Identità, dopo aver controllato un'email, puoi aggiungerla al controllo automatico: ricevi una notifica se compare in un nuovo furto di dati. Le email restano salvate solo sul telefono
+- Il controllo parte solo con la connessione attiva e la batteria non scarica; su Android 13 e successivi viene chiesto il permesso per le notifiche
+
+### Scorciatoie
+- Tenendo premuta l'icona di BoxSentry compaiono «Controlla un link», «Leggi un QR code» e «Controlla un messaggio»
+- Nuovo riquadro «Controlla con BoxSentry» per le impostazioni rapide: apre subito il controllo dei messaggi, dove «Incolla» inserisce l'SMS o il link appena copiato
+
+### Password
+- La robustezza delle password ora è stimata con zxcvbn, come in molti password manager: riconosce parole comuni, nomi, date, sequenze e righe della tastiera, indica il tempo stimato per indovinarla e dà suggerimenti in italiano
+
+### Dalla versione desktop
+- **Browser da aggiornare** (scheda App): confronta Chrome, Edge, Firefox, Brave e Android System WebView con l'ultima versione stabile
+- **Controllo dominio email** (nuovo strumento): per chi ha un indirizzo con un dominio suo, controlla SPF, DKIM, DMARC, MX e DNSSEC, cioè se qualcuno può spedire email false a suo nome
+- **Router e telecamere** (scheda Telefono, in Wi-Fi): porte aperte in automatico sul router con UPnP, telecamere che si annunciano nella rete (ONVIF) e avviso grave se una telecamera è raggiungibile da internet
+
+### Report e distribuzione
+- Il report di sicurezza si può condividere anche in PDF, con i colori e i consigli per ogni problema
+- Aggiunti il file CHANGELOG.md e i metadati per F-Droid (descrizioni nelle 5 lingue, icona e note di versione)
+
+### Privacy
+- Nuovo permesso per le notifiche, chiesto solo se attivi il controllo automatico. Router e telecamere si cercano solo nella rete Wi-Fi di casa; i nuovi servizi contattati sono elencati in Informazioni e nel README
+
+## [0.3.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.3.0) — 2026-12-14
+
+### Aggiornamenti senza permessi speciali
+- L'app non chiede più il permesso «Installare app» e non scarica APK da sola: quando c'è una versione nuova, la scheda nella Panoramica mostra le novità e il pulsante **Scarica** apre il download nel browser, dalla pagina ufficiale su GitHub
+- Il controllo all'avvio resta e si può disattivare in Informazioni → Aggiornamenti
+- Questa modifica toglie il comportamento che Google Play Protect associa ai virus che scaricano altre app e che aveva fatto bloccare la 0.2.0
+
+### Dalla versione desktop
+- **Controllo mittente email** (nuovo strumento): incolla il mittente di un'email sospetta, nome compreso. Sul telefono cerca le imitazioni di banche, Poste, corrieri ed enti (lettere scambiate, caratteri di altri alfabeti, errori di battitura, marchio dentro un dominio non ufficiale o all'inizio dell'indirizzo), nomi visualizzati che ingannano e caselle gratuite che fingono di essere aziende. Online controlla se il dominio esiste e riceve email, SPF e DMARC (DNS cifrato di Cloudflare), la data di registrazione (RDAP), gli indirizzi usa e getta e le segnalazioni su StopForumSpam
+- **Test di velocità** (nuovo strumento): latenza, jitter, download e upload con i server di Cloudflare
+- **La tua connessione** (scheda Telefono): IP locale, IP pubblico IPv4 e IPv6, operatore e server DNS in uso, con il nome dei servizi DNS più noti
+- **Proxy**: avviso se il traffico web passa da un proxy
+- **Certificati radice aggiunti dall'utente**: avviso, grave se sono di strumenti noti per intercettare il traffico cifrato
+- **File hosts**: avviso se devia o blocca siti importanti (banche, Google, aggiornamenti)
+- **Verifica in due passaggi**: se la tua email compare in un furto di dati, per i servizi coinvolti trovi il link alla guida per attivarla (da 2fa.directory)
+- **Report di sicurezza**: dopo il controllo, il pulsante «Condividi il report» nella Panoramica crea un riepilogo in testo semplice da inviare o salvare
+
+### Privacy
+- Nessun nuovo permesso. I nuovi servizi contattati sono elencati in Informazioni e nel README: Cloudflare (DNS cifrato e test di velocità), Team Cymru (operatore), StopForumSpam, l'elenco degli indirizzi usa e getta e 2fa.directory
+
+## [0.2.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.2.0) — 2026-12-14
+
+### Nuovi strumenti
+La scheda Strumenti ora è un menu: ogni strumento si apre nella sua schermata e si torna indietro con la freccia o con il tasto Indietro.
+
+- **Controllo messaggio**: incolla un SMS, un'email o un messaggio di chat (oppure condividilo con BoxSentry) e scopri se ha i segnali tipici delle truffe, in italiano, inglese, francese, tedesco e spagnolo: fretta e minacce di blocco, problemi al conto o alla carta, richieste di codici e password, finti pacchi, soldi e premi, «Ciao mamma, ho cambiato numero», app di controllo remoto, finti enti. Vengono controllati anche i link, i numeri di telefono e gli IBAN contenuti nel messaggio
+- **Controllo QR code**: fotografa un QR code o scegli uno screenshot (anche condividendolo con BoxSentry). Viene letto senza aprirlo e si vede cosa contiene: link (con il controllo completo), reti Wi-Fi, richieste di pagamento SEPA, numeri, SMS e criptovalute
+- **Controllo numero**: Paese del numero, numeri a pagamento (899, 892, 166, 144…), SMS a sovrapprezzo, reti satellitari e Paesi da cui partono le chiamate «a squillo», compresi i numeri dei Caraibi con +1 che sembrano americani
+- **Controllo IBAN**: prima di un bonifico verifica le cifre di controllo e la lunghezza, mostra il Paese e, per gli IBAN italiani, la banca (codice ABI) e se è una carta prepagata
+- **Controllo file e APK**: calcola SHA-256, SHA-1 e MD5 di un file e li confronta con l'impronta pubblicata. Per gli APK mostra pacchetto, versione e firma, i poteri usati dai virus bancari (accessibilità, amministratore del dispositivo, notifiche, SMS) e se la firma è la stessa dell'app già installata
+
+### Aggiornamento automatico
+- All'avvio BoxSentry controlla su GitHub se c'è una versione nuova e la mostra nella Panoramica, con le novità
+- Con un tocco scarica l'APK, ne verifica l'impronta con il file SHA256SUMS della release e controlla che sia firmato con la stessa chiave dell'app installata; poi lo passa all'installatore di Android, che chiede conferma
+- La prima volta Android chiede di consentire a BoxSentry di installare app: si apre direttamente l'impostazione giusta
+- In Informazioni → Aggiornamenti si può disattivare il controllo all'avvio o controllare a mano
+- Se BoxSentry è stato installato da F-Droid, Google Play o un altro store, gli aggiornamenti restano allo store e il controllo su GitHub non viene fatto
+
+### Condividi
+- Se condividi con BoxSentry un messaggio intero, viene analizzato tutto il messaggio; se condividi solo un link, si apre il controllo del link come prima
+- Si possono condividere con BoxSentry anche le immagini, per leggere i QR code dagli screenshot
+
+### Generatore di password
+- La password copiata viene segnata come dato sensibile (Android 13 e successivi non la mostrano nell'anteprima) e viene cancellata dagli appunti dopo un minuto
+
+### Privacy
+- Messaggi, QR code, numeri, IBAN e file vengono analizzati sul telefono; dei messaggi e dei QR code escono solo i link, per il controllo dei link
+- La fotocamera si usa tramite l'app Fotocamera del telefono, senza chiedere il permesso
+- Nuovo permesso «Installare app», usato solo per installare gli aggiornamenti di BoxSentry, sempre con la tua conferma
+- Il controllo degli aggiornamenti chiede a GitHub solo qual è l'ultima versione, senza inviare dati personali
+
+## [0.1.1](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.1.1) — 2026-12-14
+
+### Controllo link
+- I link accorciati vengono espansi seguendo tutti i passaggi, non solo il primo, e il controllo viene fatto sulla destinazione finale; i passaggi intermedi sono elencati nel risultato
+- Riconosciuti come accorciatori anche share.google, g.co, goo.gl, youtu.be, amzn.to, amzn.eu, a.co, fb.me, lnkd.in, spoti.fi, bit.do e qrco.de
+- I link di condivisione di Google (share.google) non vengono più segnalati come imitazione di Google
+- Riconosciute le pagine di uscita di Google, Facebook, Instagram, Messenger, YouTube e Reddit (es. google.com/url?q=…): la vera destinazione viene letta dal link, senza aprirlo
+- Letti anche i reindirizzamenti scritti nella pagina (meta refresh e JavaScript)
+- Durante l'espansione vengono contattati solo gli accorciatori e i siti ufficiali delle aziende: il primo sito sconosciuto è la destinazione e non viene aperto
+
+## [0.1.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.1.0) — 2026-12-13
+
+Prima versione di **BoxSentry per Android**, il controllo di sicurezza e privacy di Marco's Box.
+
+### Telefono
+- Data delle patch di sicurezza e versione di Android ancora supportata
+- Blocco schermo, cifratura della memoria, debug USB e opzioni sviluppatore
+- Segnalazione dei telefoni con i permessi di root
+
+### Rete
+- Wi-Fi aperta o con protezione WEP
+- DNS privato, VPN attiva e DNS che falsifica le risposte
+- Porte aperte e vulnerabilità note sul tuo IP pubblico (Shodan InternetDB, solo in Wi-Fi senza VPN)
+
+### App
+- App con l'accessibilità attiva, amministratori del dispositivo, app che leggono le notifiche o gli SMS
+- App installate fuori dagli store e app molto vecchie
+- Gravità più alta se l'app con permessi pericolosi è stata installata fuori dagli store
+
+### Identità
+- Email nei furti di dati (XposedOrNot e LeakCheck)
+- Password già rubate con Have I Been Pwned: la password non lascia il telefono (k-anonimato)
+
+### Strumenti
+- Controllo dei link sospetti, anche con «Condividi» da WhatsApp, SMS o email: marchi imitati, nomi quasi uguali, lettere di altri alfabeti, link accorciati, età del dominio e liste di phishing
+- Generatore di password e passphrase
+- Ricerca delle foto con la posizione GPS e rimozione delle coordinate
+
+### Altro
+- Interfaccia in italiano, inglese, francese, tedesco e spagnolo (lingua scelta da Android, anche per singola app da Android 13)
+- Tema chiaro e scuro con i colori di Marco's Box
+- Nessun account, nessuna pubblicità, nessuna statistica d'uso

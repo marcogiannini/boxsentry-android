@@ -69,6 +69,9 @@ import com.marcosbox.boxsentry.R
 /** Versione dell'avviso: se cambia il testo, va riaccettato. */
 private const val DISCLAIMER_VERSION = 1
 
+/** Strumento da aprire (nome di [Tool]), usato dalle scorciatoie e dal riquadro rapido. */
+const val EXTRA_TOOL = "tool"
+
 class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
 
@@ -86,6 +89,8 @@ class MainActivity : ComponentActivity() {
 
     private fun handleShare(intent: Intent?) {
         val i = intent ?: return
+        // Scorciatoie dell'icona e riquadro delle impostazioni rapide: aprono uno strumento.
+        i.getStringExtra(EXTRA_TOOL)?.let { name -> runCatching { Tool.valueOf(name) }.getOrNull()?.let { vm.openTool(it) } }
         if (i.action != Intent.ACTION_SEND) return
         val type = i.type.orEmpty()
         when {
@@ -136,6 +141,8 @@ fun App(vm: MainViewModel) {
     val imageLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) vm.qrFromUri(uri)
     }
+    // Permesso per le notifiche del controllo automatico (Android 13 e successivi).
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.checkFile(uri)
     }
@@ -223,20 +230,36 @@ fun App(vm: MainViewModel) {
     ) { pad ->
         androidx.compose.foundation.layout.Box(Modifier.padding(pad)) {
             when (s.tab) {
-                Tab.HOME -> HomeScreen(s, vm::scan, vm::select, upd) {
-                    vm.reportText()?.let { text ->
-                        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-                            .putExtra(Intent.EXTRA_SUBJECT, ctx.getString(R.string.report_title))
-                        try {
-                            ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.report_share)))
-                        } catch (e: ActivityNotFoundException) {
-                            // Nessuna app per condividere.
+                Tab.HOME -> HomeScreen(
+                    s, vm::scan, vm::select, upd,
+                    onShareReport = {
+                        vm.reportText()?.let { text ->
+                            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+                                .putExtra(Intent.EXTRA_SUBJECT, ctx.getString(R.string.report_title))
+                            try {
+                                ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.report_share)))
+                            } catch (e: ActivityNotFoundException) {
+                                // Nessuna app per condividere.
+                            }
                         }
-                    }
-                }
+                    },
+                    onShareReportPdf = {
+                        vm.reportPdf()?.let { file ->
+                            val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+                            val send = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri)
+                                .putExtra(Intent.EXTRA_SUBJECT, ctx.getString(R.string.report_title))
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            try {
+                                ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.report_pdf)))
+                            } catch (e: ActivityNotFoundException) {
+                                // Nessuna app per condividere.
+                            }
+                        }
+                    },
+                )
                 Tab.PHONE -> PhoneScreen(s, vm::scan)
                 Tab.APPS -> AppsScreen(s, vm::scan)
-                Tab.IDENTITY -> IdentityScreen(s, vm::checkEmail, vm::checkPassword)
+                Tab.IDENTITY -> IdentityScreen(s, vm::checkEmail, vm::checkPassword, vm::monitorEmail)
                 Tab.TOOLS -> ToolsScreen(
                     s, vm,
                     ToolActions(
@@ -279,7 +302,20 @@ fun App(vm: MainViewModel) {
                         },
                     ),
                 )
-                Tab.ABOUT -> AboutScreen(s, upd)
+                Tab.ABOUT -> AboutScreen(
+                    s, upd,
+                    MonitorActions(
+                        onToggle = { on ->
+                            if (on && Build.VERSION.SDK_INT >= 33 &&
+                                ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                            ) {
+                                notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            }
+                            vm.setMonitor(on)
+                        },
+                        onRemoveEmail = vm::unmonitorEmail,
+                    ),
+                )
             }
         }
     }

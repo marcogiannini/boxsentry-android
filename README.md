@@ -25,6 +25,7 @@ BoxSentry controlla il telefono in cinque schede: **Panoramica**, **Telefono** (
 - DNS che falsifica le risposte (nomi con indirizzi fissi risolti in modo diverso)
 - porte aperte e vulnerabilità note sul tuo IP pubblico con Shodan InternetDB (solo in Wi-Fi senza VPN)
 - proxy impostato e **la tua connessione**: IP locale, IP pubblico IPv4 e IPv6, operatore (Team Cymru) e server DNS in uso (riconosce Cloudflare, Google, Quad9, AdGuard, NextDNS…)
+- in Wi-Fi, porte aperte in automatico sul router (UPnP) e telecamere che si annunciano nella rete (ONVIF), con avviso grave se una telecamera è raggiungibile da internet
 
 ### App
 - app con l'accessibilità attiva (il permesso preferito dai virus bancari)
@@ -32,11 +33,13 @@ BoxSentry controlla il telefono in cinque schede: **Panoramica**, **Telefono** (
 - app che leggono le notifiche o gli SMS
 - app installate fuori dagli store e app molto vecchie (targetSdk sotto 28)
 - la gravità sale se un'app con permessi pericolosi è stata installata fuori dagli store
+- browser e Android System WebView da aggiornare, confrontati con l'ultima versione stabile di Chrome, Edge, Firefox e Brave
 
 ### Identità
 - email nei furti di dati (XposedOrNot e LeakCheck)
 - password già rubate con Have I Been Pwned: dal telefono escono solo i primi 5 caratteri dell'impronta SHA-1 (k-anonimato)
 - per i servizi coinvolti in un furto di dati, il link alla guida per attivare la **verifica in due passaggi** ([2fa.directory](https://2fa.directory))
+- robustezza della password stimata con zxcvbn (parole comuni, nomi, date, sequenze, righe della tastiera) con il tempo per indovinarla
 
 ### Strumenti
 - controllo dei link sospetti, anche con **Condividi** da WhatsApp, SMS, email o browser: marchi imitati (Poste, banche, corrieri…), nomi quasi uguali, lettere di altri alfabeti, indirizzi IP, «@» nel link, link accorciati, età del dominio (RDAP) e liste di phishing (OpenPhish, Phishing Army). Il sito non viene mai aperto
@@ -49,7 +52,9 @@ BoxSentry controlla il telefono in cinque schede: **Panoramica**, **Telefono** (
 - ricerca delle foto con la posizione GPS nella Galleria e rimozione delle sole coordinate
 - controllo del **mittente di un'email sospetta**, come nella versione desktop: imitazioni di banche, Poste, corrieri ed enti (lettere scambiate, altri alfabeti, errori di battitura, marchio dentro un dominio non ufficiale), nome visualizzato che inganna, caselle gratuite che fingono di essere aziende; online dominio esistente, MX, SPF e DMARC (DNS cifrato di Cloudflare), data di registrazione (RDAP), indirizzi usa e getta e segnalazioni su StopForumSpam
 - **test di velocità** con i server di Cloudflare: latenza, jitter, download e upload
-- **report di sicurezza** da condividere dalla Panoramica, in testo semplice
+- **report di sicurezza** da condividere dalla Panoramica, in testo semplice o in PDF
+- controllo del **dominio email** (SPF, DKIM, DMARC, MX e DNSSEC): chi ha un indirizzo con un dominio suo vede se qualcuno può spedire email false a suo nome
+- **scorciatoie** tenendo premuta l'icona (controlla un link, leggi un QR code, controlla un messaggio) e riquadro **Controlla con BoxSentry** nelle impostazioni rapide
 
 ## Installazione
 
@@ -57,19 +62,26 @@ Scarica `BoxSentry-…-android.apk` dalle [Release](https://github.com/marcogian
 
 L'app sarà pubblicata anche su **F-Droid**.
 
+## Controllo automatico
+
+In Informazioni → Controllo automatico BoxSentry può controllare il telefono ogni giorno in background (solo con la connessione attiva e la batteria non scarica). Rifà i controlli del telefono e delle app e cerca nei nuovi furti di dati le email che hai scelto dalla scheda Identità; ti avvisa con una notifica solo se c'è qualcosa di nuovo. Le email restano salvate solo sul telefono.
+
 ## Aggiornamenti
 
 All'avvio BoxSentry controlla su GitHub se c'è una versione nuova e la mostra nella Panoramica con le novità. Il pulsante **Scarica** apre il download dell'APK nel browser: l'app non scarica né installa APK da sola e non chiede il permesso di installare app. Il controllo si disattiva in Informazioni → Aggiornamenti. Se l'app è stata installata da uno store (F-Droid, Google Play…), gli aggiornamenti restano allo store.
+
+Le novità di ogni versione sono nel [CHANGELOG](CHANGELOG.md).
 
 ## Permessi
 
 - **Internet e stato della rete**: per i controlli della rete e dei servizi online
 - **Elenco delle app installate** (`QUERY_ALL_PACKAGES`): per trovare le app con permessi pericolosi
 - **Foto e posizione nelle foto**: chiesto solo quando usi la ricerca delle foto con GPS
+- **Notifiche**: solo se attivi il controllo automatico
 
 ## Privacy
 
-Nessun account, nessuna pubblicità, nessuna statistica d'uso. I controlli del telefono, delle app, dei messaggi, dei QR code, dei numeri, degli IBAN e dei file restano sul telefono; dei messaggi e dei QR code vengono controllati solo i link. Contattano servizi esterni solo la ricerca dell'email, il controllo della password (solo l'inizio dell'impronta), il controllo dei link e, in Wi-Fi senza VPN, il controllo delle porte sul tuo IP pubblico (ipify e Shodan InternetDB). Il controllo del mittente email usa il DNS cifrato di Cloudflare, RDAP, l'elenco degli indirizzi usa e getta e StopForumSpam; il controllo della rete chiede l'operatore a Team Cymru; il test di velocità usa i server di Cloudflare. Se è attivo, all'avvio BoxSentry chiede a GitHub qual è l'ultima versione.
+Nessun account, nessuna pubblicità, nessuna statistica d'uso. I controlli del telefono, delle app, dei messaggi, dei QR code, dei numeri, degli IBAN e dei file restano sul telefono; dei messaggi e dei QR code vengono controllati solo i link. Contattano servizi esterni solo la ricerca dell'email, il controllo della password (solo l'inizio dell'impronta), il controllo dei link e, in Wi-Fi senza VPN, il controllo delle porte sul tuo IP pubblico (ipify e Shodan InternetDB). Il controllo del mittente email usa il DNS cifrato di Cloudflare, RDAP, l'elenco degli indirizzi usa e getta e StopForumSpam; il controllo della rete chiede l'operatore a Team Cymru; il test di velocità usa i server di Cloudflare. Se è attivo, all'avvio BoxSentry chiede a GitHub qual è l'ultima versione. Il controllo del dominio email usa il DNS cifrato di Cloudflare; il controllo dei browser chiede le ultime versioni a Google, Mozilla e GitHub; router e telecamere si cercano solo nella rete Wi-Fi di casa. Con il controllo automatico, le email scelte restano sul telefono e vengono cercate una volta al giorno nei furti di dati.
 
 ## Compilare dal codice
 
@@ -85,11 +97,11 @@ Le release sono firmate dalla GitHub Action con una chiave conservata nei segret
 
 ## Nuove versioni
 
-Basta cambiare `versionName` e `versionCode` in `app/build.gradle.kts` e aggiungere le note in `.github/release-notes/vX.Y.Z.md`: la GitHub Action crea il tag e la release.
+Basta cambiare `versionName` e `versionCode` in `app/build.gradle.kts` e aggiungere le note in `.github/release-notes/vX.Y.Z.md`: la GitHub Action crea il tag e la release. Poi `python3 tools/gen_changelog.py` aggiorna il CHANGELOG e `python3 tools/gen_fastlane.py` i metadati per F-Droid (in `fastlane/`).
 
 ## Riconoscimenti
 
-Servizi usati: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La lista di parole per le passphrase è la [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Controllo del mittente: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS di Cloudflare. Rete: Team Cymru. Verifica in due passaggi: [2fa.directory](https://2fa.directory). Test di velocità: Cloudflare. I QR code sono letti con [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
+Servizi usati: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La lista di parole per le passphrase è la [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Controllo del mittente: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS di Cloudflare. Rete: Team Cymru. Verifica in due passaggi: [2fa.directory](https://2fa.directory). Test di velocità: Cloudflare. I QR code sono letti con [ZXing](https://github.com/zxing/zxing) (Apache 2.0). Robustezza delle password: [zxcvbn4j](https://github.com/nulab/zxcvbn4j) (MIT). Versioni dei browser: Google, Mozilla, GitHub.
 
 ## Avvertenze
 

@@ -1,0 +1,7 @@
+• Daily automatic check with notifications, including emails in new data breaches
+• Icon shortcuts and a quick settings tile
+• Password strength with zxcvbn
+• Browsers and WebView that need updating
+• Email domain check (SPF, DKIM, DMARC)
+• Router UPnP and cameras on your Wi-Fi
+• PDF report

@@ -13,6 +13,11 @@ import com.marcosbox.boxsentry.checks.NetworkChecks
 import com.marcosbox.boxsentry.checks.PassGen
 import com.marcosbox.boxsentry.checks.PhoneCheck
 import com.marcosbox.boxsentry.checks.QrCheck
+import com.marcosbox.boxsentry.checks.Browsers
+import com.marcosbox.boxsentry.checks.DomainCheck
+import com.marcosbox.boxsentry.checks.Lan
+import com.marcosbox.boxsentry.checks.Monitor
+import com.marcosbox.boxsentry.checks.PasswordStrength
 import com.marcosbox.boxsentry.checks.SenderCheck
 import com.marcosbox.boxsentry.checks.SpeedTest
 import com.marcosbox.boxsentry.checks.Trust
@@ -352,5 +357,74 @@ class ChecksTest {
             ["Dropbox",{"domain":"dropbox.com","tfa":["totp"]}],["Senza",{"domain":"senza.example"}]]""")
         val hits = Leaks.match2fa(listOf("LinkedIn", "dropbox.com", "Senza", "Sconosciuto"), dir)
         assertEquals(listOf("LinkedIn" to "https://www.linkedin.com/help/linkedin/answer/544", "Dropbox" to "https://dropbox.com"), hits)
+    }
+
+    // ───────── 0.4.0 ─────────
+
+    @Test fun passwordStrength() {
+        assertTrue(PasswordStrength.measure("password").score <= 1)
+        assertTrue(PasswordStrength.measure("qwerty123").score <= 1)
+        assertTrue(PasswordStrength.measure("cavallo-batteria-graffetta-lampione-sole").score >= 3)
+        assertEquals(0 to 0L, PasswordStrength.bucket(0.5))
+        assertEquals(2 to 5L, PasswordStrength.bucket(300.0))
+        assertEquals(4 to 3L, PasswordStrength.bucket(3 * 86400.0))
+        assertEquals(7, PasswordStrength.bucket(1e12).first)
+    }
+
+    @Test fun browsers() {
+        assertEquals(131, Browsers.release("131.0.6778.135", Browsers.Family.CHROMIUM))
+        assertEquals(73, Browsers.release("1.73.104", Browsers.Family.BRAVE))
+        assertEquals(133, Browsers.release("133.0.3", Browsers.Family.FIREFOX))
+        assertEquals(131, Browsers.chromeLatest("""{"releases":[{"version":"131.0.6778.135"},{"version":"130.0.1"}]}"""))
+        assertEquals(133, Browsers.firefoxLatest("""{"version":"133.0.3"}"""))
+        assertEquals(73, Browsers.braveLatest("""[{"name":"Release v1.73.104","tag_name":"v1.73.104"},{"name":"Nightly v1.75.1","tag_name":"v1.75.1"},{"name":"Release v1.72.5","tag_name":"v1.72.5"}]"""))
+    }
+
+    @Test fun domainCheck() {
+        assertEquals("studiotecnicogiannini.it", DomainCheck.normalize("https://www.studiotecnicogiannini.it/contatti"))
+        assertEquals("marcosbox.com", DomainCheck.normalize("Marco@MarcosBox.com"))
+        assertNull(DomainCheck.normalize("ciao"))
+        assertEquals(Severity.CRITICAL, DomainCheck.spf(listOf("v=spf1 +all"), true).sev)
+        assertEquals(Severity.WARNING, DomainCheck.spf(listOf("v=spf1 include:x ?all"), true).sev)
+        assertEquals(Severity.OK, DomainCheck.spf(listOf("v=spf1 include:_spf.google.com ~all"), true).sev)
+        assertEquals(Severity.WARNING, DomainCheck.spf(emptyList(), true).sev)
+        assertEquals(Severity.INFO, DomainCheck.spf(emptyList(), false).sev)
+        assertEquals(Severity.WARNING, DomainCheck.spf(listOf("v=spf1 a -all", "v=spf1 mx -all"), true).sev)
+        assertEquals("reject", DomainCheck.tag("v=DMARC1; p=reject; rua=mailto:a@b.it", "p"))
+        assertEquals(Severity.OK, DomainCheck.dmarc(listOf("v=DMARC1; p=reject")).sev)
+        assertEquals(Severity.INFO, DomainCheck.dmarc(listOf("v=DMARC1; p=quarantine; pct=50")).sev)
+        assertEquals(Severity.WARNING, DomainCheck.dmarc(listOf("v=DMARC1; p=none")).sev)
+        assertEquals(Severity.WARNING, DomainCheck.dmarc(emptyList()).sev)
+        val a = DomainCheck.parseDoh("""{"Status":0,"AD":true,"Answer":[{"data":"10 mx.example.com."}]}""")!!
+        assertTrue(a.ad)
+        assertEquals(listOf("10 mx.example.com."), a.records)
+    }
+
+    @Test fun lanParsing() {
+        val ssdp = "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nLocation: http://192.168.1.1:5000/rootDesc.xml\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\n\r\n"
+        assertEquals(listOf("http://192.168.1.1:5000/rootDesc.xml"), Lan.locations(listOf(ssdp, ssdp)))
+        val desc = "<root><device><serviceList><service><serviceType>urn:schemas-upnp-org:service:Layer3Forwarding:1</serviceType><controlURL>/ctl/L3F</controlURL></service>" +
+            "<service><serviceType>urn:schemas-upnp-org:service:WANIPConnection:1</serviceType><controlURL>/ctl/IPConn</controlURL></service></serviceList></device></root>"
+        val svc = Lan.wanService(desc, "http://192.168.1.1:5000/rootDesc.xml")!!
+        assertEquals("urn:schemas-upnp-org:service:WANIPConnection:1", svc.type)
+        assertEquals("http://192.168.1.1:5000/ctl/IPConn", svc.controlUrl)
+        val soap = "<s:Envelope><s:Body><u:GetGenericPortMappingEntryResponse><NewRemoteHost></NewRemoteHost><NewExternalPort>8554</NewExternalPort><NewProtocol>TCP</NewProtocol>" +
+            "<NewInternalPort>554</NewInternalPort><NewInternalClient>192.168.1.50</NewInternalClient><NewPortMappingDescription>IPCam</NewPortMappingDescription></u:GetGenericPortMappingEntryResponse></s:Body></s:Envelope>"
+        assertEquals(Lan.Mapping(8554, "TCP", "192.168.1.50", 554, "IPCam"), Lan.parseMapping(soap))
+        assertEquals("ciao mondo", String(Lan.dechunk("4\r\nciao\r\n6\r\n mondo\r\n0\r\n\r\n".toByteArray())))
+        val r = Lan.parseResponse("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n".toByteArray())!!
+        assertEquals(200, r.code)
+        assertEquals("abc", r.body)
+        assertEquals("IPC · HI3518 · Acme", Lan.onvifInfo("<d:Scopes>onvif://www.onvif.org/name/IPC onvif://www.onvif.org/hardware/HI3518 onvif://www.onvif.org/mfr/Acme</d:Scopes>"))
+    }
+
+    @Test fun monitorDiff() {
+        val a = Finding(Area.DEVICE, Severity.WARNING, "Patch vecchia")
+        val b = Finding(Area.APPS, Severity.CRITICAL, "App pericolosa")
+        val ok = Finding(Area.DEVICE, Severity.OK, "Blocco schermo")
+        assertTrue(Monitor.newProblems(listOf(a, b, ok), null).isEmpty())
+        assertEquals(listOf(b), Monitor.newProblems(listOf(a, b, ok), setOf(Monitor.key(a))))
+        assertTrue(Monitor.newBreaches(listOf("LinkedIn"), null).isEmpty())
+        assertEquals(listOf("Canva"), Monitor.newBreaches(listOf("LinkedIn", "Canva"), setOf(Monitor.norm("linkedin"))))
     }
 }

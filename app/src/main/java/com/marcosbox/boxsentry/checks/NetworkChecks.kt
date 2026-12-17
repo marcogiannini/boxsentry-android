@@ -109,6 +109,9 @@ object NetworkChecks {
                 }
             }
         }
+        // Router (UPnP) e telecamere nella rete Wi-Fi di casa (come nella versione desktop).
+        runCatching { Lan.check(ctx) }.getOrNull()?.let { out += it }
+
         return out
     }
 }

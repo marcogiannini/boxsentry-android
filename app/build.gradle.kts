@@ -12,8 +12,8 @@ android {
         applicationId = "com.marcosbox.boxsentry"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.4.0"
     }
 
     // Firma della release: chiave nei segreti di GitHub (vedi README, «Firma dell'APK»).
@@ -77,6 +77,10 @@ dependencies {
     implementation("androidx.exifinterface:exifinterface:1.3.7")
     // Lettura dei QR code (solo la libreria Java, senza servizi Google).
     implementation("com.google.zxing:core:3.5.3")
+    // Robustezza delle password (stima di zxcvbn, con i messaggi in italiano, francese, tedesco e spagnolo).
+    implementation("com.nulab-inc:zxcvbn:1.9.0")
+    // Controllo automatico in background.
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

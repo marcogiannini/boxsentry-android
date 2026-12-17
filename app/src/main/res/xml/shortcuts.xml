@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scorciatoie che compaiono tenendo premuta l'icona di BoxSentry. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="link"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_link"
+        android:shortcutShortLabel="@string/sc_link_short"
+        android:shortcutLongLabel="@string/sc_link_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.marcosbox.boxsentry"
+            android:targetClass="com.marcosbox.boxsentry.ui.MainActivity">
+            <extra android:name="tool" android:value="LINK" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="qr"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_qr"
+        android:shortcutShortLabel="@string/sc_qr_short"
+        android:shortcutLongLabel="@string/sc_qr_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.marcosbox.boxsentry"
+            android:targetClass="com.marcosbox.boxsentry.ui.MainActivity">
+            <extra android:name="tool" android:value="QR" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="message"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_msg"
+        android:shortcutShortLabel="@string/sc_msg_short"
+        android:shortcutLongLabel="@string/sc_msg_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.marcosbox.boxsentry"
+            android:targetClass="com.marcosbox.boxsentry.ui.MainActivity">
+            <extra android:name="tool" android:value="MESSAGE" />
+        </intent>
+    </shortcut>
+</shortcuts>

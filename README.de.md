@@ -25,6 +25,7 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 - DNS, das Antworten fälscht
 - offene Ports und bekannte Schwachstellen deiner öffentlichen IP über Shodan InternetDB (nur im WLAN ohne VPN)
 - eingerichteter Proxy und **deine Verbindung**: lokale IP, öffentliche IPv4 und IPv6, Anbieter (Team Cymru) und genutzte DNS-Server (erkennt Cloudflare, Google, Quad9, AdGuard, NextDNS…)
+- im WLAN automatisch geöffnete Ports am Router (UPnP) und Kameras, die sich im Netz melden (ONVIF), mit ernster Warnung, wenn eine Kamera aus dem Internet erreichbar ist
 
 ### Apps
 - Apps mit aktivierter Bedienungshilfe
@@ -32,11 +33,13 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 - Apps, die Benachrichtigungen oder SMS lesen
 - außerhalb der Stores installierte und sehr alte Apps
 - die Schwere steigt, wenn eine App mit gefährlichen Berechtigungen nicht aus einem Store stammt
+- Browser und Android System WebView, die aktualisiert werden müssen, verglichen mit der neuesten stabilen Version von Chrome, Edge, Firefox und Brave
 
 ### Identität
 - E-Mail in Datenlecks (XposedOrNot und LeakCheck)
 - gestohlene Passwörter über Have I Been Pwned: nur die ersten 5 Zeichen des SHA-1-Hashes verlassen das Telefon (k-Anonymität)
 - für die von einem Datenleck betroffenen Dienste der Link zur Anleitung für die **Zwei-Faktor-Authentifizierung** ([2fa.directory](https://2fa.directory))
+- Passwortstärke geschätzt mit zxcvbn (häufige Wörter, Namen, Daten, Folgen, Tastaturreihen) mit der Zeit zum Erraten
 
 ### Werkzeuge
 - Prüfung verdächtiger Links, auch über **Teilen** aus WhatsApp, SMS, E-Mail oder Browser: nachgeahmte Marken, ähnliche Namen, Buchstaben anderer Alphabete, IP-Adressen, „@“ im Link, gekürzte Links, Alter der Domain (RDAP) und Phishing-Listen. Die Seite wird nie geöffnet
@@ -49,7 +52,9 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 - sucht Fotos mit GPS-Standort in der Galerie und entfernt nur die Koordinaten
 - Prüfung des **Absenders einer verdächtigen E-Mail** wie in der Desktop-Version: Nachahmungen von Banken, Post, Paketdiensten und Behörden (vertauschte Buchstaben, andere Alphabete, Tippfehler, Marke in einer inoffiziellen Domain), irreführende Anzeigenamen, kostenlose Postfächer, die sich als Firmen ausgeben; online existierende Domain, MX, SPF und DMARC (verschlüsseltes DNS von Cloudflare), Registrierungsdatum (RDAP), Wegwerfadressen und Meldungen bei StopForumSpam
 - **Geschwindigkeitstest** mit den Servern von Cloudflare: Latenz, Jitter, Download und Upload
-- **Sicherheitsbericht** zum Teilen aus der Übersicht, als Klartext
+- **Sicherheitsbericht** zum Teilen aus der Übersicht, als Klartext oder PDF
+- Prüfung der **E-Mail-Domain** (SPF, DKIM, DMARC, MX und DNSSEC): Wer eine Adresse mit eigener Domain hat, sieht, ob jemand gefälschte E-Mails in seinem Namen senden kann
+- **Verknüpfungen** durch langes Drücken des Symbols (Link prüfen, QR-Code lesen, Nachricht prüfen) und die Kachel **Mit BoxSentry prüfen** in den Schnelleinstellungen
 
 ## Installation
 
@@ -57,19 +62,26 @@ Lade `BoxSentry-…-android.apk` aus den [Releases](https://github.com/marcogian
 
 Die App wird auch auf **F-Droid** veröffentlicht.
 
+## Automatische Prüfung
+
+Unter Über → Automatische Prüfung kann BoxSentry das Telefon jeden Tag im Hintergrund prüfen (nur mit Verbindung und nicht niedrigem Akku). Es wiederholt die Telefon- und App-Prüfungen und sucht die im Tab Identität gewählten E-Mails in neuen Datenlecks; du wirst nur bei Neuem benachrichtigt. Die E-Mails bleiben nur auf dem Telefon gespeichert.
+
 ## Updates
 
 Beim Start prüft BoxSentry auf GitHub, ob es eine neue Version gibt, und zeigt sie mit den Neuerungen in der Übersicht. Die Schaltfläche **Herunterladen** öffnet den APK-Download im Browser: Die App lädt oder installiert nie selbst APKs und fragt nicht nach der Berechtigung, Apps zu installieren. Die Prüfung lässt sich unter Über → Updates abschalten. Wurde die App aus einem Store (F-Droid, Google Play…) installiert, bleiben die Updates beim Store.
+
+Die Neuerungen jeder Version stehen im [CHANGELOG](CHANGELOG.md).
 
 ## Berechtigungen
 
 - **Internet und Netzwerkstatus**: für die Netzwerkprüfungen und Online-Dienste
 - **Liste der installierten Apps** (`QUERY_ALL_PACKAGES`): um Apps mit gefährlichen Berechtigungen zu finden
 - **Fotos und Standort in Fotos**: nur bei der GPS-Fotosuche angefragt
+- **Benachrichtigungen**: nur wenn du die automatische Prüfung einschaltest
 
 ## Datenschutz
 
-Keine Konten, keine Werbung, keine Nutzungsstatistiken. Die Prüfungen von Telefon, Apps, Nachrichten, QR-Codes, Nummern, IBANs und Dateien bleiben auf dem Telefon; bei Nachrichten und QR-Codes werden nur die Links online geprüft. Nur die E-Mail-Suche, die Passwortprüfung (nur der Anfang des Hashes), die Link-Prüfung und im WLAN ohne VPN die Port-Prüfung deiner öffentlichen IP kontaktieren externe Dienste. Die Absenderprüfung nutzt das verschlüsselte DNS von Cloudflare, RDAP, die Liste der Wegwerfadressen und StopForumSpam; die Netzwerkprüfung fragt Team Cymru nach dem Anbieter; der Geschwindigkeitstest nutzt die Server von Cloudflare. Wenn aktiviert, fragt BoxSentry beim Start bei GitHub nach der neuesten Version.
+Keine Konten, keine Werbung, keine Nutzungsstatistiken. Die Prüfungen von Telefon, Apps, Nachrichten, QR-Codes, Nummern, IBANs und Dateien bleiben auf dem Telefon; bei Nachrichten und QR-Codes werden nur die Links online geprüft. Nur die E-Mail-Suche, die Passwortprüfung (nur der Anfang des Hashes), die Link-Prüfung und im WLAN ohne VPN die Port-Prüfung deiner öffentlichen IP kontaktieren externe Dienste. Die Absenderprüfung nutzt das verschlüsselte DNS von Cloudflare, RDAP, die Liste der Wegwerfadressen und StopForumSpam; die Netzwerkprüfung fragt Team Cymru nach dem Anbieter; der Geschwindigkeitstest nutzt die Server von Cloudflare. Wenn aktiviert, fragt BoxSentry beim Start bei GitHub nach der neuesten Version. Die Prüfung der E-Mail-Domain nutzt das verschlüsselte DNS von Cloudflare; die Browserprüfung fragt Google, Mozilla und GitHub nach den neuesten Versionen; Router und Kameras werden nur im heimischen WLAN gesucht. Mit der automatischen Prüfung bleiben die gewählten E-Mails auf dem Telefon und werden einmal am Tag in Datenlecks gesucht.
 
 ## Aus dem Quellcode bauen
 
@@ -85,11 +97,11 @@ Releases werden von der GitHub Action mit einem Schlüssel aus den Repository-Se
 
 ## Neue Versionen
 
-Ändere `versionName` und `versionCode` in `app/build.gradle.kts` und lege die Notizen in `.github/release-notes/vX.Y.Z.md` an: Die GitHub Action erstellt Tag und Release.
+Ändere `versionName` und `versionCode` in `app/build.gradle.kts` und lege die Notizen in `.github/release-notes/vX.Y.Z.md` an: Die GitHub Action erstellt Tag und Release. Danach aktualisiert `python3 tools/gen_changelog.py` das CHANGELOG und `python3 tools/gen_fastlane.py` die F-Droid-Metadaten (in `fastlane/`).
 
 ## Danksagung
 
-Genutzte Dienste: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. Die Wortliste ist die [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Absenderprüfung: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS von Cloudflare. Netzwerk: Team Cymru. Zwei-Faktor-Authentifizierung: [2fa.directory](https://2fa.directory). Geschwindigkeitstest: Cloudflare. QR-Codes werden mit [ZXing](https://github.com/zxing/zxing) gelesen (Apache 2.0).
+Genutzte Dienste: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. Die Wortliste ist die [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Absenderprüfung: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS von Cloudflare. Netzwerk: Team Cymru. Zwei-Faktor-Authentifizierung: [2fa.directory](https://2fa.directory). Geschwindigkeitstest: Cloudflare. QR-Codes werden mit [ZXing](https://github.com/zxing/zxing) gelesen (Apache 2.0). Passwortstärke: [zxcvbn4j](https://github.com/nulab/zxcvbn4j) (MIT). Browserversionen: Google, Mozilla, GitHub.
 
 ## Hinweis
 

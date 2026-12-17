@@ -1,0 +1,7 @@
+• Tägliche automatische Prüfung mit Benachrichtigungen, auch für E-Mails in neuen Datenlecks
+• Verknüpfungen am Symbol und Schnelleinstellungs-Kachel
+• Passwortstärke mit zxcvbn
+• Browser und WebView, die Updates brauchen
+• Prüfung der E-Mail-Domain (SPF, DKIM, DMARC)
+• UPnP am Router und Kameras im WLAN
+• PDF-Bericht

@@ -1,0 +1,7 @@
+• Vérification automatique quotidienne avec notifications, y compris les e-mails dans de nouvelles fuites
+• Raccourcis de l'icône et tuile des réglages rapides
+• Robustesse des mots de passe avec zxcvbn
+• Navigateurs et WebView à mettre à jour
+• Vérification du domaine e-mail (SPF, DKIM, DMARC)
+• UPnP du routeur et caméras sur le Wi-Fi
+• Rapport PDF

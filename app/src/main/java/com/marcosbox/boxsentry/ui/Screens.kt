@@ -23,6 +23,7 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Email
@@ -70,6 +71,7 @@ import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.Leaks
+import com.marcosbox.boxsentry.checks.DomainCheck
 import com.marcosbox.boxsentry.checks.SenderCheck
 import com.marcosbox.boxsentry.checks.Severity
 import com.marcosbox.boxsentry.checks.SpeedTest
@@ -108,6 +110,11 @@ private fun issues(items: List<Finding>) = items.count { it.severity >= Severity
 
 // ───────────────────────── Aggiornamenti ─────────────────────────
 
+class MonitorActions(
+    val onToggle: (Boolean) -> Unit,
+    val onRemoveEmail: (String) -> Unit,
+)
+
 class UpdateActions(
     val onCheck: () -> Unit,
     val onDismiss: () -> Unit,
@@ -140,7 +147,7 @@ private fun UpdateAvailable(u: UpdateState, a: UpdateActions, showDismiss: Boole
 }
 
 @Composable
-fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: UpdateActions, onShareReport: () -> Unit) {
+fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: UpdateActions, onShareReport: () -> Unit, onShareReportPdf: () -> Unit) {
     ScreenColumn {
         if (s.update.release != null && !s.update.dismissed) UpdateAvailable(s.update, upd, showDismiss = true)
         SectionCard {
@@ -181,7 +188,10 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
                     }
                 }
                 if (s.scanned && !s.scanning) {
-                    OutlinedButton(onClick = onShareReport, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.report_share)) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = onShareReport, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.report_share)) }
+                        OutlinedButton(onClick = onShareReportPdf, modifier = Modifier.weight(1f)) { Text(stringResource(R.string.report_pdf)) }
+                    }
                 }
             }
         }
@@ -255,7 +265,7 @@ fun AppsScreen(s: UiState, onScan: () -> Unit) {
 // ───────────────────────── Identità ─────────────────────────
 
 @Composable
-fun IdentityScreen(s: UiState, onEmail: (String) -> Unit, onPassword: (String) -> Unit) {
+fun IdentityScreen(s: UiState, onEmail: (String) -> Unit, onPassword: (String) -> Unit, onMonitorEmail: (String) -> Unit) {
     var email by rememberSaveable { mutableStateOf("") }
     var pw by rememberSaveable { mutableStateOf("") }
     ScreenColumn {
@@ -271,6 +281,15 @@ fun IdentityScreen(s: UiState, onEmail: (String) -> Unit, onPassword: (String) -
                 Button(onClick = { onEmail(email) }, enabled = Leaks.validEmail(email)) { Text(stringResource(R.string.check)) }
             }
             s.emailResult?.let { FindingList(it) }
+            val norm = email.trim().lowercase()
+            if (s.emailResult != null && Leaks.validEmail(email)) {
+                if (norm in s.monitorEmails) {
+                    Text(stringResource(R.string.mon_email_watched), style = MaterialTheme.typography.bodySmall, color = Brand.Ok)
+                } else {
+                    TextButton(onClick = { onMonitorEmail(norm) }) { Text(stringResource(R.string.mon_email_add)) }
+                    if (!s.monitorOn) Text(stringResource(R.string.mon_email_needs_on), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
         SectionCard(stringResource(R.string.sec_password), stringResource(R.string.sec_password_sub)) {
             OutlinedTextField(
@@ -304,6 +323,7 @@ fun toolTitle(t: Tool): Int = when (t) {
     Tool.LINK -> R.string.sec_link
     Tool.MESSAGE -> R.string.sec_msg
     Tool.SENDER -> R.string.sec_sender
+    Tool.DOMAIN -> R.string.sec_domain
     Tool.QR -> R.string.sec_qr
     Tool.NUMBER -> R.string.sec_num
     Tool.IBAN -> R.string.sec_iban
@@ -317,6 +337,7 @@ private fun toolShort(t: Tool): Int = when (t) {
     Tool.LINK -> R.string.tool_link_short
     Tool.MESSAGE -> R.string.tool_msg_short
     Tool.SENDER -> R.string.tool_sender_short
+    Tool.DOMAIN -> R.string.tool_domain_short
     Tool.QR -> R.string.tool_qr_short
     Tool.NUMBER -> R.string.tool_num_short
     Tool.IBAN -> R.string.tool_iban_short
@@ -330,6 +351,7 @@ private fun toolIcon(t: Tool): ImageVector = when (t) {
     Tool.LINK -> Icons.Filled.Share
     Tool.MESSAGE -> Icons.Filled.Email
     Tool.SENDER -> Icons.Filled.AccountCircle
+    Tool.DOMAIN -> Icons.Filled.Settings
     Tool.QR -> Icons.Filled.Search
     Tool.NUMBER -> Icons.Filled.Call
     Tool.IBAN -> Icons.Filled.AccountBox
@@ -346,6 +368,7 @@ fun ToolsScreen(s: UiState, vm: MainViewModel, actions: ToolActions) {
         Tool.LINK -> LinkTool(s, vm)
         Tool.MESSAGE -> MessageTool(s, vm)
         Tool.SENDER -> SenderTool(s, vm)
+        Tool.DOMAIN -> DomainTool(s, vm)
         Tool.QR -> QrTool(s, actions)
         Tool.NUMBER -> NumberTool(s, vm)
         Tool.IBAN -> IbanTool(s, vm)
@@ -447,6 +470,28 @@ private fun SenderTool(s: UiState, vm: MainViewModel) {
             }
         }
         s.senderResult?.let { FindingList(it) }
+    }
+}
+
+@Composable
+private fun DomainTool(s: UiState, vm: MainViewModel) {
+    ScreenColumn {
+        SectionCard(subtitle = stringResource(R.string.sec_domain_sub)) {
+            OutlinedTextField(
+                value = s.domainInput, onValueChange = vm::setDomainInput, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.domain_hint)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (s.domainBusy) {
+                    Busy(stringResource(R.string.checking))
+                } else {
+                    Button(onClick = vm::checkDomain, enabled = DomainCheck.valid(s.domainInput)) { Text(stringResource(R.string.check)) }
+                    PasteButton(vm::setDomainInput)
+                }
+            }
+        }
+        s.domainResult?.let { FindingList(it) }
     }
 }
 
@@ -678,11 +723,32 @@ private fun SelectableMono(text: String, small: Boolean = false) {
 // ───────────────────────── Informazioni ─────────────────────────
 
 @Composable
-fun AboutScreen(s: UiState, upd: UpdateActions) {
+fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
     val uri = LocalUriHandler.current
     val u = s.update
     ScreenColumn {
         if (u.release != null) UpdateAvailable(u, upd, showDismiss = false)
+        SectionCard(stringResource(R.string.mon_title)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.mon_switch), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(R.string.mon_switch_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Spacer(Modifier.width(8.dp))
+                Switch(checked = s.monitorOn, onCheckedChange = mon.onToggle)
+            }
+            Text(stringResource(R.string.mon_emails), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            if (s.monitorEmails.isEmpty()) {
+                Text(stringResource(R.string.mon_emails_none), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                s.monitorEmails.forEach { e ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(e, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { mon.onRemoveEmail(e) }) { Text(stringResource(R.string.mon_email_remove)) }
+                    }
+                }
+            }
+        }
         SectionCard(stringResource(R.string.upd_title)) {
             if (u.store != null) {
                 Text(stringResource(R.string.upd_store, u.store), style = MaterialTheme.typography.bodyMedium)

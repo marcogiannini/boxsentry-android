@@ -59,12 +59,17 @@ object Leaks {
         return seen.values.toList()
     }
 
-    fun checkEmail(ctx: Context, input: String): List<Finding> {
+    /** Furti di dati in cui compare l'email; `null` se nessun servizio risponde. */
+    fun breaches(input: String): List<Breach>? {
         val email = input.trim().lowercase()
         val a = xposedOrNot(email)
         val b = leakCheck(email)
-        if (a == null && b == null) return listOf(Finding(Area.IDENTITY, Severity.INFO, ctx.getString(R.string.leak_down)))
-        val all = merge(listOfNotNull(a, b))
+        if (a == null && b == null) return null
+        return merge(listOfNotNull(a, b))
+    }
+
+    fun checkEmail(ctx: Context, input: String): List<Finding> {
+        val all = breaches(input) ?: return listOf(Finding(Area.IDENTITY, Severity.INFO, ctx.getString(R.string.leak_down)))
         if (all.isEmpty()) return listOf(Finding(Area.IDENTITY, Severity.OK, ctx.getString(R.string.leak_email_clean), ctx.getString(R.string.leak_email_clean_detail)))
         val out = mutableListOf(
             Finding(
@@ -148,11 +153,10 @@ object Leaks {
     fun checkPassword(ctx: Context, password: String): List<Finding> {
         if (password.isEmpty()) return emptyList()
         val out = mutableListOf<Finding>()
-        val bits = strengthBits(password)
-        out += when {
-            bits < 40 -> Finding(Area.IDENTITY, Severity.WARNING, ctx.getString(R.string.pw_weak), ctx.getString(R.string.pw_bits, bits), listOf(ctx.getString(R.string.pw_a_long)))
-            bits < 60 -> Finding(Area.IDENTITY, Severity.INFO, ctx.getString(R.string.pw_medium), ctx.getString(R.string.pw_bits, bits), listOf(ctx.getString(R.string.pw_a_long)))
-            else -> Finding(Area.IDENTITY, Severity.OK, ctx.getString(R.string.pw_strong), ctx.getString(R.string.pw_bits, bits))
+        // Robustezza stimata con zxcvbn (parole comuni, date, sequenze, tastiera).
+        out += runCatching { PasswordStrength.finding(ctx, password) }.getOrElse {
+            val bits = strengthBits(password)
+            Finding(Area.IDENTITY, if (bits < 40) Severity.WARNING else Severity.INFO, ctx.getString(if (bits < 40) R.string.pw_weak else R.string.pw_medium), ctx.getString(R.string.pw_bits, bits))
         }
         // Solo i primi 5 caratteri dell'impronta SHA-1 escono dal telefono (k-anonimato).
         val hash = sha1Hex(password)

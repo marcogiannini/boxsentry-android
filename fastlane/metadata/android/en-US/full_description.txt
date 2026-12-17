@@ -1,0 +1,45 @@
+Security and privacy checker for Android, a native app in Kotlin and Jetpack Compose. A Marco's Box project. It's the phone version of BoxSentry for computers.
+
+BoxSentry checks the phone in five tabs: Overview, Phone (including the network), Apps, Identity and Tools. For every problem it explains how to fix it and never changes anything on its own.
+
+Phone:
+• security patch date and whether the Android version is still supported
+• screen lock and storage encryption
+• USB debugging and developer options
+• rooted phones
+• root certificates added by the user (with a warning for tools that intercept encrypted traffic) and a hosts file that redirects or blocks important sites
+
+Network:
+• open or WEP Wi-Fi
+• Private DNS and VPN
+• DNS that forges answers (names with fixed addresses resolved differently)
+• open ports and known vulnerabilities on your public IP via Shodan InternetDB (Wi-Fi without VPN only)
+• proxy settings and your connection: local IP, public IPv4 and IPv6, provider (Team Cymru) and DNS servers in use (recognises Cloudflare, Google, Quad9, AdGuard, NextDNS…)
+• on Wi-Fi, ports opened automatically on the router (UPnP) and cameras announcing themselves on the network (ONVIF), with a serious warning if a camera can be reached from the internet
+
+Apps:
+• apps with accessibility turned on (the favourite permission of banking trojans)
+• device admins
+• apps that read notifications or SMS
+• apps installed outside the stores and very old apps (targetSdk below 28)
+• severity goes up when an app with dangerous permissions was installed outside the stores
+• browsers and Android System WebView that need updating, compared with the latest stable Chrome, Edge, Firefox and Brave
+
+Identity:
+• email in data breaches (XposedOrNot and LeakCheck)
+• stolen passwords via Have I Been Pwned: only the first 5 characters of the SHA-1 hash leave the phone (k-anonymity)
+• for the services involved in a breach, the link to the guide for turning on two-step verification (2fa.directory)
+• password strength estimated with zxcvbn (common words, names, dates, sequences, keyboard rows) with the time needed to guess it
+
+Tools:
+• suspicious link check, also via Share from WhatsApp, SMS, email or the browser: imitated brands, look-alike names, letters from other alphabets, IP addresses, «@» in the link, shortened links, domain age (RDAP) and phishing lists (OpenPhish, Phishing Army). The site is never opened
+• message check for suspicious texts, emails and chats, also via Share: typical scam phrases in five languages (urgency, blocked account, codes, parcels, prizes, «Hi Mum», remote control, fake authorities) plus a check of the links, numbers and IBANs they contain
+• QR code reading from a photo or screenshot (also via Share): links, Wi-Fi networks, SEPA payments, numbers, SMS and cryptocurrencies
+• phone number check: country, premium-rate numbers, satellite networks and the codes used by «one-ring» (wangiri) calls
+• IBAN check before a transfer: check digits, length, country and bank (ABI) for Italian IBANs
+• SHA-256 fingerprint (plus SHA-1, MD5) of a file to compare with the published one; for APKs package name, signature, powers used by banking trojans and comparison with the installed app
+• password and passphrase generator (EFF list)
+• finds photos with GPS location in the Gallery and removes only the coordinates
+• suspicious email sender check, as in the desktop version: imitations of banks, postal services, couriers and public bodies (swapped letters, other alphabets, typos, brand inside an unofficial domain), misleading display names, free mailboxes pretending to be companies; online, existing domain, MX, SPF and DMARC (Cloudflare encrypted DNS), registration date (RDAP), disposable addresses and StopForumSpam reports
+• speed test with Cloudflare's servers: latency, jitter, download and upload
+• security report to share from the Overview, as plain text or PDF

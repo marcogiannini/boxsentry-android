@@ -1,0 +1,43 @@
+Comprobador de seguridad y privacidad para Android, app nativa en Kotlin y Jetpack Compose. Un proyecto de Marco's Box. Es la versión para móvil de BoxSentry para ordenador.
+
+BoxSentry comprueba el teléfono en cinco pestañas: Resumen, Teléfono (con la red), Apps, Identidad y Herramientas. Para cada problema explica cómo resolverlo y nunca cambia nada por su cuenta.
+
+Teléfono:
+• fecha de los parches de seguridad y versión de Android aún soportada
+• bloqueo de pantalla y cifrado del almacenamiento
+• depuración USB y opciones de desarrollador
+• teléfonos con root
+• certificados raíz añadidos por el usuario (con aviso para las herramientas que interceptan el tráfico cifrado) y archivo hosts que desvía o bloquea sitios importantes
+
+Red:
+• Wi-Fi abierta o con WEP
+• DNS privado y VPN
+• DNS que falsifica las respuestas
+• puertos abiertos y vulnerabilidades conocidas en tu IP pública con Shodan InternetDB (solo en Wi-Fi sin VPN)
+• proxy configurado y tu conexión: IP local, IP pública IPv4 e IPv6, operador (Team Cymru) y servidores DNS en uso (reconoce Cloudflare, Google, Quad9, AdGuard, NextDNS…)
+• en Wi-Fi, puertos abiertos automáticamente en el router (UPnP) y cámaras que se anuncian en la red (ONVIF), con aviso grave si una cámara es accesible desde internet
+
+Apps:
+• apps con accesibilidad activa
+• administradores del dispositivo
+• apps que leen las notificaciones o los SMS
+• apps instaladas fuera de las tiendas y apps muy antiguas
+• la gravedad sube si una app con permisos peligrosos se instaló fuera de las tiendas
+• navegadores y Android System WebView por actualizar, comparados con la última versión estable de Chrome, Edge, Firefox y Brave
+
+Identidad:
+• correo en filtraciones de datos (XposedOrNot y LeakCheck)
+• contraseñas robadas con Have I Been Pwned: solo salen del teléfono los 5 primeros caracteres de la huella SHA-1 (k-anonimato)
+• para los servicios afectados por una filtración, el enlace a la guía para activar la verificación en dos pasos (2fa.directory)
+• robustez de la contraseña estimada con zxcvbn (palabras comunes, nombres, fechas, secuencias, filas del teclado) con el tiempo para adivinarla
+
+Herramientas:
+• comprobación de enlaces sospechosos, también con Compartir desde WhatsApp, SMS, correo o navegador: marcas imitadas, nombres parecidos, letras de otros alfabetos, direcciones IP, «@» en el enlace, enlaces acortados, edad del dominio (RDAP) y listas de phishing. El sitio nunca se abre
+• análisis de mensajes sospechosos (SMS, correo, chat), también con Compartir: frases típicas de estafa en cinco idiomas (prisa, cuenta bloqueada, códigos, paquetes, premios, «Hola mamá», control remoto, falsos organismos) y comprobación de los enlaces, números e IBAN que contienen
+• lectura de códigos QR desde una foto o captura (también con Compartir): enlaces, redes Wi-Fi, pagos SEPA, números, SMS y criptomonedas
+• comprobación de números de teléfono: país, números de tarificación especial, redes satelitales y prefijos de las llamadas «de un tono» (wangiri)
+• comprobación del IBAN antes de una transferencia: dígitos de control, longitud, país y banco (ABI) en los IBAN italianos
+• huella SHA-256 (y SHA-1, MD5) de un archivo para compararla con la publicada; en los APK nombre del paquete, firma, permisos usados por los troyanos bancarios y comparación con la app instalada
+• generador de contraseñas y frases de paso (lista EFF)
+• busca fotos con ubicación GPS en la Galería y quita solo las coordenadas
+• comprobación del remitente de un correo sospechoso, como en la versión de escritorio: imitaciones de bancos, correos, mensajerías y organismos (letras cambiadas, otros alfabetos, errores tipográficos, marca dentro de un dominio no oficial), nombres visibles engañosos, buzones gratuitos que se hacen pasar por empresas; en línea, dominio existente, MX, SPF y DMARC (DNS cifrado de Cloudflare), fecha de registro (RDAP), direcciones desechables y denuncias en StopForumSpam

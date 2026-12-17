@@ -25,6 +25,7 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - DNS that forges answers (names with fixed addresses resolved differently)
 - open ports and known vulnerabilities on your public IP via Shodan InternetDB (Wi-Fi without VPN only)
 - proxy settings and **your connection**: local IP, public IPv4 and IPv6, provider (Team Cymru) and DNS servers in use (recognises Cloudflare, Google, Quad9, AdGuard, NextDNS…)
+- on Wi-Fi, ports opened automatically on the router (UPnP) and cameras announcing themselves on the network (ONVIF), with a serious warning if a camera can be reached from the internet
 
 ### Apps
 - apps with accessibility turned on (the favourite permission of banking trojans)
@@ -32,11 +33,13 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - apps that read notifications or SMS
 - apps installed outside the stores and very old apps (targetSdk below 28)
 - severity goes up when an app with dangerous permissions was installed outside the stores
+- browsers and Android System WebView that need updating, compared with the latest stable Chrome, Edge, Firefox and Brave
 
 ### Identity
 - email in data breaches (XposedOrNot and LeakCheck)
 - stolen passwords via Have I Been Pwned: only the first 5 characters of the SHA-1 hash leave the phone (k-anonymity)
 - for the services involved in a breach, the link to the guide for turning on **two-step verification** ([2fa.directory](https://2fa.directory))
+- password strength estimated with zxcvbn (common words, names, dates, sequences, keyboard rows) with the time needed to guess it
 
 ### Tools
 - suspicious link check, also via **Share** from WhatsApp, SMS, email or the browser: imitated brands, look-alike names, letters from other alphabets, IP addresses, «@» in the link, shortened links, domain age (RDAP) and phishing lists (OpenPhish, Phishing Army). The site is never opened
@@ -49,7 +52,9 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - finds photos with GPS location in the Gallery and removes only the coordinates
 - **suspicious email sender** check, as in the desktop version: imitations of banks, postal services, couriers and public bodies (swapped letters, other alphabets, typos, brand inside an unofficial domain), misleading display names, free mailboxes pretending to be companies; online, existing domain, MX, SPF and DMARC (Cloudflare encrypted DNS), registration date (RDAP), disposable addresses and StopForumSpam reports
 - **speed test** with Cloudflare's servers: latency, jitter, download and upload
-- **security report** to share from the Overview, as plain text
+- **security report** to share from the Overview, as plain text or PDF
+- **email domain** check (SPF, DKIM, DMARC, MX and DNSSEC): people with an address on their own domain see whether someone can send fake emails in their name
+- **shortcuts** by long-pressing the icon (check a link, read a QR code, check a message) and a **Check with BoxSentry** quick settings tile
 
 ## Installation
 
@@ -57,19 +62,26 @@ Download `BoxSentry-…-android.apk` from [Releases](https://github.com/marcogia
 
 The app will also be published on **F-Droid**.
 
+## Automatic check
+
+In About → Automatic check, BoxSentry can check the phone every day in the background (only with an active connection and the battery not low). It repeats the phone and app checks and looks up the emails you chose in the Identity tab in new data breaches; it notifies you only when something is new. The emails are stored only on the phone.
+
 ## Updates
 
 At startup BoxSentry checks GitHub for a new version and shows it in the Overview with what's new. The **Download** button opens the APK download in the browser: the app never downloads or installs APKs by itself and doesn't ask for permission to install apps. The check can be turned off in About → Updates. If the app was installed from a store (F-Droid, Google Play…), updates stay with the store.
+
+What's new in each version is in the [CHANGELOG](CHANGELOG.md).
 
 ## Permissions
 
 - **Internet and network state**: for the network checks and online services
 - **List of installed apps** (`QUERY_ALL_PACKAGES`): to find apps with dangerous permissions
 - **Photos and photo location**: requested only when you use the GPS photo search
+- **Notifications**: only if you turn on the automatic check
 
 ## Privacy
 
-No accounts, no ads, no usage statistics. The checks of the phone, apps, messages, QR codes, numbers, IBANs and files stay on the phone; for messages and QR codes only the links are checked online. Only these contact outside services: the email search, the password check (only the start of the hash), the link check and, on Wi-Fi without VPN, the check of ports on your public IP (ipify and Shodan InternetDB). The email sender check uses Cloudflare encrypted DNS, RDAP, the disposable address list and StopForumSpam; the network check asks Team Cymru for the provider; the speed test uses Cloudflare's servers. If enabled, at startup BoxSentry asks GitHub for the latest version.
+No accounts, no ads, no usage statistics. The checks of the phone, apps, messages, QR codes, numbers, IBANs and files stay on the phone; for messages and QR codes only the links are checked online. Only these contact outside services: the email search, the password check (only the start of the hash), the link check and, on Wi-Fi without VPN, the check of ports on your public IP (ipify and Shodan InternetDB). The email sender check uses Cloudflare encrypted DNS, RDAP, the disposable address list and StopForumSpam; the network check asks Team Cymru for the provider; the speed test uses Cloudflare's servers. If enabled, at startup BoxSentry asks GitHub for the latest version. The email domain check uses Cloudflare encrypted DNS; the browser check asks Google, Mozilla and GitHub for the latest versions; the router and cameras are searched only on your home Wi-Fi. With the automatic check, the chosen emails stay on the phone and are looked up in data breaches once a day.
 
 ## Building from source
 
@@ -85,11 +97,11 @@ Releases are signed by the GitHub Action with a key kept in the repository secre
 
 ## New versions
 
-Change `versionName` and `versionCode` in `app/build.gradle.kts` and add the notes in `.github/release-notes/vX.Y.Z.md`: the GitHub Action creates the tag and the release.
+Change `versionName` and `versionCode` in `app/build.gradle.kts` and add the notes in `.github/release-notes/vX.Y.Z.md`: the GitHub Action creates the tag and the release. Then `python3 tools/gen_changelog.py` updates the CHANGELOG and `python3 tools/gen_fastlane.py` the F-Droid metadata (in `fastlane/`).
 
 ## Credits
 
-Services used: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. The passphrase word list is the [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Sender check: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), Cloudflare DNS-over-HTTPS. Network: Team Cymru. Two-step verification: [2fa.directory](https://2fa.directory). Speed test: Cloudflare. QR codes are read with [ZXing](https://github.com/zxing/zxing) (Apache 2.0).
+Services used: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. The passphrase word list is the [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Sender check: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), Cloudflare DNS-over-HTTPS. Network: Team Cymru. Two-step verification: [2fa.directory](https://2fa.directory). Speed test: Cloudflare. QR codes are read with [ZXing](https://github.com/zxing/zxing) (Apache 2.0). Password strength: [zxcvbn4j](https://github.com/nulab/zxcvbn4j) (MIT). Browser versions: Google, Mozilla, GitHub.
 
 ## Disclaimer
 

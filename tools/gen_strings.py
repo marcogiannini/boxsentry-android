@@ -5,8 +5,9 @@ from strings_b import S as B, P
 from strings_c import S as C
 from strings_d import S as D, P as PD
 from strings_e import S as E, P as PE
-S = {**A, **B, **C, **D, **E}
-P = {**P, **PD, **PE}
+from strings_f import S as F, P as PF
+S = {**A, **B, **C, **D, **E, **F}
+P = {**P, **PD, **PE, **PF}
 LANGS = ["", "-it", "-fr", "-de", "-es"]
 ORDER = [1, 0, 2, 3, 4]  # values = en
 def esc(s):
