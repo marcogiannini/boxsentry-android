@@ -53,6 +53,37 @@
             </intent-filter>
         </activity>
 
+        <!--
+            Controllo dei link in ingresso: se BoxSentry è l'app predefinita per i link, ogni link
+            toccato in SMS, chat ed email viene controllato qui e poi passato al browser vero.
+        -->
+        <activity
+            android:name=".ui.LinkGuardActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:label="@string/guard_label"
+            android:launchMode="singleTop"
+            android:theme="@android:style/Theme.Material.NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <!-- Filtro delle chiamate truffa (Android 10+): solo per i numeri che non sono in rubrica. -->
+        <service
+            android:name=".checks.CallGuardService"
+            android:exported="true"
+            android:permission="android.permission.BIND_SCREENING_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.CallScreeningService" />
+            </intent-filter>
+        </service>
+
         <!-- Riquadro nelle impostazioni rapide: apre il controllo dei messaggi. -->
         <service
             android:name=".ui.CheckTileService"

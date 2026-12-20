@@ -152,15 +152,51 @@ object LinkCheck {
 
     @Volatile private var cache: Triple<Long, List<String>, Set<String>>? = null
 
-    private fun lists(): Pair<List<String>, Set<String>>? {
-        cache?.let { (t, u, d) -> if (System.currentTimeMillis() - t < 3_600_000) return u to d }
+    private const val FRESH_MS = 3_600_000L
+    private const val STALE_MS = 3L * 24 * 3_600_000L
+
+    /**
+     * Liste di phishing: in memoria per un'ora e salvate sul telefono, così il controllo dei link
+     * in ingresso è veloce. Se la rete non risponde si usano quelle salvate (fino a 3 giorni).
+     */
+    private fun lists(ctx: Context): Pair<List<String>, Set<String>>? {
+        val now = System.currentTimeMillis()
+        cache?.let { (t, u, d) -> if (now - t < FRESH_MS) return u to d }
+        val dir = java.io.File(ctx.cacheDir, "phish").apply { mkdirs() }
+        val fu = java.io.File(dir, "openphish.txt")
+        val fd = java.io.File(dir, "phishing_army.txt")
+        if (fu.exists() && fd.exists() && now - minOf(fu.lastModified(), fd.lastModified()) < FRESH_MS) {
+            val r = Triple(minOf(fu.lastModified(), fd.lastModified()), fu.readLines(), fd.readLines().toSet())
+            cache = r
+            return r.second to r.third
+        }
         val urls = Http.get("https://openphish.com/feed.txt", timeoutMs = 20000)?.takeIf { it.code == 200 }?.body?.lines()?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() }
         val doms = Http.get("https://phishing.army/download/phishing_army_blocklist.txt", timeoutMs = 20000)?.takeIf { it.code == 200 }?.body?.lines()
             ?.map { it.trim().lowercase() }?.filter { it.isNotEmpty() && !it.startsWith("#") }?.toSet()
-        if (urls == null && doms == null) return null
-        val r = Triple(System.currentTimeMillis(), urls.orEmpty(), doms.orEmpty())
+        if (urls == null && doms == null) {
+            // Rete assente: liste salvate, se non troppo vecchie.
+            if (fu.exists() && fd.exists() && now - minOf(fu.lastModified(), fd.lastModified()) < STALE_MS) {
+                return fu.readLines() to fd.readLines().toSet()
+            }
+            return null
+        }
+        runCatching {
+            if (urls != null) fu.writeText(urls.joinToString("\n"))
+            if (doms != null) fd.writeText(doms.joinToString("\n"))
+        }
+        val r = Triple(now, urls ?: (if (fu.exists()) fu.readLines() else emptyList()), doms ?: (if (fd.exists()) fd.readLines().toSet() else emptySet()))
         cache = r
         return r.second to r.third
+    }
+
+    /** Liste salvate sul telefono, senza rete. */
+    private fun savedLists(ctx: Context): Pair<List<String>, Set<String>>? {
+        cache?.let { (_, u, d) -> return u to d }
+        val dir = java.io.File(ctx.cacheDir, "phish")
+        val fu = java.io.File(dir, "openphish.txt")
+        val fd = java.io.File(dir, "phishing_army.txt")
+        if (!fu.exists() || !fd.exists() || System.currentTimeMillis() - minOf(fu.lastModified(), fd.lastModified()) > STALE_MS) return null
+        return fu.readLines() to fd.readLines().toSet()
     }
 
     fun listed(url: String, host: String, urls: List<String>, domains: Set<String>): Boolean {
@@ -247,12 +283,22 @@ object LinkCheck {
         return chain
     }
 
-    fun check(ctx: Context, input: String): List<Finding> {
+    /**
+     * Controllo completo. Con [network] = false si usano solo le regole sul telefono (marchi imitati,
+     * punycode, IP, «utente@»…) e le liste già salvate: serve come risposta immediata al controllo dei link in ingresso.
+     */
+    fun check(ctx: Context, input: String, network: Boolean = true): List<Finding> {
         val out = mutableListOf<Finding>()
         fun f(sev: Severity, title: String, detail: String = "", vararg advice: String) = out.add(Finding(Area.TOOLS, sev, title, detail, advice.toList()))
         var uri = normalize(input) ?: return listOf(Finding(Area.TOOLS, Severity.INFO, ctx.getString(R.string.link_invalid)))
         var a = analyze(uri)
-        if (a.shortener || unwrap(uri) != null) {
+        if (!network) {
+            unwrap(uri)?.let { inner ->
+                f(Severity.INFO, ctx.getString(R.string.link_short), ctx.getString(R.string.link_short_detail, inner.toString()))
+                uri = inner
+                a = analyze(uri)
+            }
+        } else if (a.shortener || unwrap(uri) != null) {
             val chain = expand(uri)
             val dest = chain.last()
             if (chain.size > 1) {
@@ -266,7 +312,7 @@ object LinkCheck {
             }
         }
         val shown = ctx.getString(R.string.link_shown, a.host, a.domain)
-        val l = lists()
+        val l = if (network) lists(ctx) else savedLists(ctx)
         if (l != null && listed(uri.toString(), a.host, l.first, l.second)) {
             f(Severity.CRITICAL, ctx.getString(R.string.link_listed), ctx.getString(R.string.link_listed_detail, shown), ctx.getString(R.string.link_a_dont), ctx.getString(R.string.link_a_report))
         }
@@ -277,7 +323,7 @@ object LinkCheck {
         if (a.punycode) f(Severity.WARNING, ctx.getString(R.string.link_puny), ctx.getString(R.string.link_puny_detail, a.host), ctx.getString(R.string.link_a_dont))
         if (a.ipHost) f(Severity.WARNING, ctx.getString(R.string.link_ip), ctx.getString(R.string.link_ip_detail), ctx.getString(R.string.link_a_dont))
         if (a.userinfo) f(Severity.WARNING, ctx.getString(R.string.link_userinfo), ctx.getString(R.string.link_userinfo_detail, a.host), ctx.getString(R.string.link_a_dont))
-        if (!a.ipHost) {
+        if (!a.ipHost && network) {
             val date = registered(a.domain)
             if (date != null) {
                 val days = ChronoUnit.DAYS.between(date, LocalDate.now()).coerceAtLeast(0)
@@ -292,7 +338,7 @@ object LinkCheck {
         if (a.manySubdomains) f(Severity.INFO, ctx.getString(R.string.link_subdomains), ctx.getString(R.string.link_subdomains_detail, a.host))
         if (out.none { it.severity >= Severity.WARNING }) {
             val adv = mutableListOf<String>()
-            if (l == null) adv += ctx.getString(R.string.link_lists_down)
+            if (l == null && network) adv += ctx.getString(R.string.link_lists_down)
             adv += ctx.getString(R.string.link_a_care)
             out += Finding(Area.TOOLS, Severity.OK, ctx.getString(R.string.link_ok), ctx.getString(R.string.link_ok_detail, shown), adv)
         }

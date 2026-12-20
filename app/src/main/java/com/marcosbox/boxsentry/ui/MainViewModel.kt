@@ -27,6 +27,7 @@ import com.marcosbox.boxsentry.checks.Report
 import com.marcosbox.boxsentry.checks.SenderCheck
 import com.marcosbox.boxsentry.checks.DomainCheck
 import com.marcosbox.boxsentry.checks.Monitor
+import com.marcosbox.boxsentry.checks.Protection
 import com.marcosbox.boxsentry.checks.SpeedTest
 import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Updater
@@ -88,6 +89,17 @@ data class PhotoState(
     val failed: Int = 0,
 )
 
+/** Protezione attiva: controllo dei link, filtro chiamate, DNS che blocca i siti truffa. */
+data class ProtectionState(
+    val linkOn: Boolean = false,
+    val openSafe: Boolean = true,
+    val browser: String? = null,
+    val callSupported: Boolean = false,
+    val callOn: Boolean = false,
+    val blockCalls: Boolean = false,
+    val dns: Protection.Dns? = null,
+)
+
 data class UiState(
     val tab: Tab = Tab.HOME,
     val scanning: Boolean = false,
@@ -127,6 +139,7 @@ data class UiState(
     val domainResult: List<Finding>? = null,
     val monitorOn: Boolean = false,
     val monitorEmails: List<String> = emptyList(),
+    val protection: ProtectionState = ProtectionState(),
 ) {
     val scanFindings: List<Finding> get() = device + network + apps
 }
@@ -148,6 +161,42 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _state.update { it.copy(update = UpdateState(store = store, auto = auto), monitorOn = Monitor.enabled(ctx), monitorEmails = Monitor.emails(ctx)) }
         // Controllo automatico all'avvio, solo se l'app non viene da uno store che la aggiorna da solo.
         if (auto && store == null) checkUpdates(manual = false)
+    }
+
+    // ───────── Protezione attiva ─────────
+
+    fun refreshProtection() {
+        val p = ProtectionState(
+            linkOn = Protection.linkGuardOn(ctx),
+            openSafe = Protection.openSafe(ctx),
+            browser = runCatching { Protection.targetBrowser(ctx)?.label }.getOrNull(),
+            callSupported = Protection.callGuardSupported(ctx),
+            callOn = Protection.callGuardOn(ctx),
+            blockCalls = Protection.blockCalls(ctx),
+            dns = runCatching { Protection.dns(ctx) }.getOrNull(),
+        )
+        _state.update { it.copy(protection = p) }
+    }
+
+    fun setOpenSafe(on: Boolean) {
+        Protection.setOpenSafe(ctx, on)
+        refreshProtection()
+    }
+
+    fun setBlockCalls(on: Boolean) {
+        Protection.setBlockCalls(ctx, on)
+        refreshProtection()
+    }
+
+    fun setBrowser(pkg: String) {
+        Protection.setBrowser(ctx, pkg)
+        refreshProtection()
+    }
+
+    /** Numero arrivato dalla notifica del filtro chiamate: si apre il controllo del numero. */
+    fun checkNumberFrom(number: String) {
+        _state.update { it.copy(tab = Tab.TOOLS, tool = Tool.NUMBER, numInput = number, numResult = null) }
+        checkNumber()
     }
 
     fun select(tab: Tab) = _state.update { it.copy(tab = tab, tool = null) }

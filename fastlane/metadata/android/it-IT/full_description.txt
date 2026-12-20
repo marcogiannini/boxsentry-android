@@ -2,6 +2,11 @@ Controllo di sicurezza e privacy per Android, app nativa in Kotlin e Jetpack Com
 
 BoxSentry controlla il telefono in cinque schede: Panoramica, Telefono (con la rete), App, Identità e Strumenti. Per ogni problema spiega come risolverlo e non modifica mai nulla da solo.
 
+Protezione attiva:
+• controllo dei link in ingresso: se imposti BoxSentry come app per aprire i link, ogni link toccato in SMS, chat ed email viene controllato prima di aprirsi nel tuo browser; se è sospetto, BoxSentry ti ferma e spiega perché (i siti ufficiali noti si aprono subito, le liste di phishing restano salvate sul telefono)
+• filtro chiamate truffa (Android 10+): come app «filtro chiamate», BoxSentry controlla sul telefono i numeri che non sono in rubrica e avvisa con una notifica se sono a pagamento, satellitari o di Paesi da cui partono le chiamate «a squillo»; a scelta può rifiutarle
+• DNS che blocca i siti truffa: controlla se il DNS privato blocca phishing e malware e spiega come impostare Quad9 (dns.quad9.net) in due passaggi
+
 Telefono:
 • data delle patch di sicurezza e versione di Android ancora supportata
 • blocco schermo e cifratura della memoria
@@ -37,7 +42,3 @@ Strumenti:
 • lettura dei QR code da foto o screenshot (anche con Condividi): link, reti Wi-Fi, pagamenti SEPA, numeri, SMS e criptovalute
 • controllo dei numeri di telefono: Paese, numeri a pagamento, reti satellitari e prefissi delle chiamate «a squillo» (wangiri)
 • controllo degli IBAN prima di un bonifico: cifre di controllo, lunghezza, Paese e banca (ABI) per gli IBAN italiani
-• impronta SHA-256 (e SHA-1, MD5) di un file da confrontare con quella pubblicata; per gli APK nome del pacchetto, firma, poteri usati dai virus bancari e confronto con l'app già installata
-• generatore di password e passphrase (lista EFF)
-• ricerca delle foto con la posizione GPS nella Galleria e rimozione delle sole coordinate
-• controllo del mittente di un'email sospetta, come nella versione desktop: imitazioni di banche, Poste, corrieri ed enti (lettere scambiate, altri alfabeti, errori di battitura, marchio dentro un dominio non ufficiale), nome visualizzato che inganna, caselle gratuite che fingono di essere aziende; online dominio esistente, MX, SPF e DMARC (DNS cifrato di Cloudflare), data di registrazione (RDAP), indirizzi usa e getta e segnalazioni su StopForumSpam

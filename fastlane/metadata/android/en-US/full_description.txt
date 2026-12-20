@@ -2,6 +2,11 @@ Security and privacy checker for Android, a native app in Kotlin and Jetpack Com
 
 BoxSentry checks the phone in five tabs: Overview, Phone (including the network), Apps, Identity and Tools. For every problem it explains how to fix it and never changes anything on its own.
 
+Active protection:
+• incoming link check: if you set BoxSentry as the app that opens links, every link you tap in texts, chats and emails is checked before it opens in your browser; if it's suspicious, BoxSentry stops you and explains why (well-known official sites open straight away, phishing lists are kept on the phone)
+• scam call filter (Android 10+): as the «call screening» app, BoxSentry checks numbers that aren't in your contacts on the phone and warns you with a notification if they're premium-rate, satellite or from countries «one-ring» scams come from; optionally it can reject them
+• DNS that blocks scam sites: checks whether Private DNS blocks phishing and malware and explains how to set Quad9 (dns.quad9.net) in two steps
+
 Phone:
 • security patch date and whether the Android version is still supported
 • screen lock and storage encryption
@@ -38,8 +43,3 @@ Tools:
 • phone number check: country, premium-rate numbers, satellite networks and the codes used by «one-ring» (wangiri) calls
 • IBAN check before a transfer: check digits, length, country and bank (ABI) for Italian IBANs
 • SHA-256 fingerprint (plus SHA-1, MD5) of a file to compare with the published one; for APKs package name, signature, powers used by banking trojans and comparison with the installed app
-• password and passphrase generator (EFF list)
-• finds photos with GPS location in the Gallery and removes only the coordinates
-• suspicious email sender check, as in the desktop version: imitations of banks, postal services, couriers and public bodies (swapped letters, other alphabets, typos, brand inside an unofficial domain), misleading display names, free mailboxes pretending to be companies; online, existing domain, MX, SPF and DMARC (Cloudflare encrypted DNS), registration date (RDAP), disposable addresses and StopForumSpam reports
-• speed test with Cloudflare's servers: latency, jitter, download and upload
-• security report to share from the Overview, as plain text or PDF

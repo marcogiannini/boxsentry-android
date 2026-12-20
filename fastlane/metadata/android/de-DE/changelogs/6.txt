@@ -1,0 +1,4 @@
+Neuer Aktiver Schutz in der Übersicht:
+• Prüfung eingehender Links: Als Link-App prüft BoxSentry jeden Link vor dem Öffnen im Browser und stoppt verdächtige
+• Betrugsanruf-Filter (Android 10+): Warnung bei Premium-, Satelliten- und Ping-Anruf-Nummern, Sperre optional
+• DNS, das Betrugsseiten blockiert: Prüfung und Quad9-Anleitung

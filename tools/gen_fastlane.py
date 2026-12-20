@@ -23,6 +23,13 @@ SHORT = {
 
 # Note di versione brevi (massimo 500 caratteri) per versionCode.
 CHANGELOGS = {
+    6: {
+        "it-IT": "Nuova Protezione attiva nella Panoramica:\n• Controllo dei link in ingresso: BoxSentry come app per i link controlla ogni link prima di aprirlo nel browser e ferma quelli sospetti\n• Filtro chiamate truffa (Android 10+): avviso per numeri a pagamento, satellitari e chiamate «a squillo», con blocco a scelta\n• DNS che blocca i siti truffa: controllo e guida per Quad9",
+        "en-US": "New Active protection on the Overview:\n• Incoming link check: as the link app, BoxSentry checks every link before opening it in your browser and stops suspicious ones\n• Scam call filter (Android 10+): warns about premium-rate, satellite and «one-ring» numbers, with optional blocking\n• DNS that blocks scam sites: check and Quad9 guide",
+        "fr-FR": "Nouvelle Protection active dans l'Aperçu :\n• Vérification des liens entrants : comme appli pour les liens, BoxSentry vérifie chaque lien avant de l'ouvrir dans le navigateur et arrête les suspects\n• Filtre d'appels frauduleux (Android 10+) : alerte pour les numéros surtaxés, satellites et « à une sonnerie », blocage au choix\n• DNS qui bloque les sites frauduleux : vérification et guide Quad9",
+        "de-DE": "Neuer Aktiver Schutz in der Übersicht:\n• Prüfung eingehender Links: Als Link-App prüft BoxSentry jeden Link vor dem Öffnen im Browser und stoppt verdächtige\n• Betrugsanruf-Filter (Android 10+): Warnung bei Premium-, Satelliten- und Ping-Anruf-Nummern, Sperre optional\n• DNS, das Betrugsseiten blockiert: Prüfung und Quad9-Anleitung",
+        "es-ES": "Nueva Protección activa en el Resumen:\n• Comprobación de enlaces entrantes: como app para enlaces, BoxSentry comprueba cada enlace antes de abrirlo en el navegador y frena los sospechosos\n• Filtro de llamadas fraudulentas (Android 10+): aviso para números de pago, satélite y «de un toque», con bloqueo opcional\n• DNS que bloquea sitios fraudulentos: comprobación y guía de Quad9",
+    },
     5: {
         "it-IT": "• Controllo automatico ogni giorno con notifiche, anche per le email nei nuovi furti di dati\n• Scorciatoie dall'icona e riquadro nelle impostazioni rapide\n• Robustezza delle password con zxcvbn\n• Browser e WebView da aggiornare\n• Controllo del dominio email (SPF, DKIM, DMARC)\n• Router con UPnP e telecamere nella rete Wi-Fi\n• Report in PDF",
         "en-US": "• Daily automatic check with notifications, including emails in new data breaches\n• Icon shortcuts and a quick settings tile\n• Password strength with zxcvbn\n• Browsers and WebView that need updating\n• Email domain check (SPF, DKIM, DMARC)\n• Router UPnP and cameras on your Wi-Fi\n• PDF report",

@@ -61,14 +61,20 @@ object NetworkChecks {
             f(Severity.INFO, ctx.getString(R.string.net_vpn), ctx.getString(R.string.net_vpn_detail))
         }
 
-        // DNS privato (DNS su TLS).
-        if (Build.VERSION.SDK_INT >= 28) {
-            val lp = cm.getLinkProperties(net)
-            if (lp?.isPrivateDnsActive == true) {
-                f(Severity.OK, ctx.getString(R.string.net_pdns_ok), lp.privateDnsServerName ?: ctx.getString(R.string.net_pdns_auto))
-            } else {
+        // DNS privato (DNS su TLS) e DNS che blocca phishing e malware.
+        val dns = runCatching { Protection.dns(ctx) }.getOrNull()
+        val pdnsActive = Build.VERSION.SDK_INT >= 28 && cm.getLinkProperties(net)?.isPrivateDnsActive == true
+        when {
+            dns?.kind == Protection.DnsKind.FILTERING ->
+                f(Severity.OK, ctx.getString(R.string.net_dns_filter_ok, dns?.provider ?: dns?.name ?: ""), dns?.name ?: "")
+            dns?.kind == Protection.DnsKind.CUSTOM ->
+                f(Severity.OK, ctx.getString(R.string.net_pdns_ok), ctx.getString(R.string.net_dns_custom_detail, dns.provider ?: "", dns?.name ?: ""))
+            dns?.kind == Protection.DnsKind.VPN ->
+                f(Severity.INFO, ctx.getString(R.string.net_dns_vpn), ctx.getString(R.string.net_dns_vpn_detail))
+            pdnsActive ->
+                f(Severity.INFO, ctx.getString(R.string.net_dns_plain), ctx.getString(R.string.net_dns_plain_detail, dns?.name ?: ctx.getString(R.string.net_pdns_auto)), ctx.getString(R.string.net_pdns_a1))
+            Build.VERSION.SDK_INT >= 28 ->
                 f(Severity.INFO, ctx.getString(R.string.net_pdns_off), ctx.getString(R.string.net_pdns_detail), ctx.getString(R.string.net_pdns_a1))
-            }
         }
 
         // DNS falsificato.

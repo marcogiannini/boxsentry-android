@@ -65,6 +65,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import com.marcosbox.boxsentry.R
+import com.marcosbox.boxsentry.checks.CallGuard
+import com.marcosbox.boxsentry.checks.Protection
 
 /** Versione dell'avviso: se cambia il testo, va riaccettato. */
 private const val DISCLAIMER_VERSION = 1
@@ -82,6 +84,12 @@ class MainActivity : ComponentActivity() {
         setContent { BoxSentryTheme { App(vm) } }
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Lo stato dei ruoli e del DNS può cambiare nelle impostazioni di sistema.
+        vm.refreshProtection()
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleShare(intent)
@@ -91,6 +99,8 @@ class MainActivity : ComponentActivity() {
         val i = intent ?: return
         // Scorciatoie dell'icona e riquadro delle impostazioni rapide: aprono uno strumento.
         i.getStringExtra(EXTRA_TOOL)?.let { name -> runCatching { Tool.valueOf(name) }.getOrNull()?.let { vm.openTool(it) } }
+        // Notifica del filtro chiamate: controllo del numero che ha chiamato.
+        i.getStringExtra(CallGuard.EXTRA_NUMBER)?.let { vm.checkNumberFrom(it) }
         if (i.action != Intent.ACTION_SEND) return
         val type = i.type.orEmpty()
         when {
@@ -143,6 +153,39 @@ fun App(vm: MainViewModel) {
     }
     // Permesso per le notifiche del controllo automatico (Android 13 e successivi).
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    // Ruoli di sistema: app per i link e filtro chiamate.
+    val roleLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { vm.refreshProtection() }
+    fun askRole(role: String) {
+        val req = Protection.roleRequest(ctx, role)
+        if (req == null) {
+            Protection.openDefaultApps(ctx)
+        } else {
+            try {
+                roleLauncher.launch(req)
+            } catch (e: ActivityNotFoundException) {
+                Protection.openDefaultApps(ctx)
+            }
+        }
+    }
+    fun askNotifications() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
+    val prot = ProtectionActions(
+        onLink = { askRole(Protection.ROLE_BROWSER) },
+        onDefaultApps = { Protection.openDefaultApps(ctx) },
+        onOpenSafe = vm::setOpenSafe,
+        onBrowser = vm::setBrowser,
+        onCalls = {
+            askNotifications()
+            askRole(Protection.ROLE_CALLS)
+        },
+        onBlockCalls = vm::setBlockCalls,
+        onDnsSettings = { Protection.openDnsSettings(ctx) },
+    )
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.checkFile(uri)
     }
@@ -231,7 +274,7 @@ fun App(vm: MainViewModel) {
         androidx.compose.foundation.layout.Box(Modifier.padding(pad)) {
             when (s.tab) {
                 Tab.HOME -> HomeScreen(
-                    s, vm::scan, vm::select, upd,
+                    s, vm::scan, vm::select, upd, prot,
                     onShareReport = {
                         vm.reportText()?.let { text ->
                             val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)

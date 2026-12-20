@@ -1,0 +1,4 @@
+Nuova Protezione attiva nella Panoramica:
+• Controllo dei link in ingresso: BoxSentry come app per i link controlla ogni link prima di aprirlo nel browser e ferma quelli sospetti
+• Filtro chiamate truffa (Android 10+): avviso per numeri a pagamento, satellitari e chiamate «a squillo», con blocco a scelta
+• DNS che blocca i siti truffa: controllo e guida per Quad9

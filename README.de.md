@@ -12,6 +12,11 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 
 ## Was geprüft wird
 
+### Aktiver Schutz
+- **Prüfung eingehender Links**: Wenn du BoxSentry als App zum Öffnen von Links festlegst, wird jeder in SMS, Chats und E-Mails angetippte Link geprüft, bevor er sich in deinem Browser öffnet; ist er verdächtig, hält BoxSentry dich auf und erklärt warum (bekannte offizielle Seiten öffnen sich sofort, die Phishing-Listen bleiben auf dem Telefon)
+- **Betrugsanruf-Filter** (Android 10+): Als «Anruffilter»-App prüft BoxSentry auf dem Telefon Nummern, die nicht in deinen Kontakten sind, und warnt per Benachrichtigung bei Premium-, Satelliten- oder Ping-Anruf-Nummern; auf Wunsch lehnt es sie ab
+- **DNS, das Betrugsseiten blockiert**: prüft, ob das private DNS Phishing und Malware blockiert, und erklärt, wie man Quad9 (dns.quad9.net) in zwei Schritten einrichtet
+
 ### Telefon
 - Datum der Sicherheitspatches und ob die Android-Version noch unterstützt wird
 - Displaysperre und Speicherverschlüsselung
@@ -74,6 +79,7 @@ Die Neuerungen jeder Version stehen im [CHANGELOG](CHANGELOG.md).
 
 ## Berechtigungen
 
+- **Systemrollen** (App für Links, Anruffilter): nur wenn du sie in der Übersicht einschaltest; entfernen unter Einstellungen → Apps → Standard-Apps
 - **Internet und Netzwerkstatus**: für die Netzwerkprüfungen und Online-Dienste
 - **Liste der installierten Apps** (`QUERY_ALL_PACKAGES`): um Apps mit gefährlichen Berechtigungen zu finden
 - **Fotos und Standort in Fotos**: nur bei der GPS-Fotosuche angefragt

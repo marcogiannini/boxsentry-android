@@ -1,0 +1,4 @@
+Nueva Protección activa en el Resumen:
+• Comprobación de enlaces entrantes: como app para enlaces, BoxSentry comprueba cada enlace antes de abrirlo en el navegador y frena los sospechosos
+• Filtro de llamadas fraudulentas (Android 10+): aviso para números de pago, satélite y «de un toque», con bloqueo opcional
+• DNS que bloquea sitios fraudulentos: comprobación y guía de Quad9

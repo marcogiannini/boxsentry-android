@@ -4,6 +4,31 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.5.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.5.0) — 2026-12-20
+
+BoxSentry ora protegge anche in modo attivo: controlla i link prima che si aprano, segnala le chiamate truffa e ti aiuta ad attivare un DNS che blocca i siti di phishing. Tutto si attiva dalla nuova sezione **Protezione attiva** nella Panoramica.
+
+### Controllo dei link in ingresso
+- BoxSentry si può impostare come app per aprire i link: quando tocchi un link in un SMS, su WhatsApp, Telegram o in un'email, viene controllato con le stesse regole dello strumento «Controllo link» e poi aperto nel tuo browser
+- Se il link è sospetto o compare nelle liste di phishing, BoxSentry ti ferma e spiega perché: puoi non aprirlo oppure aprirlo comunque
+- I siti ufficiali noti (banche, Poste, Amazon, Google…) si aprono subito; gli altri link senza problemi si aprono dopo il controllo, senza passaggi in più. Si può scegliere di vedere sempre il risultato
+- Il browser che apre i link si sceglie al primo utilizzo e si cambia nella Panoramica
+- Le liste di phishing vengono salvate sul telefono: il controllo è veloce e funziona anche con la rete lenta
+
+### Filtro chiamate truffa (Android 10 e successivi)
+- BoxSentry può diventare l'app «filtro chiamate» di Android: quando ti chiama un numero che non hai in rubrica, lo controlla sul telefono
+- Se il numero è a pagamento, satellitare o di un Paese da cui partono le chiamate «a squillo», ricevi subito una notifica con il consiglio di non richiamare; toccandola si apre il controllo del numero
+- A scelta, le chiamate sospette possono essere rifiutate: il telefono non squilla e la chiamata resta nel registro
+- Le chiamate dai numeri in rubrica non vengono mai viste da BoxSentry
+
+### DNS che blocca i siti truffa
+- La Panoramica e la scheda Telefono mostrano se il DNS privato blocca phishing e malware (Quad9, Cloudflare for Families, AdGuard DNS, DNS4EU, CleanBrowsing, Mullvad) oppure cifra soltanto
+- Una guida passo passo, con il pulsante per copiare dns.quad9.net e aprire le impostazioni, aiuta ad attivarlo anche sui telefoni Samsung e Xiaomi
+
+### Privacy
+- Nessun permesso nuovo: si usano i ruoli di sistema di Android (app per i link e filtro chiamate), che attivi tu e puoi togliere in qualsiasi momento da Impostazioni → App → App predefinite
+- Il filtro chiamate funziona solo sul telefono, senza rete
+
 ## [0.4.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.4.0) — 2026-12-17
 
 ### Controllo automatico

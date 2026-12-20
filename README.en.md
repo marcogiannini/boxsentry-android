@@ -12,6 +12,11 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 
 ## What it checks
 
+### Active protection
+- **incoming link check**: if you set BoxSentry as the app that opens links, every link you tap in texts, chats and emails is checked before it opens in your browser; if it's suspicious, BoxSentry stops you and explains why (well-known official sites open straight away, phishing lists are kept on the phone)
+- **scam call filter** (Android 10+): as the «call screening» app, BoxSentry checks numbers that aren't in your contacts on the phone and warns you with a notification if they're premium-rate, satellite or from countries «one-ring» scams come from; optionally it can reject them
+- **DNS that blocks scam sites**: checks whether Private DNS blocks phishing and malware and explains how to set Quad9 (dns.quad9.net) in two steps
+
 ### Phone
 - security patch date and whether the Android version is still supported
 - screen lock and storage encryption
@@ -74,6 +79,7 @@ What's new in each version is in the [CHANGELOG](CHANGELOG.md).
 
 ## Permissions
 
+- **System roles** (link app, call screening): only if you turn them on from the Overview; remove them in Settings → Apps → Default apps
 - **Internet and network state**: for the network checks and online services
 - **List of installed apps** (`QUERY_ALL_PACKAGES`): to find apps with dangerous permissions
 - **Photos and photo location**: requested only when you use the GPS photo search

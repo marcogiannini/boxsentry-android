@@ -2,6 +2,11 @@ Vérification de sécurité et de confidentialité pour Android, appli native en
 
 BoxSentry vérifie le téléphone en cinq onglets : Aperçu, Téléphone (avec le réseau), Applis, Identité et Outils. Pour chaque problème il explique comment le résoudre et ne modifie jamais rien tout seul.
 
+Protection active:
+• vérification des liens entrants : si vous définissez BoxSentry comme appli pour ouvrir les liens, chaque lien touché dans les SMS, discussions et e-mails est vérifié avant de s'ouvrir dans votre navigateur ; s'il est suspect, BoxSentry vous arrête et explique pourquoi (les sites officiels connus s'ouvrent tout de suite, les listes de phishing sont gardées sur le téléphone)
+• filtre d'appels frauduleux (Android 10+) : en tant qu'appli de « filtrage des appels », BoxSentry vérifie sur le téléphone les numéros absents de vos contacts et prévient par une notification s'ils sont surtaxés, satellites ou de pays d'où viennent les appels « à une sonnerie » ; il peut aussi les refuser
+• DNS qui bloque les sites frauduleux : vérifie si le DNS privé bloque phishing et malwares et explique comment configurer Quad9 (dns.quad9.net) en deux étapes
+
 Téléphone:
 • date des correctifs de sécurité et version d'Android encore suivie
 • verrouillage de l'écran et chiffrement du stockage
@@ -36,7 +41,3 @@ Outils:
 • analyse des messages suspects (SMS, e-mail, messagerie), aussi via Partager : phrases typiques des arnaques en cinq langues (urgence, compte bloqué, codes, colis, prix, « Coucou maman », contrôle à distance, faux organismes) et vérification des liens, numéros et IBAN qu'ils contiennent
 • lecture des QR codes depuis une photo ou une capture (aussi via Partager) : liens, réseaux Wi-Fi, paiements SEPA, numéros, SMS et cryptomonnaies
 • vérification des numéros de téléphone : pays, numéros surtaxés, réseaux satellites et indicatifs des appels « à une sonnerie » (wangiri)
-• vérification des IBAN avant un virement : chiffres de contrôle, longueur, pays et banque (ABI) pour les IBAN italiens
-• empreinte SHA-256 (et SHA-1, MD5) d'un fichier à comparer avec celle publiée ; pour les APK, nom du paquet, signature, pouvoirs utilisés par les chevaux de Troie bancaires et comparaison avec l'appli installée
-• générateur de mots de passe et de phrases de passe (liste EFF)
-• recherche des photos avec position GPS dans la Galerie et suppression des seules coordonnées

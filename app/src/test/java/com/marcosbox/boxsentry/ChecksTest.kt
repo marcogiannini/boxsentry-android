@@ -1,6 +1,8 @@
 package com.marcosbox.boxsentry
 
 import com.marcosbox.boxsentry.checks.Area
+import com.marcosbox.boxsentry.checks.CallGuard
+import com.marcosbox.boxsentry.checks.Protection
 import com.marcosbox.boxsentry.checks.DeviceChecks
 import com.marcosbox.boxsentry.checks.FileCheck
 import com.marcosbox.boxsentry.checks.Finding
@@ -426,5 +428,29 @@ class ChecksTest {
         assertEquals(listOf(b), Monitor.newProblems(listOf(a, b, ok), setOf(Monitor.key(a))))
         assertTrue(Monitor.newBreaches(listOf("LinkedIn"), null).isEmpty())
         assertEquals(listOf("Canva"), Monitor.newBreaches(listOf("LinkedIn", "Canva"), setOf(Monitor.norm("linkedin"))))
+    }
+
+    @Test fun dnsClassification() {
+        assertEquals(Protection.DnsKind.FILTERING, Protection.classifyHost("dns.quad9.net").kind)
+        assertEquals("Quad9", Protection.classifyHost("DNS.Quad9.net.").provider)
+        assertEquals(Protection.DnsKind.FILTERING, Protection.classifyHost("security.cloudflare-dns.com").kind)
+        assertEquals(Protection.DnsKind.PLAIN, Protection.classifyHost("one.one.one.one").kind)
+        assertEquals("Google", Protection.classifyHost("dns.google").provider)
+        assertEquals(Protection.DnsKind.PLAIN, Protection.classifyHost("dns10.quad9.net").kind)
+        assertEquals(Protection.DnsKind.CUSTOM, Protection.classifyHost("abc123.dns.nextdns.io").kind)
+        assertEquals("Cloudflare for Families", Protection.classifyServers(listOf("192.168.1.1", "1.1.1.2"))?.provider)
+        assertNull(Protection.classifyServers(listOf("8.8.8.8", "1.1.1.1")))
+    }
+
+    @Test fun callJudgement() {
+        assertEquals(CallGuard.Verdict.SUSPICIOUS, CallGuard.judge("+216 22 123 456", "IT").verdict)
+        assertEquals(CallGuard.Verdict.SUSPICIOUS, CallGuard.judge("+881 6 1234 5678", "IT").verdict)
+        assertEquals(CallGuard.Verdict.SUSPICIOUS, CallGuard.judge("+1 876 555 1234", "IT").verdict)
+        assertEquals(CallGuard.Verdict.SUSPICIOUS, CallGuard.judge("899 123 456", "IT").verdict)
+        assertEquals(CallGuard.Verdict.OK, CallGuard.judge("+39 333 123 4567", "IT").verdict)
+        assertEquals(CallGuard.Verdict.OK, CallGuard.judge("06 1234 5678", "IT").verdict)
+        assertEquals(CallGuard.Verdict.OK, CallGuard.judge("+1 212 555 1234", "IT").verdict)
+        assertEquals(CallGuard.Verdict.FOREIGN, CallGuard.judge("+33 6 12 34 56 78", "IT").verdict)
+        assertEquals(CallGuard.Verdict.OK, CallGuard.judge("", "IT").verdict)
     }
 }

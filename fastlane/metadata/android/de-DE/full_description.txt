@@ -2,6 +2,11 @@ Sicherheits- und Datenschutzprüfung für Android, native App in Kotlin und Jetp
 
 BoxSentry prüft das Telefon in fünf Tabs: Übersicht, Telefon (mit Netzwerk), Apps, Identität und Werkzeuge. Zu jedem Problem erklärt es, wie man es behebt, und ändert nie selbst etwas.
 
+Aktiver Schutz:
+• Prüfung eingehender Links: Wenn du BoxSentry als App zum Öffnen von Links festlegst, wird jeder in SMS, Chats und E-Mails angetippte Link geprüft, bevor er sich in deinem Browser öffnet; ist er verdächtig, hält BoxSentry dich auf und erklärt warum (bekannte offizielle Seiten öffnen sich sofort, die Phishing-Listen bleiben auf dem Telefon)
+• Betrugsanruf-Filter (Android 10+): Als «Anruffilter»-App prüft BoxSentry auf dem Telefon Nummern, die nicht in deinen Kontakten sind, und warnt per Benachrichtigung bei Premium-, Satelliten- oder Ping-Anruf-Nummern; auf Wunsch lehnt es sie ab
+• DNS, das Betrugsseiten blockiert: prüft, ob das private DNS Phishing und Malware blockiert, und erklärt, wie man Quad9 (dns.quad9.net) in zwei Schritten einrichtet
+
 Telefon:
 • Datum der Sicherheitspatches und ob die Android-Version noch unterstützt wird
 • Displaysperre und Speicherverschlüsselung
@@ -37,9 +42,3 @@ Werkzeuge:
 • Lesen von QR-Codes aus Foto oder Screenshot (auch über Teilen): Links, WLANs, SEPA-Zahlungen, Nummern, SMS und Kryptowährungen
 • Prüfung von Telefonnummern: Land, Premium-Nummern, Satellitennetze und Vorwahlen von „Ping-Anrufen“ (Wangiri)
 • Prüfung von IBANs vor einer Überweisung: Prüfziffern, Länge, Land und Bank (ABI) bei italienischen IBANs
-• SHA-256-Fingerabdruck (und SHA-1, MD5) einer Datei zum Vergleich mit dem veröffentlichten; bei APKs Paketname, Signatur, Rechte von Banking-Trojanern und Vergleich mit der installierten App
-• Passwort- und Passphrase-Generator (EFF-Liste)
-• sucht Fotos mit GPS-Standort in der Galerie und entfernt nur die Koordinaten
-• Prüfung des Absenders einer verdächtigen E-Mail wie in der Desktop-Version: Nachahmungen von Banken, Post, Paketdiensten und Behörden (vertauschte Buchstaben, andere Alphabete, Tippfehler, Marke in einer inoffiziellen Domain), irreführende Anzeigenamen, kostenlose Postfächer, die sich als Firmen ausgeben; online existierende Domain, MX, SPF und DMARC (verschlüsseltes DNS von Cloudflare), Registrierungsdatum (RDAP), Wegwerfadressen und Meldungen bei StopForumSpam
-• Geschwindigkeitstest mit den Servern von Cloudflare: Latenz, Jitter, Download und Upload
-• Sicherheitsbericht zum Teilen aus der Übersicht, als Klartext oder PDF

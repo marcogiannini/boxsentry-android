@@ -1,0 +1,4 @@
+New Active protection on the Overview:
+• Incoming link check: as the link app, BoxSentry checks every link before opening it in your browser and stops suspicious ones
+• Scam call filter (Android 10+): warns about premium-rate, satellite and «one-ring» numbers, with optional blocking
+• DNS that blocks scam sites: check and Quad9 guide

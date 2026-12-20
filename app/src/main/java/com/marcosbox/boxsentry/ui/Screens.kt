@@ -71,6 +71,7 @@ import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.Leaks
+import com.marcosbox.boxsentry.checks.Protection
 import com.marcosbox.boxsentry.checks.DomainCheck
 import com.marcosbox.boxsentry.checks.SenderCheck
 import com.marcosbox.boxsentry.checks.Severity
@@ -147,7 +148,7 @@ private fun UpdateAvailable(u: UpdateState, a: UpdateActions, showDismiss: Boole
 }
 
 @Composable
-fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: UpdateActions, onShareReport: () -> Unit, onShareReportPdf: () -> Unit) {
+fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: UpdateActions, prot: ProtectionActions, onShareReport: () -> Unit, onShareReportPdf: () -> Unit) {
     ScreenColumn {
         if (s.update.release != null && !s.update.dismissed) UpdateAvailable(s.update, upd, showDismiss = true)
         SectionCard {
@@ -195,6 +196,7 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
                 }
             }
         }
+        ProtectionCard(s.protection, prot)
         if (s.scanned) {
             AreaRow(stringResource(R.string.tab_phone), s.device + s.network) { onOpen(Tab.PHONE) }
             AreaRow(stringResource(R.string.tab_apps), s.apps) { onOpen(Tab.APPS) }
@@ -205,6 +207,146 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
         SectionCard(stringResource(R.string.tab_tools), stringResource(R.string.home_tools)) {
             OutlinedButton(onClick = { onOpen(Tab.TOOLS) }) { Text(stringResource(R.string.open)) }
         }
+    }
+}
+
+// ───────────────────────── Protezione attiva ─────────────────────────
+
+class ProtectionActions(
+    val onLink: () -> Unit,
+    val onDefaultApps: () -> Unit,
+    val onOpenSafe: (Boolean) -> Unit,
+    val onBrowser: (String) -> Unit,
+    val onCalls: () -> Unit,
+    val onBlockCalls: (Boolean) -> Unit,
+    val onDnsSettings: () -> Unit,
+)
+
+@Composable
+private fun StatusLine(on: Boolean, onText: String, offText: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SeverityDot(if (on) Severity.OK else Severity.INFO)
+        Spacer(Modifier.width(6.dp))
+        Text(if (on) onText else offText, style = MaterialTheme.typography.bodySmall, color = if (on) Brand.Ok else MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun ProtTitle(text: String) {
+    Text(text, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+}
+
+@Composable
+private fun SwitchRow(text: String, sub: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+            if (sub != null) Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(8.dp))
+        Switch(checked = checked, onCheckedChange = onChange)
+    }
+}
+
+/** Le tre protezioni attive, con lo stato e il pulsante per attivarle. */
+@Composable
+private fun ProtectionCard(p: ProtectionState, a: ProtectionActions) {
+    val ctx = LocalContext.current
+    val clip = LocalClipboardManager.current
+    var pickBrowser by rememberSaveable { mutableStateOf(false) }
+    var dnsHelp by rememberSaveable { mutableStateOf(false) }
+    var copied by rememberSaveable { mutableStateOf(false) }
+    val active = listOf(p.linkOn, p.callOn, p.dns?.kind == Protection.DnsKind.FILTERING).count { it }
+    SectionCard(stringResource(R.string.prot_title), stringResource(R.string.prot_sub, active, 3)) {
+        // 1. Link
+        ProtTitle(stringResource(R.string.prot_link))
+        StatusLine(p.linkOn, stringResource(R.string.prot_link_on), stringResource(R.string.prot_link_off))
+        if (p.linkOn) {
+            SwitchRow(stringResource(R.string.prot_open_safe), stringResource(R.string.prot_open_safe_sub), p.openSafe, a.onOpenSafe)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.prot_browser, p.browser ?: stringResource(R.string.prot_browser_ask)),
+                    style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
+                )
+                TextButton(onClick = { pickBrowser = true }) { Text(stringResource(R.string.prot_browser_change)) }
+            }
+        } else {
+            Text(stringResource(R.string.prot_link_how), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = a.onLink) { Text(stringResource(R.string.prot_turn_on)) }
+                TextButton(onClick = a.onDefaultApps) { Text(stringResource(R.string.prot_default_apps)) }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+
+        // 2. Chiamate
+        ProtTitle(stringResource(R.string.prot_calls))
+        if (!p.callSupported) {
+            Text(stringResource(R.string.prot_calls_unsupported), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            StatusLine(p.callOn, stringResource(R.string.prot_calls_on), stringResource(R.string.prot_calls_off))
+            if (p.callOn) {
+                SwitchRow(stringResource(R.string.prot_block), stringResource(R.string.prot_block_sub), p.blockCalls, a.onBlockCalls)
+            } else {
+                Text(stringResource(R.string.prot_calls_how), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick = a.onCalls) { Text(stringResource(R.string.prot_turn_on)) }
+            }
+        }
+        Spacer(Modifier.height(6.dp))
+
+        // 3. DNS
+        ProtTitle(stringResource(R.string.prot_dns))
+        val d = p.dns
+        val dnsOn = d?.kind == Protection.DnsKind.FILTERING
+        StatusLine(
+            dnsOn,
+            stringResource(R.string.prot_dns_on, d?.provider ?: d?.name ?: ""),
+            when (d?.kind) {
+                Protection.DnsKind.CUSTOM -> stringResource(R.string.prot_dns_custom, d?.provider ?: d?.name ?: "")
+                Protection.DnsKind.PLAIN -> stringResource(R.string.prot_dns_plain, d?.provider ?: d?.name ?: "")
+                Protection.DnsKind.VPN -> stringResource(R.string.prot_dns_vpn)
+                else -> stringResource(R.string.prot_dns_off)
+            },
+        )
+        if (!dnsOn) {
+            if (dnsHelp) {
+                Text(stringResource(R.string.prot_dns_steps, Protection.RECOMMENDED_HOST), style = MaterialTheme.typography.bodySmall)
+                SelectableMono(Protection.RECOMMENDED_HOST)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = {
+                        clip.setText(androidx.compose.ui.text.AnnotatedString(Protection.RECOMMENDED_HOST))
+                        copied = true
+                    }) { Text(stringResource(if (copied) R.string.prot_dns_copied else R.string.prot_dns_copy)) }
+                    Button(onClick = a.onDnsSettings) { Text(stringResource(R.string.prot_dns_settings)) }
+                }
+                Text(stringResource(R.string.prot_dns_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text(stringResource(R.string.prot_dns_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button(onClick = { dnsHelp = true }) { Text(stringResource(R.string.prot_dns_how)) }
+            }
+        }
+    }
+    if (pickBrowser) {
+        val list = androidx.compose.runtime.remember { Protection.browsers(ctx) }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pickBrowser = false },
+            title = { Text(stringResource(R.string.guard_pick)) },
+            text = {
+                Column {
+                    if (list.isEmpty()) Text(stringResource(R.string.guard_no_browser))
+                    list.forEach { b ->
+                        Text(
+                            b.label, style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.fillMaxWidth().clickable {
+                                a.onBrowser(b.pkg)
+                                pickBrowser = false
+                            }.padding(vertical = 10.dp),
+                        )
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { pickBrowser = false }) { Text(stringResource(R.string.guard_close)) } },
+        )
     }
 }
 
@@ -779,6 +921,7 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
         }
         SectionCard(stringResource(R.string.about_privacy)) {
             Text(stringResource(R.string.about_privacy_text), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.about_privacy_guard), style = MaterialTheme.typography.bodyMedium)
         }
         SectionCard(stringResource(R.string.about_services)) {
             Text(
