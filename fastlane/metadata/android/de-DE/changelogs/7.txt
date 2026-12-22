@@ -1,5 +1,4 @@
 • Anleitung «Ich wurde betrogen: Was tun?», auch offline
 • Apps mit Zugriff auf Mikrofon, Kamera und Standort
 • Telefonnummer in Datenlecks
-• Optionale Warnung bei eingehenden Betrugsnachrichten, nur auf dem Telefon analysiert
 • Punkteverlauf, Startbildschirm-Widget und dunkles Design als Standard

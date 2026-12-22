@@ -4,6 +4,17 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.6.1](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.6.1) — 2026-12-22
+
+Versione correttiva: Google Play Protect bloccava l'installazione della 0.6.0 («App bloccata per proteggere il tuo dispositivo»).
+
+### Cosa cambia
+- Tolto l'avviso automatico sui messaggi truffa. Per funzionare chiedeva l'accesso alle notifiche, uno dei permessi che Play Protect blocca nelle app installate fuori dal Play Store perché lo usano i virus bancari
+- BoxSentry non chiede più nessun permesso tra quelli considerati a rischio frode: niente accesso alle notifiche, agli SMS o all'accessibilità
+- Il controllo dei messaggi resta disponibile come prima: dalla scheda Strumenti oppure condividendo un messaggio con BoxSentry da WhatsApp, Telegram o dall'app dei messaggi
+
+Tutte le altre novità della 0.6.0 restano: guida «Mi hanno truffato», permessi sensibili, numero di telefono nei furti di dati, andamento del punteggio, widget e tema scuro.
+
 ## [0.6.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.6.0) — 2026-12-22
 
 Una versione pensata per il momento in cui serve aiuto: una guida per chi è appena stato truffato, il controllo di chi può usare microfono, fotocamera e posizione, il numero di telefono nei furti di dati, l'avviso automatico sui messaggi truffa, il widget e il tema scuro.

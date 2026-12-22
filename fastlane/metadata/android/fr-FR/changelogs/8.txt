@@ -1,0 +1,1 @@
+Alerte sur les messages frauduleux retirée : l'accès aux notifications faisait bloquer l'appli par Google Play Protect. La vérification des messages reste dans l'onglet Outils et via le partage.

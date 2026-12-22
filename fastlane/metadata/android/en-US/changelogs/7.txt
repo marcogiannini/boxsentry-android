@@ -1,5 +1,4 @@
 • «I've been scammed: what now?» guide, works offline
 • Apps that can use microphone, camera and location
 • Phone number in data breaches
-• Optional alerts for incoming scam messages, analysed only on the phone
 • Score history, Home screen widget and dark theme by default

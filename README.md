@@ -16,7 +16,6 @@ BoxSentry controlla il telefono in cinque schede: **Panoramica**, **Telefono** (
 - **controllo dei link in ingresso**: se imposti BoxSentry come app per aprire i link, ogni link toccato in SMS, chat ed email viene controllato prima di aprirsi nel tuo browser; se è sospetto, BoxSentry ti ferma e spiega perché (i siti ufficiali noti si aprono subito, le liste di phishing restano salvate sul telefono)
 - **filtro chiamate truffa** (Android 10+): come app «filtro chiamate», BoxSentry controlla sul telefono i numeri che non sono in rubrica e avvisa con una notifica se sono a pagamento, satellitari o di Paesi da cui partono le chiamate «a squillo»; a scelta può rifiutarle
 - **DNS che blocca i siti truffa**: controlla se il DNS privato blocca phishing e malware e spiega come impostare Quad9 (dns.quad9.net) in due passaggi
-- **avviso sui messaggi truffa** (facoltativo, spento di default): con l'accesso alle notifiche BoxSentry analizza sul telefono, senza internet, SMS, chat ed email in arrivo e avvisa se un messaggio sembra una truffa; il testo non viene salvato né inviato
 
 ### Telefono
 - data delle patch di sicurezza e versione di Android ancora supportata
@@ -89,7 +88,6 @@ Le novità di ogni versione sono nel [CHANGELOG](CHANGELOG.md).
 - **Elenco delle app installate** (`QUERY_ALL_PACKAGES`): per trovare le app con permessi pericolosi
 - **Foto e posizione nelle foto**: chiesto solo quando usi la ricerca delle foto con GPS
 - **Notifiche**: solo se attivi il controllo automatico
-- **Accesso alle notifiche**: solo se attivi l'avviso sui messaggi truffa
 
 ## Privacy
 

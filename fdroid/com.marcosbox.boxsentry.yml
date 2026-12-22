@@ -22,9 +22,9 @@ Repo: https://github.com/marcogiannini/boxsentry-android.git
 Binaries: https://github.com/marcogiannini/boxsentry-android/releases/download/v%v/BoxSentry-%v-android.apk
 
 Builds:
-  - versionName: 0.6.0
-    versionCode: 7
-    commit: v0.6.0
+  - versionName: 0.6.1
+    versionCode: 8
+    commit: v0.6.1
     subdir: app
     gradle:
       - yes
@@ -33,5 +33,5 @@ AllowedAPKSigningKeys: fab79fea8d1c0e5018befa32236ce7a150b581e50ffdc97c07b73d164
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.6.0
-CurrentVersionCode: 7
+CurrentVersion: 0.6.1
+CurrentVersionCode: 8

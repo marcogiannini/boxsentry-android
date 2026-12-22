@@ -30,7 +30,6 @@ import com.marcosbox.boxsentry.checks.DomainCheck
 import com.marcosbox.boxsentry.checks.Monitor
 import com.marcosbox.boxsentry.checks.Protection
 import com.marcosbox.boxsentry.checks.History
-import com.marcosbox.boxsentry.checks.MessageGuard
 import com.marcosbox.boxsentry.checks.Sensitive
 import com.marcosbox.boxsentry.checks.SpeedTest
 import com.marcosbox.boxsentry.R
@@ -102,8 +101,6 @@ data class ProtectionState(
     val callOn: Boolean = false,
     val blockCalls: Boolean = false,
     val dns: Protection.Dns? = null,
-    val msgGuardOn: Boolean = false,
-    val msgGuardAccess: Boolean = false,
 )
 
 data class UiState(
@@ -186,15 +183,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             callOn = Protection.callGuardOn(ctx),
             blockCalls = Protection.blockCalls(ctx),
             dns = runCatching { Protection.dns(ctx) }.getOrNull(),
-            msgGuardOn = MessageGuard.enabled(ctx),
-            msgGuardAccess = MessageGuard.accessGranted(ctx),
         )
         _state.update { it.copy(protection = p) }
-    }
-
-    fun setMsgGuard(on: Boolean) {
-        MessageGuard.setEnabled(ctx, on)
-        refreshProtection()
     }
 
     // ───────── Numero di telefono nei furti di dati ─────────
@@ -211,12 +201,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun setLeakKey(key: String) {
         Leaks.setLeakCheckKey(ctx, key)
         _state.update { it.copy(hasLeakKey = key.isNotBlank(), phoneResult = null) }
-    }
-
-    /** Messaggio arrivato dall'avviso dell'analisi automatica: si apre il controllo completo. */
-    fun checkMessageFrom(text: String) {
-        _state.update { it.copy(tab = Tab.TOOLS, tool = Tool.MESSAGE, msgInput = text.trim(), msgResult = null) }
-        checkMessage()
     }
 
     fun setOpenSafe(on: Boolean) {

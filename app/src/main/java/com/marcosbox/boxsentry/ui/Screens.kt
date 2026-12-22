@@ -268,9 +268,6 @@ class ProtectionActions(
     val onCalls: () -> Unit,
     val onBlockCalls: (Boolean) -> Unit,
     val onDnsSettings: () -> Unit,
-    val onMsgGuard: (Boolean) -> Unit,
-    val onMsgAccess: () -> Unit,
-    val onAppInfo: () -> Unit,
 )
 
 @Composable
@@ -307,9 +304,8 @@ private fun ProtectionCard(p: ProtectionState, a: ProtectionActions) {
     var pickBrowser by rememberSaveable { mutableStateOf(false) }
     var dnsHelp by rememberSaveable { mutableStateOf(false) }
     var copied by rememberSaveable { mutableStateOf(false) }
-    val msgActive = p.msgGuardOn && p.msgGuardAccess
-    val active = listOf(p.linkOn, p.callOn, p.dns?.kind == Protection.DnsKind.FILTERING, msgActive).count { it }
-    SectionCard(stringResource(R.string.prot_title), stringResource(R.string.prot_sub, active, 4)) {
+    val active = listOf(p.linkOn, p.callOn, p.dns?.kind == Protection.DnsKind.FILTERING).count { it }
+    SectionCard(stringResource(R.string.prot_title), stringResource(R.string.prot_sub, active, 3)) {
         // 1. Link
         ProtTitle(stringResource(R.string.prot_link))
         StatusLine(p.linkOn, stringResource(R.string.prot_link_on), stringResource(R.string.prot_link_off))
@@ -376,21 +372,6 @@ private fun ProtectionCard(p: ProtectionState, a: ProtectionActions) {
                 Text(stringResource(R.string.prot_dns_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = { dnsHelp = true }) { Text(stringResource(R.string.prot_dns_how)) }
             }
-        }
-        Spacer(Modifier.height(6.dp))
-
-        // 4. Messaggi (facoltativo)
-        ProtTitle(stringResource(R.string.prot_msg))
-        StatusLine(msgActive, stringResource(R.string.prot_msg_on), stringResource(R.string.prot_msg_off))
-        SwitchRow(stringResource(R.string.prot_msg_switch), stringResource(R.string.prot_msg_switch_sub), p.msgGuardOn, a.onMsgGuard)
-        if (p.msgGuardOn && !p.msgGuardAccess) {
-            Text(stringResource(R.string.prot_msg_access), style = MaterialTheme.typography.bodySmall, color = Brand.Warn)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Button(onClick = a.onMsgAccess) { Text(stringResource(R.string.prot_msg_grant)) }
-                TextButton(onClick = a.onAppInfo) { Text(stringResource(R.string.prot_msg_appinfo)) }
-            }
-        } else if (!p.msgGuardOn) {
-            Text(stringResource(R.string.prot_msg_how), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     if (pickBrowser) {
@@ -1144,7 +1125,6 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
         SectionCard(stringResource(R.string.about_privacy)) {
             Text(stringResource(R.string.about_privacy_text), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.about_privacy_guard), style = MaterialTheme.typography.bodyMedium)
-            Text(stringResource(R.string.about_privacy_msg), style = MaterialTheme.typography.bodyMedium)
         }
         SectionCard(stringResource(R.string.about_services)) {
             Text(

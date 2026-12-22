@@ -1,0 +1,1 @@
+Eliminado el aviso de mensajes fraudulentos: el acceso a las notificaciones hacía que Google Play Protect bloqueara la app. La comprobación de mensajes sigue en la pestaña Herramientas y al compartir.

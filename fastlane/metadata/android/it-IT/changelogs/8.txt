@@ -1,0 +1,1 @@
+Tolto l'avviso sui messaggi truffa: l'accesso alle notifiche faceva bloccare l'app da Google Play Protect. Il controllo dei messaggi resta nella scheda Strumenti e dalla condivisione.

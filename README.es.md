@@ -16,7 +16,6 @@ BoxSentry comprueba el teléfono en cinco pestañas: **Resumen**, **Teléfono** 
 - **comprobación de los enlaces entrantes**: si pones BoxSentry como app para abrir enlaces, cada enlace que tocas en SMS, chats y correos se comprueba antes de abrirse en tu navegador; si es sospechoso, BoxSentry te frena y explica por qué (los sitios oficiales conocidos se abren enseguida, las listas de phishing se guardan en el teléfono)
 - **filtro de llamadas fraudulentas** (Android 10+): como app de «filtro de llamadas», BoxSentry comprueba en el teléfono los números que no están en tu agenda y avisa con una notificación si son de pago, satélite o de países de donde salen las llamadas «de un toque»; si quieres, puede rechazarlas
 - **DNS que bloquea los sitios fraudulentos**: comprueba si el DNS privado bloquea phishing y malware y explica cómo poner Quad9 (dns.quad9.net) en dos pasos
-- **aviso de mensajes fraudulentos** (opcional, desactivado por defecto): con acceso a las notificaciones BoxSentry analiza en el teléfono, sin internet, los SMS, chats y correos entrantes y avisa si un mensaje parece una estafa; el texto no se guarda ni se envía
 
 ### Teléfono
 - fecha de los parches de seguridad y versión de Android aún soportada
@@ -89,7 +88,6 @@ Las novedades de cada versión están en el [CHANGELOG](CHANGELOG.md).
 - **Lista de apps instaladas** (`QUERY_ALL_PACKAGES`): para encontrar apps con permisos peligrosos
 - **Fotos y ubicación de las fotos**: solo se pide al usar la búsqueda de fotos con GPS
 - **Notificaciones**: solo si activas la comprobación automática
-- **Acceso a las notificaciones**: solo si activas el aviso de mensajes fraudulentos
 
 ## Privacidad
 

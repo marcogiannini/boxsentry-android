@@ -1,0 +1,1 @@
+Warnung bei Betrugsnachrichten entfernt: Der Zugriff auf Benachrichtigungen ließ Google Play Protect die App blockieren. Die Nachrichtenprüfung bleibt im Tab Werkzeuge und über Teilen.

@@ -6,7 +6,6 @@ Aktiver Schutz:
 • Prüfung eingehender Links: Wenn du BoxSentry als App zum Öffnen von Links festlegst, wird jeder in SMS, Chats und E-Mails angetippte Link geprüft, bevor er sich in deinem Browser öffnet; ist er verdächtig, hält BoxSentry dich auf und erklärt warum (bekannte offizielle Seiten öffnen sich sofort, die Phishing-Listen bleiben auf dem Telefon)
 • Betrugsanruf-Filter (Android 10+): Als «Anruffilter»-App prüft BoxSentry auf dem Telefon Nummern, die nicht in deinen Kontakten sind, und warnt per Benachrichtigung bei Premium-, Satelliten- oder Ping-Anruf-Nummern; auf Wunsch lehnt es sie ab
 • DNS, das Betrugsseiten blockiert: prüft, ob das private DNS Phishing und Malware blockiert, und erklärt, wie man Quad9 (dns.quad9.net) in zwei Schritten einrichtet
-• Warnung bei Betrugsnachrichten (optional, standardmäßig aus): Mit Zugriff auf Benachrichtigungen analysiert BoxSentry eingehende SMS, Chats und E-Mails auf dem Telefon, ohne Internet, und warnt, wenn eine Nachricht nach Betrug aussieht; der Text wird weder gespeichert noch gesendet
 
 Telefon:
 • Datum der Sicherheitspatches und ob die Android-Version noch unterstützt wird
@@ -41,3 +40,4 @@ Identität:
 
 Werkzeuge:
 • «Ich wurde betrogen: Was tun?»: Offline-Anleitung mit den Sofortmaßnahmen bei Karte, Überweisung, gestohlenem Konto, installierter App oder Fernzugriff, gesperrter SIM und zur Anzeige
+• Prüfung verdächtiger Links, auch über Teilen aus WhatsApp, SMS, E-Mail oder Browser: nachgeahmte Marken, ähnliche Namen, Buchstaben anderer Alphabete, IP-Adressen, „@“ im Link, gekürzte Links, Alter der Domain (RDAP) und Phishing-Listen. Die Seite wird nie geöffnet

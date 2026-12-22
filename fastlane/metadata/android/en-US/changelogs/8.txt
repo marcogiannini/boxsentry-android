@@ -1,0 +1,1 @@
+Removed scam message alerts: notification access made Google Play Protect block the app. Message checking is still in the Tools tab and via sharing.

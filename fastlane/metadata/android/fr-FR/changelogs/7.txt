@@ -1,5 +1,4 @@
 • Guide « Je me suis fait arnaquer : que faire ? », aussi hors ligne
 • Applis pouvant utiliser micro, appareil photo et position
 • Numéro de téléphone dans les fuites de données
-• Alerte facultative sur les messages frauduleux reçus, analysés uniquement sur le téléphone
 • Évolution du score, widget d'accueil et thème sombre par défaut

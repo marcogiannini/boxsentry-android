@@ -66,7 +66,6 @@ import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.CallGuard
-import com.marcosbox.boxsentry.checks.MessageGuard
 import com.marcosbox.boxsentry.checks.Sensitive
 import com.marcosbox.boxsentry.checks.Protection
 
@@ -124,8 +123,6 @@ class MainActivity : ComponentActivity() {
         i.getStringExtra(EXTRA_TOOL)?.let { name -> runCatching { Tool.valueOf(name) }.getOrNull()?.let { vm.openTool(it) } }
         // Notifica del filtro chiamate: controllo del numero che ha chiamato.
         i.getStringExtra(CallGuard.EXTRA_NUMBER)?.let { vm.checkNumberFrom(it) }
-        // Avviso dell'analisi automatica dei messaggi: controllo completo del messaggio.
-        i.getStringExtra(MessageGuard.EXTRA_TEXT)?.let { vm.checkMessageFrom(it) }
         if (i.action != Intent.ACTION_SEND) return
         val type = i.type.orEmpty()
         when {
@@ -210,13 +207,6 @@ fun App(vm: MainViewModel) {
         },
         onBlockCalls = vm::setBlockCalls,
         onDnsSettings = { Protection.openDnsSettings(ctx) },
-        onMsgGuard = { on ->
-            if (on) askNotifications()
-            vm.setMsgGuard(on)
-            if (on && !MessageGuard.accessGranted(ctx)) MessageGuard.openAccessSettings(ctx)
-        },
-        onMsgAccess = { MessageGuard.openAccessSettings(ctx) },
-        onAppInfo = { MessageGuard.openAppInfo(ctx) },
     )
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.checkFile(uri)

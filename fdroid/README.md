@@ -36,8 +36,8 @@ IzzyOnDroid usa direttamente l'APK delle Release, firmato con la tua chiave, e i
 
 > **App:** BoxSentry — https://github.com/marcogiannini/boxsentry-android
 > **Licenza:** MIT
-> **Descrizione:** app di sicurezza e privacy per Android: controlla impostazioni del telefono, app con permessi pericolosi e rete, cerca email e password nei furti di dati e aiuta a riconoscere le truffe (link, messaggi, QR code, numeri, IBAN, mittenti email). Protezione attiva facoltativa: controllo dei link in ingresso, filtro chiamate, avviso sui messaggi truffa.
+> **Descrizione:** app di sicurezza e privacy per Android: controlla impostazioni del telefono, app con permessi pericolosi e rete, cerca email e password nei furti di dati e aiuta a riconoscere le truffe (link, messaggi, QR code, numeri, IBAN, mittenti email). Protezione attiva facoltativa: controllo dei link in ingresso e filtro chiamate.
 > **APK:** allegato a ogni Release su GitHub (`BoxSentry-X.Y.Z-android.apk`), firmato, con `SHA256SUMS`. Metadati fastlane in 5 lingue nel repository.
-> **Permessi delicati:** `QUERY_ALL_PACKAGES` serve a trovare le app con permessi pericolosi; l'accesso alle notifiche (facoltativo, spento di default) serve ad analizzare sul telefono i messaggi in arrivo. Nessun permesso di installazione di app.
+> **Permessi delicati:** `QUERY_ALL_PACKAGES` serve a trovare le app con permessi pericolosi. Nessun accesso alle notifiche, agli SMS o all'accessibilità e nessun permesso di installazione di app.
 > **Servizi online:** elencati nel README e nella schermata Informazioni dell'app (anti-feature NonFreeNet).
 > **Sviluppo:** l'app è stata ideata da me e scritta con l'aiuto di un'intelligenza artificiale (Claude); il codice è interamente pubblico e ogni release è compilata da GitHub Actions.

@@ -1,5 +1,4 @@
 • Guía «Me han estafado: ¿qué hago?», también sin conexión
 • Apps que pueden usar micrófono, cámara y ubicación
 • Número de teléfono en filtraciones de datos
-• Aviso opcional de mensajes fraudulentos entrantes, analizados solo en el teléfono
 • Evolución de la puntuación, widget de inicio y tema oscuro por defecto
