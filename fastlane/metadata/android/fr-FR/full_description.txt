@@ -6,6 +6,7 @@ Protection active:
 • vérification des liens entrants : si vous définissez BoxSentry comme appli pour ouvrir les liens, chaque lien touché dans les SMS, discussions et e-mails est vérifié avant de s'ouvrir dans votre navigateur ; s'il est suspect, BoxSentry vous arrête et explique pourquoi (les sites officiels connus s'ouvrent tout de suite, les listes de phishing sont gardées sur le téléphone)
 • filtre d'appels frauduleux (Android 10+) : en tant qu'appli de « filtrage des appels », BoxSentry vérifie sur le téléphone les numéros absents de vos contacts et prévient par une notification s'ils sont surtaxés, satellites ou de pays d'où viennent les appels « à une sonnerie » ; il peut aussi les refuser
 • DNS qui bloque les sites frauduleux : vérifie si le DNS privé bloque phishing et malwares et explique comment configurer Quad9 (dns.quad9.net) en deux étapes
+• alerte sur les messages frauduleux (facultative, désactivée par défaut) : avec l'accès aux notifications, BoxSentry analyse sur le téléphone, sans internet, les SMS, messages et e-mails reçus et prévient si un message ressemble à une arnaque ; le texte n'est ni enregistré ni envoyé
 
 Téléphone:
 • date des correctifs de sécurité et version d'Android encore suivie
@@ -29,15 +30,13 @@ Applis:
 • applis installées hors des stores et applis très anciennes
 • la gravité augmente si une appli aux autorisations dangereuses vient d'hors des stores
 • navigateurs et Android System WebView à mettre à jour, comparés à la dernière version stable de Chrome, Edge, Firefox et Brave
+• micro, appareil photo et position : quelles applis peuvent les utiliser, en signalant la position « tout le temps », avec un bouton pour gérer les autorisations de chaque appli
 
 Identité:
 • e-mail dans les fuites de données (XposedOrNot et LeakCheck)
 • mots de passe volés via Have I Been Pwned : seuls les 5 premiers caractères de l'empreinte SHA-1 quittent le téléphone (k-anonymat)
 • pour les services touchés par une fuite, le lien vers le guide pour activer la validation en deux étapes (2fa.directory)
 • robustesse du mot de passe estimée avec zxcvbn (mots courants, noms, dates, suites, rangées du clavier) avec le temps pour le deviner
+• numéro de téléphone dans les fuites de données, comme dans la version de bureau : avec une clé LeakCheck (facultative, enregistrée uniquement sur le téléphone) la vérification est automatique ; toujours des conseils contre le SIM swap et le smishing
 
 Outils:
-• vérification des liens suspects, aussi via Partager depuis WhatsApp, SMS, e-mail ou navigateur : marques imitées, noms ressemblants, lettres d'autres alphabets, adresses IP, « @ » dans le lien, liens raccourcis, âge du domaine (RDAP) et listes de phishing. Le site n'est jamais ouvert
-• analyse des messages suspects (SMS, e-mail, messagerie), aussi via Partager : phrases typiques des arnaques en cinq langues (urgence, compte bloqué, codes, colis, prix, « Coucou maman », contrôle à distance, faux organismes) et vérification des liens, numéros et IBAN qu'ils contiennent
-• lecture des QR codes depuis une photo ou une capture (aussi via Partager) : liens, réseaux Wi-Fi, paiements SEPA, numéros, SMS et cryptomonnaies
-• vérification des numéros de téléphone : pays, numéros surtaxés, réseaux satellites et indicatifs des appels « à une sonnerie » (wangiri)

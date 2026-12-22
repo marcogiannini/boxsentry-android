@@ -4,6 +4,36 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.6.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.6.0) — 2026-12-22
+
+Una versione pensata per il momento in cui serve aiuto: una guida per chi è appena stato truffato, il controllo di chi può usare microfono, fotocamera e posizione, il numero di telefono nei furti di dati, l'avviso automatico sui messaggi truffa, il widget e il tema scuro.
+
+### «Mi hanno truffato: cosa faccio?»
+- Nuovo strumento, in cima alla scheda Strumenti: una guida che funziona anche senza internet, con i passi da fare subito e nell'ordine giusto
+- Sei casi: dati della carta o codici dati al truffatore, bonifico o pagamento, account o password rubati, app installata o controllo remoto del telefono, SIM che smette di funzionare (SIM swap), denuncia e prove
+- Per l'Italia indica la denuncia alla Polizia Postale (commissariatodips.it); nelle altre lingue i servizi del rispettivo Paese
+
+### Microfono, fotocamera e posizione
+- Nella scheda App, dopo il controllo, un elenco delle app che possono usare microfono, fotocamera e posizione, con in evidenza quelle che vedono la posizione «sempre»
+- Per ogni app, il pulsante «Gestisci» apre la pagina dove togliere i permessi
+
+### Numero di telefono nei furti di dati
+- Nella scheda Identità, come nella versione desktop: consigli contro SIM swap e smishing e, per i numeri italiani, il Registro pubblico delle opposizioni
+- Con una chiave LeakCheck (facoltativa, salvata solo sul telefono) il controllo del numero nei furti di dati è automatico
+
+### Avviso sui messaggi truffa (facoltativo)
+- Nuova voce della Protezione attiva, spenta di default: con l'accesso alle notifiche, BoxSentry analizza sul telefono e senza internet SMS, WhatsApp, Telegram, Gmail e le altre app di messaggi ed email
+- Se un messaggio sembra una truffa arriva un avviso con il motivo (link pericoloso, richiesta di codici, finto familiare…); toccandolo si apre l'analisi completa
+- Il testo dei messaggi non viene salvato né inviato. Sui telefoni con Android 13 e successivi, per le app installate fuori dagli store, Android chiede di consentire le «impostazioni con limitazioni»: l'app spiega come fare
+
+### Panoramica, widget e tema
+- Grafico con l'andamento del punteggio di sicurezza nei controlli
+- Widget per la schermata Home con l'ultimo punteggio e i pulsanti per controllare un link, leggere un QR code o controllare un messaggio
+- Tema scuro come predefinito, come nella versione desktop; in Informazioni si può scegliere chiaro o come il sistema
+
+### F-Droid e IzzyOnDroid
+- Build riproducibile (niente informazioni sul commit nell'APK) e cartella `fdroid/` con i metadati per F-Droid e il testo della richiesta per IzzyOnDroid
+
 ## [0.5.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.5.0) — 2026-12-20
 
 BoxSentry ora protegge anche in modo attivo: controlla i link prima che si aprano, segnala le chiamate truffa e ti aiuta ad attivare un DNS che blocca i siti di phishing. Tutto si attiva dalla nuova sezione **Protezione attiva** nella Panoramica.

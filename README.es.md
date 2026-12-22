@@ -16,6 +16,7 @@ BoxSentry comprueba el teléfono en cinco pestañas: **Resumen**, **Teléfono** 
 - **comprobación de los enlaces entrantes**: si pones BoxSentry como app para abrir enlaces, cada enlace que tocas en SMS, chats y correos se comprueba antes de abrirse en tu navegador; si es sospechoso, BoxSentry te frena y explica por qué (los sitios oficiales conocidos se abren enseguida, las listas de phishing se guardan en el teléfono)
 - **filtro de llamadas fraudulentas** (Android 10+): como app de «filtro de llamadas», BoxSentry comprueba en el teléfono los números que no están en tu agenda y avisa con una notificación si son de pago, satélite o de países de donde salen las llamadas «de un toque»; si quieres, puede rechazarlas
 - **DNS que bloquea los sitios fraudulentos**: comprueba si el DNS privado bloquea phishing y malware y explica cómo poner Quad9 (dns.quad9.net) en dos pasos
+- **aviso de mensajes fraudulentos** (opcional, desactivado por defecto): con acceso a las notificaciones BoxSentry analiza en el teléfono, sin internet, los SMS, chats y correos entrantes y avisa si un mensaje parece una estafa; el texto no se guarda ni se envía
 
 ### Teléfono
 - fecha de los parches de seguridad y versión de Android aún soportada
@@ -39,14 +40,17 @@ BoxSentry comprueba el teléfono en cinco pestañas: **Resumen**, **Teléfono** 
 - apps instaladas fuera de las tiendas y apps muy antiguas
 - la gravedad sube si una app con permisos peligrosos se instaló fuera de las tiendas
 - navegadores y Android System WebView por actualizar, comparados con la última versión estable de Chrome, Edge, Firefox y Brave
+- **micrófono, cámara y ubicación**: qué apps pueden usarlos, destacando la ubicación «siempre», con un botón para gestionar los permisos de cada app
 
 ### Identidad
 - correo en filtraciones de datos (XposedOrNot y LeakCheck)
 - contraseñas robadas con Have I Been Pwned: solo salen del teléfono los 5 primeros caracteres de la huella SHA-1 (k-anonimato)
 - para los servicios afectados por una filtración, el enlace a la guía para activar la **verificación en dos pasos** ([2fa.directory](https://2fa.directory))
 - robustez de la contraseña estimada con zxcvbn (palabras comunes, nombres, fechas, secuencias, filas del teclado) con el tiempo para adivinarla
+- **número de teléfono** en filtraciones de datos, como en la versión de escritorio: con una clave de LeakCheck (opcional, guardada solo en el teléfono) la comprobación es automática; siempre consejos contra el SIM swapping y el smishing
 
 ### Herramientas
+- **«Me han estafado: ¿qué hago?»**: guía sin conexión con los pasos inmediatos para tarjeta, transferencia, cuenta robada, app instalada o control remoto, SIM bloqueada, y cómo denunciar
 - comprobación de enlaces sospechosos, también con **Compartir** desde WhatsApp, SMS, correo o navegador: marcas imitadas, nombres parecidos, letras de otros alfabetos, direcciones IP, «@» en el enlace, enlaces acortados, edad del dominio (RDAP) y listas de phishing. El sitio nunca se abre
 - análisis de **mensajes** sospechosos (SMS, correo, chat), también con **Compartir**: frases típicas de estafa en cinco idiomas (prisa, cuenta bloqueada, códigos, paquetes, premios, «Hola mamá», control remoto, falsos organismos) y comprobación de los enlaces, números e IBAN que contienen
 - lectura de **códigos QR** desde una foto o captura (también con **Compartir**): enlaces, redes Wi-Fi, pagos SEPA, números, SMS y criptomonedas
@@ -60,6 +64,7 @@ BoxSentry comprueba el teléfono en cinco pestañas: **Resumen**, **Teléfono** 
 - **informe de seguridad** para compartir desde el Resumen, en texto plano o PDF
 - comprobación del **dominio de correo** (SPF, DKIM, DMARC, MX y DNSSEC): quien tiene un correo con su propio dominio ve si alguien puede enviar correos falsos en su nombre
 - **accesos directos** manteniendo pulsado el icono (comprobar un enlace, leer un código QR, comprobar un mensaje) y el panel **Comprobar con BoxSentry** en los ajustes rápidos
+- **evolución de la puntuación** en el Resumen, **widget** para la pantalla de inicio (puntuación y comprobación rápida de enlaces, QR y mensajes) y **tema** oscuro, claro o como el sistema
 
 ## Instalación
 
@@ -84,6 +89,7 @@ Las novedades de cada versión están en el [CHANGELOG](CHANGELOG.md).
 - **Lista de apps instaladas** (`QUERY_ALL_PACKAGES`): para encontrar apps con permisos peligrosos
 - **Fotos y ubicación de las fotos**: solo se pide al usar la búsqueda de fotos con GPS
 - **Notificaciones**: solo si activas la comprobación automática
+- **Acceso a las notificaciones**: solo si activas el aviso de mensajes fraudulentos
 
 ## Privacidad
 

@@ -2,6 +2,8 @@ package com.marcosbox.boxsentry
 
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.CallGuard
+import com.marcosbox.boxsentry.checks.History
+import com.marcosbox.boxsentry.checks.Sensitive
 import com.marcosbox.boxsentry.checks.Protection
 import com.marcosbox.boxsentry.checks.DeviceChecks
 import com.marcosbox.boxsentry.checks.FileCheck
@@ -452,5 +454,39 @@ class ChecksTest {
         assertEquals(CallGuard.Verdict.OK, CallGuard.judge("+1 212 555 1234", "IT").verdict)
         assertEquals(CallGuard.Verdict.FOREIGN, CallGuard.judge("+33 6 12 34 56 78", "IT").verdict)
         assertEquals(CallGuard.Verdict.OK, CallGuard.judge("", "IT").verdict)
+    }
+
+    @Test fun scoreHistory() {
+        val a = History.Point(1_000_000L, 70)
+        val b = History.Point(1_000_000L + 600_000L, 80) // stessa ora: sostituisce
+        val c = History.Point(1_000_000L + 7_200_000L, 90)
+        val h = History.add(History.add(History.add(emptyList(), a), b), c)
+        assertEquals(listOf(b, c), h)
+        assertEquals(h, History.decode(History.encode(h)))
+        assertEquals(listOf(a), History.decode("x;1000000:70;5:200;"))
+        var many = emptyList<History.Point>()
+        repeat(100) { many = History.add(many, History.Point(it * 4_000_000L, it % 100)) }
+        assertEquals(History.MAX, many.size)
+    }
+
+    @Test fun sensitiveKinds() {
+        assertEquals(setOf(Sensitive.Kind.MICROPHONE, Sensitive.Kind.LOCATION), Sensitive.kinds(setOf("android.permission.RECORD_AUDIO", "android.permission.ACCESS_COARSE_LOCATION")))
+        assertEquals(setOf(Sensitive.Kind.LOCATION_ALWAYS, Sensitive.Kind.CAMERA), Sensitive.kinds(setOf("android.permission.ACCESS_FINE_LOCATION", "android.permission.ACCESS_BACKGROUND_LOCATION", "android.permission.CAMERA")))
+        assertTrue(Sensitive.kinds(setOf("android.permission.ACCESS_BACKGROUND_LOCATION")).isEmpty())
+    }
+
+    @Test fun phoneDigits() {
+        assertEquals("393331234567", Leaks.phoneDigits("+39 333 123 4567", "IT"))
+        assertEquals("393331234567", Leaks.phoneDigits("333 1234567", "IT"))
+        assertEquals("393331234567", Leaks.phoneDigits("0039 333 1234567", "IT"))
+        assertNull(Leaks.phoneDigits("12", "IT"))
+    }
+
+    @Test fun messageAlert() {
+        val sig = setOf(MessageCheck.Signal.URGENCY)
+        assertFalse(MessageCheck.shouldAlert(MessageCheck.Quick(Severity.INFO, sig, 0, null, false)))
+        assertFalse(MessageCheck.shouldAlert(MessageCheck.Quick(Severity.WARNING, setOf(MessageCheck.Signal.URGENCY, MessageCheck.Signal.ACCOUNT), 0, null, false)))
+        assertTrue(MessageCheck.shouldAlert(MessageCheck.Quick(Severity.WARNING, sig, 1, Severity.INFO, false)))
+        assertTrue(MessageCheck.shouldAlert(MessageCheck.Quick(Severity.CRITICAL, emptySet(), 0, null, false)))
     }
 }

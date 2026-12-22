@@ -163,6 +163,34 @@ object MessageCheck {
         Signal.AUTHORITY to (R.string.msg_sig_authority to R.string.msg_sig_authority_detail),
     )
 
+    /** Risultato veloce, solo sul telefono: per l'analisi automatica delle notifiche. */
+    data class Quick(val verdict: Severity, val signals: Set<Signal>, val links: Int, val worstLink: Severity?, val riskyNumber: Boolean)
+
+    /**
+     * Analisi senza rete: segnali, link (regole sul telefono e liste di phishing già salvate),
+     * numeri a pagamento e IBAN. Nessun dato del messaggio esce dal telefono.
+     */
+    fun quick(ctx: Context, text: String): Quick {
+        val sig = signals(text).keys
+        val links = urls(text)
+        var worst: Severity? = null
+        for (u in links.take(3)) {
+            val r = runCatching { LinkCheck.check(ctx, u, network = false) }.getOrDefault(emptyList())
+            val w = r.maxOfOrNull { it.severity } ?: continue
+            if (worst == null || w > worst) worst = w
+        }
+        val home = PhoneCheck.homeRegion(ctx)
+        val risky = PhoneCheck.find(text).any { n ->
+            PhoneCheck.parse(n, home)?.let { it.intlNetwork || it.scamRegion || it.kind == PhoneCheck.Kind.PREMIUM } == true
+        }
+        val iban = IbanCheck.find(text).isNotEmpty()
+        return Quick(verdict(sig, worst, links.size, risky, iban), sig, links.size, worst, risky)
+    }
+
+    /** Si avvisa solo quando la truffa è probabile, per non disturbare con i messaggi normali. */
+    fun shouldAlert(q: Quick): Boolean =
+        q.verdict == Severity.CRITICAL || (q.verdict == Severity.WARNING && (q.links > 0 || q.riskyNumber || q.signals.any { it in STRONG }))
+
     fun check(ctx: Context, text: String): List<Finding> {
         val out = mutableListOf<Finding>()
         val sig = signals(text)

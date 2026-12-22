@@ -6,6 +6,7 @@ Active protection:
 • incoming link check: if you set BoxSentry as the app that opens links, every link you tap in texts, chats and emails is checked before it opens in your browser; if it's suspicious, BoxSentry stops you and explains why (well-known official sites open straight away, phishing lists are kept on the phone)
 • scam call filter (Android 10+): as the «call screening» app, BoxSentry checks numbers that aren't in your contacts on the phone and warns you with a notification if they're premium-rate, satellite or from countries «one-ring» scams come from; optionally it can reject them
 • DNS that blocks scam sites: checks whether Private DNS blocks phishing and malware and explains how to set Quad9 (dns.quad9.net) in two steps
+• scam message alerts (optional, off by default): with notification access BoxSentry analyses incoming texts, chats and emails on the phone, without internet, and warns you if a message looks like a scam; the text is neither saved nor sent
 
 Phone:
 • security patch date and whether the Android version is still supported
@@ -29,17 +30,15 @@ Apps:
 • apps installed outside the stores and very old apps (targetSdk below 28)
 • severity goes up when an app with dangerous permissions was installed outside the stores
 • browsers and Android System WebView that need updating, compared with the latest stable Chrome, Edge, Firefox and Brave
+• microphone, camera and location: which apps can use them, highlighting «all the time» location, with a button to manage each app's permissions
 
 Identity:
 • email in data breaches (XposedOrNot and LeakCheck)
 • stolen passwords via Have I Been Pwned: only the first 5 characters of the SHA-1 hash leave the phone (k-anonymity)
 • for the services involved in a breach, the link to the guide for turning on two-step verification (2fa.directory)
 • password strength estimated with zxcvbn (common words, names, dates, sequences, keyboard rows) with the time needed to guess it
+• phone number in data breaches, as in the desktop version: with a LeakCheck key (optional, saved only on the phone) the check is automatic; always tips against SIM swap and smishing and, for Italian numbers, the do-not-call register
 
 Tools:
+• «I've been scammed: what now?»: offline guide with the steps to take right away for card, transfer, stolen account, installed app or remote control, blocked SIM, and how to report it
 • suspicious link check, also via Share from WhatsApp, SMS, email or the browser: imitated brands, look-alike names, letters from other alphabets, IP addresses, «@» in the link, shortened links, domain age (RDAP) and phishing lists (OpenPhish, Phishing Army). The site is never opened
-• message check for suspicious texts, emails and chats, also via Share: typical scam phrases in five languages (urgency, blocked account, codes, parcels, prizes, «Hi Mum», remote control, fake authorities) plus a check of the links, numbers and IBANs they contain
-• QR code reading from a photo or screenshot (also via Share): links, Wi-Fi networks, SEPA payments, numbers, SMS and cryptocurrencies
-• phone number check: country, premium-rate numbers, satellite networks and the codes used by «one-ring» (wangiri) calls
-• IBAN check before a transfer: check digits, length, country and bank (ABI) for Italian IBANs
-• SHA-256 fingerprint (plus SHA-1, MD5) of a file to compare with the published one; for APKs package name, signature, powers used by banking trojans and comparison with the installed app

@@ -66,6 +66,8 @@ import androidx.core.content.FileProvider
 import androidx.core.content.IntentCompat
 import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.CallGuard
+import com.marcosbox.boxsentry.checks.MessageGuard
+import com.marcosbox.boxsentry.checks.Sensitive
 import com.marcosbox.boxsentry.checks.Protection
 
 /** Versione dell'avviso: se cambia il testo, va riaccettato. */
@@ -78,10 +80,31 @@ class MainActivity : ComponentActivity() {
     private val vm: MainViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        ThemePref.load(this)
+        applyBars()
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) handleShare(intent)
-        setContent { BoxSentryTheme { App(vm) } }
+        setContent {
+            BoxSentryTheme {
+                // Barre di sistema chiare o scure come il tema scelto nell'app.
+                androidx.compose.runtime.LaunchedEffect(ThemePref.mode) { applyBars() }
+                App(vm)
+            }
+        }
+    }
+
+    private fun applyBars() {
+        val dark = when (ThemePref.mode) {
+            ThemeMode.DARK -> true
+            ThemeMode.LIGHT -> false
+            ThemeMode.SYSTEM -> (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+        }
+        val style = if (dark) {
+            androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        } else {
+            androidx.activity.SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     override fun onResume() {
@@ -101,6 +124,8 @@ class MainActivity : ComponentActivity() {
         i.getStringExtra(EXTRA_TOOL)?.let { name -> runCatching { Tool.valueOf(name) }.getOrNull()?.let { vm.openTool(it) } }
         // Notifica del filtro chiamate: controllo del numero che ha chiamato.
         i.getStringExtra(CallGuard.EXTRA_NUMBER)?.let { vm.checkNumberFrom(it) }
+        // Avviso dell'analisi automatica dei messaggi: controllo completo del messaggio.
+        i.getStringExtra(MessageGuard.EXTRA_TEXT)?.let { vm.checkMessageFrom(it) }
         if (i.action != Intent.ACTION_SEND) return
         val type = i.type.orEmpty()
         when {
@@ -185,6 +210,13 @@ fun App(vm: MainViewModel) {
         },
         onBlockCalls = vm::setBlockCalls,
         onDnsSettings = { Protection.openDnsSettings(ctx) },
+        onMsgGuard = { on ->
+            if (on) askNotifications()
+            vm.setMsgGuard(on)
+            if (on && !MessageGuard.accessGranted(ctx)) MessageGuard.openAccessSettings(ctx)
+        },
+        onMsgAccess = { MessageGuard.openAccessSettings(ctx) },
+        onAppInfo = { MessageGuard.openAppInfo(ctx) },
     )
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.checkFile(uri)
@@ -301,8 +333,8 @@ fun App(vm: MainViewModel) {
                     },
                 )
                 Tab.PHONE -> PhoneScreen(s, vm::scan)
-                Tab.APPS -> AppsScreen(s, vm::scan)
-                Tab.IDENTITY -> IdentityScreen(s, vm::checkEmail, vm::checkPassword, vm::monitorEmail)
+                Tab.APPS -> AppsScreen(s, vm::scan) { Sensitive.openApp(ctx, it) }
+                Tab.IDENTITY -> IdentityScreen(s, vm::checkEmail, vm::checkPassword, vm::monitorEmail, vm::checkPhone, vm::setLeakKey)
                 Tab.TOOLS -> ToolsScreen(
                     s, vm,
                     ToolActions(

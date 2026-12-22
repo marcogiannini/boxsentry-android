@@ -31,6 +31,9 @@ import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,6 +76,8 @@ import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.Leaks
 import com.marcosbox.boxsentry.checks.Protection
+import com.marcosbox.boxsentry.checks.History
+import com.marcosbox.boxsentry.checks.Sensitive
 import com.marcosbox.boxsentry.checks.DomainCheck
 import com.marcosbox.boxsentry.checks.SenderCheck
 import com.marcosbox.boxsentry.checks.Severity
@@ -197,6 +203,7 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
             }
         }
         ProtectionCard(s.protection, prot)
+        if (s.history.size >= 2) HistoryCard(s.history)
         if (s.scanned) {
             AreaRow(stringResource(R.string.tab_phone), s.device + s.network) { onOpen(Tab.PHONE) }
             AreaRow(stringResource(R.string.tab_apps), s.apps) { onOpen(Tab.APPS) }
@@ -206,6 +213,47 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
         }
         SectionCard(stringResource(R.string.tab_tools), stringResource(R.string.home_tools)) {
             OutlinedButton(onClick = { onOpen(Tab.TOOLS) }) { Text(stringResource(R.string.open)) }
+        }
+    }
+}
+
+// ───────────────────────── Storico del punteggio ─────────────────────────
+
+@Composable
+private fun HistoryCard(points: List<History.Point>) {
+    val shown = points.takeLast(30)
+    val first = shown.first()
+    val last = shown.last()
+    val diff = last.score - first.score
+    val fmt = remember { java.text.DateFormat.getDateInstance(java.text.DateFormat.SHORT) }
+    SectionCard(
+        stringResource(R.string.hist_title),
+        stringResource(
+            when {
+                diff > 0 -> R.string.hist_up
+                diff < 0 -> R.string.hist_down
+                else -> R.string.hist_same
+            },
+            kotlin.math.abs(diff), fmt.format(java.util.Date(first.time)),
+        ),
+    ) {
+        val line = MaterialTheme.colorScheme.primary
+        val grid = MaterialTheme.colorScheme.outlineVariant
+        androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(110.dp)) {
+            val w = size.width
+            val h = size.height
+            listOf(0, 50, 100).forEach { v ->
+                val y = h - h * v / 100f
+                drawLine(grid, androidx.compose.ui.geometry.Offset(0f, y), androidx.compose.ui.geometry.Offset(w, y), strokeWidth = 1f)
+            }
+            val step = if (shown.size > 1) w / (shown.size - 1) else w
+            val pts = shown.mapIndexed { i, p -> androidx.compose.ui.geometry.Offset(i * step, h - h * p.score / 100f) }
+            for (i in 1 until pts.size) drawLine(line, pts[i - 1], pts[i], strokeWidth = 5f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+            pts.forEachIndexed { i, o -> drawCircle(scoreColor(shown[i].score), radius = 7f, center = o) }
+        }
+        Row {
+            Text(fmt.format(java.util.Date(first.time)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.hist_last, last.score), style = MaterialTheme.typography.bodySmall, color = scoreColor(last.score))
         }
     }
 }
@@ -220,6 +268,9 @@ class ProtectionActions(
     val onCalls: () -> Unit,
     val onBlockCalls: (Boolean) -> Unit,
     val onDnsSettings: () -> Unit,
+    val onMsgGuard: (Boolean) -> Unit,
+    val onMsgAccess: () -> Unit,
+    val onAppInfo: () -> Unit,
 )
 
 @Composable
@@ -256,8 +307,9 @@ private fun ProtectionCard(p: ProtectionState, a: ProtectionActions) {
     var pickBrowser by rememberSaveable { mutableStateOf(false) }
     var dnsHelp by rememberSaveable { mutableStateOf(false) }
     var copied by rememberSaveable { mutableStateOf(false) }
-    val active = listOf(p.linkOn, p.callOn, p.dns?.kind == Protection.DnsKind.FILTERING).count { it }
-    SectionCard(stringResource(R.string.prot_title), stringResource(R.string.prot_sub, active, 3)) {
+    val msgActive = p.msgGuardOn && p.msgGuardAccess
+    val active = listOf(p.linkOn, p.callOn, p.dns?.kind == Protection.DnsKind.FILTERING, msgActive).count { it }
+    SectionCard(stringResource(R.string.prot_title), stringResource(R.string.prot_sub, active, 4)) {
         // 1. Link
         ProtTitle(stringResource(R.string.prot_link))
         StatusLine(p.linkOn, stringResource(R.string.prot_link_on), stringResource(R.string.prot_link_off))
@@ -324,6 +376,21 @@ private fun ProtectionCard(p: ProtectionState, a: ProtectionActions) {
                 Text(stringResource(R.string.prot_dns_why), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = { dnsHelp = true }) { Text(stringResource(R.string.prot_dns_how)) }
             }
+        }
+        Spacer(Modifier.height(6.dp))
+
+        // 4. Messaggi (facoltativo)
+        ProtTitle(stringResource(R.string.prot_msg))
+        StatusLine(msgActive, stringResource(R.string.prot_msg_on), stringResource(R.string.prot_msg_off))
+        SwitchRow(stringResource(R.string.prot_msg_switch), stringResource(R.string.prot_msg_switch_sub), p.msgGuardOn, a.onMsgGuard)
+        if (p.msgGuardOn && !p.msgGuardAccess) {
+            Text(stringResource(R.string.prot_msg_access), style = MaterialTheme.typography.bodySmall, color = Brand.Warn)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Button(onClick = a.onMsgAccess) { Text(stringResource(R.string.prot_msg_grant)) }
+                TextButton(onClick = a.onAppInfo) { Text(stringResource(R.string.prot_msg_appinfo)) }
+            }
+        } else if (!p.msgGuardOn) {
+            Text(stringResource(R.string.prot_msg_how), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
     if (pickBrowser) {
@@ -393,23 +460,73 @@ private fun RescanButton(s: UiState, onScan: () -> Unit) {
 // ───────────────────────── App ─────────────────────────
 
 @Composable
-fun AppsScreen(s: UiState, onScan: () -> Unit) {
+fun AppsScreen(s: UiState, onScan: () -> Unit, onOpenApp: (String) -> Unit) {
     ScreenColumn {
         if (!s.scanned) {
             NotScanned(s, onScan)
             return@ScreenColumn
         }
         SectionCard(stringResource(R.string.sec_apps), stringResource(R.string.sec_apps_sub)) { FindingList(s.apps) }
+        s.sensitive?.let { SensitiveCard(it, onOpenApp) }
         RescanButton(s, onScan)
+    }
+}
+
+@Composable
+private fun SensitiveCard(map: Map<Sensitive.Kind, List<Sensitive.App>>, onOpenApp: (String) -> Unit) {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+    SectionCard(stringResource(R.string.sens_title), stringResource(R.string.sens_sub)) {
+        listOf(
+            Sensitive.Kind.LOCATION_ALWAYS to R.string.sens_loc_always,
+            Sensitive.Kind.MICROPHONE to R.string.sens_mic,
+            Sensitive.Kind.CAMERA to R.string.sens_cam,
+            Sensitive.Kind.LOCATION to R.string.sens_loc,
+        ).forEach { (k, title) ->
+            val apps = map[k].orEmpty()
+            Row(
+                Modifier.fillMaxWidth().clickable(enabled = apps.isNotEmpty()) { open = if (open == k.name) null else k.name }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SeverityDot(if (k == Sensitive.Kind.LOCATION_ALWAYS && apps.isNotEmpty()) Severity.WARNING else Severity.INFO)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(title), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(apps.size.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                if (apps.isNotEmpty()) {
+                    Icon(
+                        if (open == k.name) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (open == k.name) {
+                apps.forEach { app ->
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 18.dp)) {
+                        Text(app.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        TextButton(onClick = { onOpenApp(app.pkg) }) { Text(stringResource(R.string.sens_manage)) }
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.sens_tip), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 // ───────────────────────── Identità ─────────────────────────
 
 @Composable
-fun IdentityScreen(s: UiState, onEmail: (String) -> Unit, onPassword: (String) -> Unit, onMonitorEmail: (String) -> Unit) {
+fun IdentityScreen(
+    s: UiState,
+    onEmail: (String) -> Unit,
+    onPassword: (String) -> Unit,
+    onMonitorEmail: (String) -> Unit,
+    onPhone: (String) -> Unit,
+    onLeakKey: (String) -> Unit,
+) {
     var email by rememberSaveable { mutableStateOf("") }
     var pw by rememberSaveable { mutableStateOf("") }
+    var phone by rememberSaveable { mutableStateOf("") }
+    var keyOpen by rememberSaveable { mutableStateOf(false) }
+    var key by rememberSaveable { mutableStateOf("") }
     ScreenColumn {
         SectionCard(stringResource(R.string.sec_email), stringResource(R.string.sec_email_sub)) {
             OutlinedTextField(
@@ -447,6 +564,47 @@ fun IdentityScreen(s: UiState, onEmail: (String) -> Unit, onPassword: (String) -
             }
             s.pwResult?.let { FindingList(it) }
         }
+        SectionCard(stringResource(R.string.sec_phone_leak), stringResource(R.string.sec_phone_leak_sub)) {
+            OutlinedTextField(
+                value = phone, onValueChange = { phone = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.num_hint)) },
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+            )
+            if (s.phoneBusy) {
+                Busy(stringResource(R.string.checking))
+            } else {
+                Button(onClick = { onPhone(phone) }, enabled = phone.count { it.isDigit() } >= 6) { Text(stringResource(R.string.check)) }
+            }
+            s.phoneResult?.let { FindingList(it) }
+            Text(
+                stringResource(if (s.hasLeakKey) R.string.leakkey_set else R.string.leakkey_none),
+                style = MaterialTheme.typography.bodySmall, color = if (s.hasLeakKey) Brand.Ok else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (keyOpen) {
+                OutlinedTextField(
+                    value = key, onValueChange = { key = it }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.leakkey_hint)) },
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = {
+                        onLeakKey(key)
+                        key = ""
+                        keyOpen = false
+                    }, enabled = key.isNotBlank()) { Text(stringResource(R.string.leakkey_save)) }
+                    if (s.hasLeakKey) {
+                        OutlinedButton(onClick = {
+                            onLeakKey("")
+                            keyOpen = false
+                        }) { Text(stringResource(R.string.leakkey_remove)) }
+                    }
+                }
+                Text(stringResource(R.string.leakkey_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                TextButton(onClick = { keyOpen = true }) { Text(stringResource(if (s.hasLeakKey) R.string.leakkey_change else R.string.leakkey_add)) }
+            }
+        }
     }
 }
 
@@ -462,6 +620,7 @@ class ToolActions(
 )
 
 fun toolTitle(t: Tool): Int = when (t) {
+    Tool.SCAMMED -> R.string.sec_scam
     Tool.LINK -> R.string.sec_link
     Tool.MESSAGE -> R.string.sec_msg
     Tool.SENDER -> R.string.sec_sender
@@ -476,6 +635,7 @@ fun toolTitle(t: Tool): Int = when (t) {
 }
 
 private fun toolShort(t: Tool): Int = when (t) {
+    Tool.SCAMMED -> R.string.tool_scam_short
     Tool.LINK -> R.string.tool_link_short
     Tool.MESSAGE -> R.string.tool_msg_short
     Tool.SENDER -> R.string.tool_sender_short
@@ -490,6 +650,7 @@ private fun toolShort(t: Tool): Int = when (t) {
 }
 
 private fun toolIcon(t: Tool): ImageVector = when (t) {
+    Tool.SCAMMED -> Icons.Filled.Warning
     Tool.LINK -> Icons.Filled.Share
     Tool.MESSAGE -> Icons.Filled.Email
     Tool.SENDER -> Icons.Filled.AccountCircle
@@ -507,6 +668,7 @@ private fun toolIcon(t: Tool): ImageVector = when (t) {
 fun ToolsScreen(s: UiState, vm: MainViewModel, actions: ToolActions) {
     when (s.tool) {
         null -> ToolsMenu(vm::openTool)
+        Tool.SCAMMED -> ScamGuide { vm.select(Tab.APPS) }
         Tool.LINK -> LinkTool(s, vm)
         Tool.MESSAGE -> MessageTool(s, vm)
         Tool.SENDER -> SenderTool(s, vm)
@@ -541,6 +703,58 @@ private fun ToolsMenu(onOpen: (Tool) -> Unit) {
                 }
             }
         }
+    }
+}
+
+// ───────── «Mi hanno truffato: cosa faccio?» ─────────
+
+@Composable
+private fun ScamGuide(onApps: () -> Unit) {
+    var open by rememberSaveable { mutableStateOf(-1) }
+    val cases = listOf(
+        R.string.scam_card to R.string.scam_card_steps,
+        R.string.scam_transfer to R.string.scam_transfer_steps,
+        R.string.scam_account to R.string.scam_account_steps,
+        R.string.scam_remote to R.string.scam_remote_steps,
+        R.string.scam_sim to R.string.scam_sim_steps,
+        R.string.scam_report to R.string.scam_report_steps,
+    )
+    ScreenColumn {
+        Card(
+            shape = RoundedCornerShape(14.dp),
+            colors = CardDefaults.cardColors(containerColor = Brand.Crit.copy(alpha = 0.14f)),
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.scam_intro_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.scam_intro), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        cases.forEachIndexed { i, (title, steps) ->
+            Card(
+                modifier = Modifier.fillMaxWidth().clickable { open = if (open == i) -1 else i },
+                shape = RoundedCornerShape(14.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                        Icon(if (open == i) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (open == i) {
+                        stringResource(steps).split("\n").filter { it.isNotBlank() }.forEachIndexed { n, line ->
+                            Row {
+                                Text("${n + 1}.", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, modifier = Modifier.width(24.dp))
+                                Text(line, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            }
+                        }
+                        if (steps == R.string.scam_remote_steps) {
+                            OutlinedButton(onClick = onApps) { Text(stringResource(R.string.scam_check_apps)) }
+                        }
+                    }
+                }
+            }
+        }
+        Text(stringResource(R.string.scam_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
@@ -870,6 +1084,14 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
     val u = s.update
     ScreenColumn {
         if (u.release != null) UpdateAvailable(u, upd, showDismiss = false)
+        val ctx = LocalContext.current
+        SectionCard(stringResource(R.string.theme_title)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(ThemeMode.DARK to R.string.theme_dark, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.SYSTEM to R.string.theme_system).forEach { (m, label) ->
+                    FilterChip(selected = ThemePref.mode == m, onClick = { ThemePref.set(ctx, m) }, label = { Text(stringResource(label)) })
+                }
+            }
+        }
         SectionCard(stringResource(R.string.mon_title)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -922,6 +1144,7 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
         SectionCard(stringResource(R.string.about_privacy)) {
             Text(stringResource(R.string.about_privacy_text), style = MaterialTheme.typography.bodyMedium)
             Text(stringResource(R.string.about_privacy_guard), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.about_privacy_msg), style = MaterialTheme.typography.bodyMedium)
         }
         SectionCard(stringResource(R.string.about_services)) {
             Text(

@@ -12,8 +12,8 @@ android {
         applicationId = "com.marcosbox.boxsentry"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.5.0"
+        versionCode = 7
+        versionName = "0.6.0"
     }
 
     // Firma della release: chiave nei segreti di GitHub (vedi README, «Firma dell'APK»).
@@ -31,6 +31,8 @@ android {
 
     buildTypes {
         release {
+            // Build riproducibile per F-Droid: niente informazioni sul commit dentro l'APK.
+            vcsInfo.include = false
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

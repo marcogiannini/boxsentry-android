@@ -1,0 +1,5 @@
+• Guida «Mi hanno truffato: cosa faccio?», anche offline
+• App che possono usare microfono, fotocamera e posizione
+• Numero di telefono nei furti di dati
+• Avviso facoltativo sui messaggi truffa in arrivo, analizzati solo sul telefono
+• Andamento del punteggio, widget per la Home e tema scuro predefinito

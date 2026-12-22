@@ -16,6 +16,7 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - **vérification des liens entrants** : si vous définissez BoxSentry comme appli pour ouvrir les liens, chaque lien touché dans les SMS, discussions et e-mails est vérifié avant de s'ouvrir dans votre navigateur ; s'il est suspect, BoxSentry vous arrête et explique pourquoi (les sites officiels connus s'ouvrent tout de suite, les listes de phishing sont gardées sur le téléphone)
 - **filtre d'appels frauduleux** (Android 10+) : en tant qu'appli de « filtrage des appels », BoxSentry vérifie sur le téléphone les numéros absents de vos contacts et prévient par une notification s'ils sont surtaxés, satellites ou de pays d'où viennent les appels « à une sonnerie » ; il peut aussi les refuser
 - **DNS qui bloque les sites frauduleux** : vérifie si le DNS privé bloque phishing et malwares et explique comment configurer Quad9 (dns.quad9.net) en deux étapes
+- **alerte sur les messages frauduleux** (facultative, désactivée par défaut) : avec l'accès aux notifications, BoxSentry analyse sur le téléphone, sans internet, les SMS, messages et e-mails reçus et prévient si un message ressemble à une arnaque ; le texte n'est ni enregistré ni envoyé
 
 ### Téléphone
 - date des correctifs de sécurité et version d'Android encore suivie
@@ -39,14 +40,17 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - applis installées hors des stores et applis très anciennes
 - la gravité augmente si une appli aux autorisations dangereuses vient d'hors des stores
 - navigateurs et Android System WebView à mettre à jour, comparés à la dernière version stable de Chrome, Edge, Firefox et Brave
+- **micro, appareil photo et position** : quelles applis peuvent les utiliser, en signalant la position « tout le temps », avec un bouton pour gérer les autorisations de chaque appli
 
 ### Identité
 - e-mail dans les fuites de données (XposedOrNot et LeakCheck)
 - mots de passe volés via Have I Been Pwned : seuls les 5 premiers caractères de l'empreinte SHA-1 quittent le téléphone (k-anonymat)
 - pour les services touchés par une fuite, le lien vers le guide pour activer la **validation en deux étapes** ([2fa.directory](https://2fa.directory))
 - robustesse du mot de passe estimée avec zxcvbn (mots courants, noms, dates, suites, rangées du clavier) avec le temps pour le deviner
+- **numéro de téléphone** dans les fuites de données, comme dans la version de bureau : avec une clé LeakCheck (facultative, enregistrée uniquement sur le téléphone) la vérification est automatique ; toujours des conseils contre le SIM swap et le smishing
 
 ### Outils
+- **« Je me suis fait arnaquer : que faire ? »** : guide hors ligne avec les gestes immédiats pour carte, virement, compte volé, appli installée ou contrôle à distance, SIM bloquée, et comment porter plainte
 - vérification des liens suspects, aussi via **Partager** depuis WhatsApp, SMS, e-mail ou navigateur : marques imitées, noms ressemblants, lettres d'autres alphabets, adresses IP, « @ » dans le lien, liens raccourcis, âge du domaine (RDAP) et listes de phishing. Le site n'est jamais ouvert
 - analyse des **messages** suspects (SMS, e-mail, messagerie), aussi via **Partager** : phrases typiques des arnaques en cinq langues (urgence, compte bloqué, codes, colis, prix, « Coucou maman », contrôle à distance, faux organismes) et vérification des liens, numéros et IBAN qu'ils contiennent
 - lecture des **QR codes** depuis une photo ou une capture (aussi via **Partager**) : liens, réseaux Wi-Fi, paiements SEPA, numéros, SMS et cryptomonnaies
@@ -60,6 +64,7 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - **rapport de sécurité** à partager depuis l'Aperçu, en texte brut ou en PDF
 - vérification du **domaine e-mail** (SPF, DKIM, DMARC, MX et DNSSEC) : qui a une adresse sur son propre domaine voit si quelqu'un peut envoyer de faux e-mails en son nom
 - **raccourcis** par appui long sur l'icône (vérifier un lien, lire un QR code, vérifier un message) et la tuile **Vérifier avec BoxSentry** dans les réglages rapides
+- **évolution du score** dans l'Aperçu, **widget** pour l'écran d'accueil (score et vérification rapide des liens, QR codes et messages) et **thème** sombre, clair ou comme le système
 
 ## Installation
 
@@ -84,6 +89,7 @@ Les nouveautés de chaque version sont dans le [CHANGELOG](CHANGELOG.md).
 - **Liste des applis installées** (`QUERY_ALL_PACKAGES`) : pour trouver les applis aux autorisations dangereuses
 - **Photos et position des photos** : demandé seulement pour la recherche des photos GPS
 - **Notifications** : seulement si vous activez la vérification automatique
+- **Accès aux notifications** : seulement si vous activez l'alerte sur les messages frauduleux
 
 ## Confidentialité
 

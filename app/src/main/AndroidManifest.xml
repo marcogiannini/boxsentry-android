@@ -84,6 +84,33 @@
             </intent-filter>
         </service>
 
+        <!--
+            Analisi automatica dei messaggi (facoltativa, spenta di default): legge le notifiche
+            delle app di messaggi ed email solo dopo che l'utente le dà l'accesso.
+        -->
+        <service
+            android:name=".checks.MessageGuardService"
+            android:exported="true"
+            android:label="@string/mg_service_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Widget per la schermata Home: punteggio e scorciatoie. -->
+        <receiver
+            android:name=".ui.ScoreWidget"
+            android:exported="false"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_score_info" />
+        </receiver>
+
         <!-- Riquadro nelle impostazioni rapide: apre il controllo dei messaggi. -->
         <service
             android:name=".ui.CheckTileService"

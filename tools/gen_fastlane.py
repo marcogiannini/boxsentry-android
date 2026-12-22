@@ -23,6 +23,13 @@ SHORT = {
 
 # Note di versione brevi (massimo 500 caratteri) per versionCode.
 CHANGELOGS = {
+    7: {
+        "it-IT": "• Guida «Mi hanno truffato: cosa faccio?», anche offline\n• App che possono usare microfono, fotocamera e posizione\n• Numero di telefono nei furti di dati\n• Avviso facoltativo sui messaggi truffa in arrivo, analizzati solo sul telefono\n• Andamento del punteggio, widget per la Home e tema scuro predefinito",
+        "en-US": "• «I've been scammed: what now?» guide, works offline\n• Apps that can use microphone, camera and location\n• Phone number in data breaches\n• Optional alerts for incoming scam messages, analysed only on the phone\n• Score history, Home screen widget and dark theme by default",
+        "fr-FR": "• Guide « Je me suis fait arnaquer : que faire ? », aussi hors ligne\n• Applis pouvant utiliser micro, appareil photo et position\n• Numéro de téléphone dans les fuites de données\n• Alerte facultative sur les messages frauduleux reçus, analysés uniquement sur le téléphone\n• Évolution du score, widget d'accueil et thème sombre par défaut",
+        "de-DE": "• Anleitung «Ich wurde betrogen: Was tun?», auch offline\n• Apps mit Zugriff auf Mikrofon, Kamera und Standort\n• Telefonnummer in Datenlecks\n• Optionale Warnung bei eingehenden Betrugsnachrichten, nur auf dem Telefon analysiert\n• Punkteverlauf, Startbildschirm-Widget und dunkles Design als Standard",
+        "es-ES": "• Guía «Me han estafado: ¿qué hago?», también sin conexión\n• Apps que pueden usar micrófono, cámara y ubicación\n• Número de teléfono en filtraciones de datos\n• Aviso opcional de mensajes fraudulentos entrantes, analizados solo en el teléfono\n• Evolución de la puntuación, widget de inicio y tema oscuro por defecto",
+    },
     6: {
         "it-IT": "Nuova Protezione attiva nella Panoramica:\n• Controllo dei link in ingresso: BoxSentry come app per i link controlla ogni link prima di aprirlo nel browser e ferma quelli sospetti\n• Filtro chiamate truffa (Android 10+): avviso per numeri a pagamento, satellitari e chiamate «a squillo», con blocco a scelta\n• DNS che blocca i siti truffa: controllo e guida per Quad9",
         "en-US": "New Active protection on the Overview:\n• Incoming link check: as the link app, BoxSentry checks every link before opening it in your browser and stops suspicious ones\n• Scam call filter (Android 10+): warns about premium-rate, satellite and «one-ring» numbers, with optional blocking\n• DNS that blocks scam sites: check and Quad9 guide",

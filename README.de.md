@@ -16,6 +16,7 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 - **Prüfung eingehender Links**: Wenn du BoxSentry als App zum Öffnen von Links festlegst, wird jeder in SMS, Chats und E-Mails angetippte Link geprüft, bevor er sich in deinem Browser öffnet; ist er verdächtig, hält BoxSentry dich auf und erklärt warum (bekannte offizielle Seiten öffnen sich sofort, die Phishing-Listen bleiben auf dem Telefon)
 - **Betrugsanruf-Filter** (Android 10+): Als «Anruffilter»-App prüft BoxSentry auf dem Telefon Nummern, die nicht in deinen Kontakten sind, und warnt per Benachrichtigung bei Premium-, Satelliten- oder Ping-Anruf-Nummern; auf Wunsch lehnt es sie ab
 - **DNS, das Betrugsseiten blockiert**: prüft, ob das private DNS Phishing und Malware blockiert, und erklärt, wie man Quad9 (dns.quad9.net) in zwei Schritten einrichtet
+- **Warnung bei Betrugsnachrichten** (optional, standardmäßig aus): Mit Zugriff auf Benachrichtigungen analysiert BoxSentry eingehende SMS, Chats und E-Mails auf dem Telefon, ohne Internet, und warnt, wenn eine Nachricht nach Betrug aussieht; der Text wird weder gespeichert noch gesendet
 
 ### Telefon
 - Datum der Sicherheitspatches und ob die Android-Version noch unterstützt wird
@@ -39,14 +40,17 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 - außerhalb der Stores installierte und sehr alte Apps
 - die Schwere steigt, wenn eine App mit gefährlichen Berechtigungen nicht aus einem Store stammt
 - Browser und Android System WebView, die aktualisiert werden müssen, verglichen mit der neuesten stabilen Version von Chrome, Edge, Firefox und Brave
+- **Mikrofon, Kamera und Standort**: welche Apps sie nutzen dürfen, mit Hervorhebung von «immer» beim Standort und einer Schaltfläche, um die Berechtigungen jeder App zu verwalten
 
 ### Identität
 - E-Mail in Datenlecks (XposedOrNot und LeakCheck)
 - gestohlene Passwörter über Have I Been Pwned: nur die ersten 5 Zeichen des SHA-1-Hashes verlassen das Telefon (k-Anonymität)
 - für die von einem Datenleck betroffenen Dienste der Link zur Anleitung für die **Zwei-Faktor-Authentifizierung** ([2fa.directory](https://2fa.directory))
 - Passwortstärke geschätzt mit zxcvbn (häufige Wörter, Namen, Daten, Folgen, Tastaturreihen) mit der Zeit zum Erraten
+- **Telefonnummer** in Datenlecks wie in der Desktop-Version: Mit einem LeakCheck-Schlüssel (optional, nur auf dem Telefon gespeichert) läuft die Prüfung automatisch; immer Tipps gegen SIM-Swap und Smishing
 
 ### Werkzeuge
+- **«Ich wurde betrogen: Was tun?»**: Offline-Anleitung mit den Sofortmaßnahmen bei Karte, Überweisung, gestohlenem Konto, installierter App oder Fernzugriff, gesperrter SIM und zur Anzeige
 - Prüfung verdächtiger Links, auch über **Teilen** aus WhatsApp, SMS, E-Mail oder Browser: nachgeahmte Marken, ähnliche Namen, Buchstaben anderer Alphabete, IP-Adressen, „@“ im Link, gekürzte Links, Alter der Domain (RDAP) und Phishing-Listen. Die Seite wird nie geöffnet
 - Prüfung verdächtiger **Nachrichten** (SMS, E-Mail, Chat), auch über **Teilen**: typische Betrugsformulierungen in fünf Sprachen (Zeitdruck, gesperrtes Konto, Codes, Pakete, Gewinne, „Hallo Mama“, Fernsteuerung, falsche Behörden) und Prüfung der enthaltenen Links, Nummern und IBANs
 - Lesen von **QR-Codes** aus Foto oder Screenshot (auch über **Teilen**): Links, WLANs, SEPA-Zahlungen, Nummern, SMS und Kryptowährungen
@@ -60,6 +64,7 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 - **Sicherheitsbericht** zum Teilen aus der Übersicht, als Klartext oder PDF
 - Prüfung der **E-Mail-Domain** (SPF, DKIM, DMARC, MX und DNSSEC): Wer eine Adresse mit eigener Domain hat, sieht, ob jemand gefälschte E-Mails in seinem Namen senden kann
 - **Verknüpfungen** durch langes Drücken des Symbols (Link prüfen, QR-Code lesen, Nachricht prüfen) und die Kachel **Mit BoxSentry prüfen** in den Schnelleinstellungen
+- **Verlauf der Punktzahl** in der Übersicht, **Widget** für den Startbildschirm (Wert und schnelle Prüfung von Links, QR-Codes und Nachrichten) und **Design** dunkel, hell oder wie das System
 
 ## Installation
 
@@ -84,6 +89,7 @@ Die Neuerungen jeder Version stehen im [CHANGELOG](CHANGELOG.md).
 - **Liste der installierten Apps** (`QUERY_ALL_PACKAGES`): um Apps mit gefährlichen Berechtigungen zu finden
 - **Fotos und Standort in Fotos**: nur bei der GPS-Fotosuche angefragt
 - **Benachrichtigungen**: nur wenn du die automatische Prüfung einschaltest
+- **Zugriff auf Benachrichtigungen**: nur wenn du die Warnung bei Betrugsnachrichten einschaltest
 
 ## Datenschutz
 

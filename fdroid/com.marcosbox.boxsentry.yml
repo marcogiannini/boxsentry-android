@@ -1,0 +1,37 @@
+# Metadati per fdroiddata (https://gitlab.com/fdroid/fdroiddata), file metadata/com.marcosbox.boxsentry.yml.
+# Le descrizioni, l'icona e le note di versione vengono lette da fastlane/metadata/android nel repository.
+AntiFeatures:
+  NonFreeNet:
+    en-US: Some checks use online services that are not free software (Have I Been Pwned, XposedOrNot, LeakCheck, Cloudflare, Shodan InternetDB, OpenPhish, Phishing Army, StopForumSpam).
+    it-IT: Alcuni controlli usano servizi online che non sono software libero (Have I Been Pwned, XposedOrNot, LeakCheck, Cloudflare, Shodan InternetDB, OpenPhish, Phishing Army, StopForumSpam).
+Categories:
+  - Security
+License: MIT
+AuthorName: Marco Giannini
+WebSite: https://www.marcosbox.com
+SourceCode: https://github.com/marcogiannini/boxsentry-android
+IssueTracker: https://github.com/marcogiannini/boxsentry-android/issues
+Changelog: https://github.com/marcogiannini/boxsentry-android/blob/main/CHANGELOG.md
+
+AutoName: BoxSentry
+
+RepoType: git
+Repo: https://github.com/marcogiannini/boxsentry-android.git
+# Build riproducibile: F-Droid compila l'app e, se l'APK è identico a quello delle Release,
+# pubblica quello firmato da Marco. Così chi ha installato l'APK da GitHub può aggiornare da F-Droid.
+Binaries: https://github.com/marcogiannini/boxsentry-android/releases/download/v%v/BoxSentry-%v-android.apk
+
+Builds:
+  - versionName: 0.6.0
+    versionCode: 7
+    commit: v0.6.0
+    subdir: app
+    gradle:
+      - yes
+
+AllowedAPKSigningKeys: fab79fea8d1c0e5018befa32236ce7a150b581e50ffdc97c07b73d164d51903c
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.6.0
+CurrentVersionCode: 7

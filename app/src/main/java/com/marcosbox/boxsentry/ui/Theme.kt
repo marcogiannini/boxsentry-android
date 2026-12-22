@@ -4,7 +4,12 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import com.marcosbox.boxsentry.checks.Severity
 
@@ -67,7 +72,37 @@ private val Light = lightColorScheme(
     error = Color(0xFFC62828),
 )
 
+/** Tema dell'app: scuro di default, come nella versione desktop. */
+enum class ThemeMode { DARK, LIGHT, SYSTEM }
+
+object ThemePref {
+    private const val K = "theme"
+    var mode by mutableStateOf(ThemeMode.DARK)
+        private set
+    private var loaded = false
+
+    fun load(ctx: Context) {
+        if (loaded) return
+        loaded = true
+        val v = ctx.getSharedPreferences("boxsentry", Context.MODE_PRIVATE).getString(K, null)
+        mode = ThemeMode.values().firstOrNull { it.name == v } ?: ThemeMode.DARK
+    }
+
+    fun set(ctx: Context, m: ThemeMode) {
+        mode = m
+        ctx.getSharedPreferences("boxsentry", Context.MODE_PRIVATE).edit().putString(K, m.name).apply()
+    }
+}
+
+@Composable
+fun isDarkTheme(): Boolean = when (ThemePref.mode) {
+    ThemeMode.DARK -> true
+    ThemeMode.LIGHT -> false
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+}
+
 @Composable
 fun BoxSentryTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) Dark else Light, content = content)
+    ThemePref.load(LocalContext.current)
+    MaterialTheme(colorScheme = if (isDarkTheme()) Dark else Light, content = content)
 }

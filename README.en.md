@@ -16,6 +16,7 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - **incoming link check**: if you set BoxSentry as the app that opens links, every link you tap in texts, chats and emails is checked before it opens in your browser; if it's suspicious, BoxSentry stops you and explains why (well-known official sites open straight away, phishing lists are kept on the phone)
 - **scam call filter** (Android 10+): as the «call screening» app, BoxSentry checks numbers that aren't in your contacts on the phone and warns you with a notification if they're premium-rate, satellite or from countries «one-ring» scams come from; optionally it can reject them
 - **DNS that blocks scam sites**: checks whether Private DNS blocks phishing and malware and explains how to set Quad9 (dns.quad9.net) in two steps
+- **scam message alerts** (optional, off by default): with notification access BoxSentry analyses incoming texts, chats and emails on the phone, without internet, and warns you if a message looks like a scam; the text is neither saved nor sent
 
 ### Phone
 - security patch date and whether the Android version is still supported
@@ -39,14 +40,17 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - apps installed outside the stores and very old apps (targetSdk below 28)
 - severity goes up when an app with dangerous permissions was installed outside the stores
 - browsers and Android System WebView that need updating, compared with the latest stable Chrome, Edge, Firefox and Brave
+- **microphone, camera and location**: which apps can use them, highlighting «all the time» location, with a button to manage each app's permissions
 
 ### Identity
 - email in data breaches (XposedOrNot and LeakCheck)
 - stolen passwords via Have I Been Pwned: only the first 5 characters of the SHA-1 hash leave the phone (k-anonymity)
 - for the services involved in a breach, the link to the guide for turning on **two-step verification** ([2fa.directory](https://2fa.directory))
 - password strength estimated with zxcvbn (common words, names, dates, sequences, keyboard rows) with the time needed to guess it
+- **phone number** in data breaches, as in the desktop version: with a LeakCheck key (optional, saved only on the phone) the check is automatic; always tips against SIM swap and smishing and, for Italian numbers, the do-not-call register
 
 ### Tools
+- **«I've been scammed: what now?»**: offline guide with the steps to take right away for card, transfer, stolen account, installed app or remote control, blocked SIM, and how to report it
 - suspicious link check, also via **Share** from WhatsApp, SMS, email or the browser: imitated brands, look-alike names, letters from other alphabets, IP addresses, «@» in the link, shortened links, domain age (RDAP) and phishing lists (OpenPhish, Phishing Army). The site is never opened
 - **message** check for suspicious texts, emails and chats, also via **Share**: typical scam phrases in five languages (urgency, blocked account, codes, parcels, prizes, «Hi Mum», remote control, fake authorities) plus a check of the links, numbers and IBANs they contain
 - **QR code** reading from a photo or screenshot (also via **Share**): links, Wi-Fi networks, SEPA payments, numbers, SMS and cryptocurrencies
@@ -60,6 +64,7 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - **security report** to share from the Overview, as plain text or PDF
 - **email domain** check (SPF, DKIM, DMARC, MX and DNSSEC): people with an address on their own domain see whether someone can send fake emails in their name
 - **shortcuts** by long-pressing the icon (check a link, read a QR code, check a message) and a **Check with BoxSentry** quick settings tile
+- **score history** on the Overview, a **Home screen widget** (score and quick check of links, QR codes and messages) and a dark, light or system **theme**
 
 ## Installation
 
@@ -84,6 +89,7 @@ What's new in each version is in the [CHANGELOG](CHANGELOG.md).
 - **List of installed apps** (`QUERY_ALL_PACKAGES`): to find apps with dangerous permissions
 - **Photos and photo location**: requested only when you use the GPS photo search
 - **Notifications**: only if you turn on the automatic check
+- **Notification access**: only if you turn on scam message alerts
 
 ## Privacy
 

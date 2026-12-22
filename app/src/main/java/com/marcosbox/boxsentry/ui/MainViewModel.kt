@@ -16,6 +16,7 @@ import com.marcosbox.boxsentry.checks.FileCheck
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.IbanCheck
 import com.marcosbox.boxsentry.checks.Leaks
+import com.marcosbox.boxsentry.checks.score
 import com.marcosbox.boxsentry.checks.LinkCheck
 import com.marcosbox.boxsentry.checks.MessageCheck
 import com.marcosbox.boxsentry.checks.NetworkChecks
@@ -28,6 +29,9 @@ import com.marcosbox.boxsentry.checks.SenderCheck
 import com.marcosbox.boxsentry.checks.DomainCheck
 import com.marcosbox.boxsentry.checks.Monitor
 import com.marcosbox.boxsentry.checks.Protection
+import com.marcosbox.boxsentry.checks.History
+import com.marcosbox.boxsentry.checks.MessageGuard
+import com.marcosbox.boxsentry.checks.Sensitive
 import com.marcosbox.boxsentry.checks.SpeedTest
 import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Updater
@@ -45,7 +49,7 @@ import kotlinx.coroutines.withContext
 enum class Tab { HOME, PHONE, APPS, IDENTITY, TOOLS, ABOUT }
 
 /** Strumenti, nell'ordine del menu. */
-enum class Tool { LINK, MESSAGE, SENDER, DOMAIN, QR, NUMBER, IBAN, FILE, SPEED, GENERATOR, PHOTOS }
+enum class Tool { SCAMMED, LINK, MESSAGE, SENDER, DOMAIN, QR, NUMBER, IBAN, FILE, SPEED, GENERATOR, PHOTOS }
 
 data class FileState(
     val busy: Boolean = false,
@@ -98,6 +102,8 @@ data class ProtectionState(
     val callOn: Boolean = false,
     val blockCalls: Boolean = false,
     val dns: Protection.Dns? = null,
+    val msgGuardOn: Boolean = false,
+    val msgGuardAccess: Boolean = false,
 )
 
 data class UiState(
@@ -140,6 +146,11 @@ data class UiState(
     val monitorOn: Boolean = false,
     val monitorEmails: List<String> = emptyList(),
     val protection: ProtectionState = ProtectionState(),
+    val phoneBusy: Boolean = false,
+    val phoneResult: List<Finding>? = null,
+    val hasLeakKey: Boolean = false,
+    val sensitive: Map<Sensitive.Kind, List<Sensitive.App>>? = null,
+    val history: List<History.Point> = emptyList(),
 ) {
     val scanFindings: List<Finding> get() = device + network + apps
 }
@@ -158,7 +169,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     init {
         val store = Updater.store(ctx)
         val auto = prefs.getBoolean("update_auto", true)
-        _state.update { it.copy(update = UpdateState(store = store, auto = auto), monitorOn = Monitor.enabled(ctx), monitorEmails = Monitor.emails(ctx)) }
+        _state.update { it.copy(update = UpdateState(store = store, auto = auto), monitorOn = Monitor.enabled(ctx), monitorEmails = Monitor.emails(ctx),
+            hasLeakKey = Leaks.leakCheckKey(ctx).isNotBlank(), history = History.all(ctx)) }
         // Controllo automatico all'avvio, solo se l'app non viene da uno store che la aggiorna da solo.
         if (auto && store == null) checkUpdates(manual = false)
     }
@@ -174,8 +186,37 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             callOn = Protection.callGuardOn(ctx),
             blockCalls = Protection.blockCalls(ctx),
             dns = runCatching { Protection.dns(ctx) }.getOrNull(),
+            msgGuardOn = MessageGuard.enabled(ctx),
+            msgGuardAccess = MessageGuard.accessGranted(ctx),
         )
         _state.update { it.copy(protection = p) }
+    }
+
+    fun setMsgGuard(on: Boolean) {
+        MessageGuard.setEnabled(ctx, on)
+        refreshProtection()
+    }
+
+    // ───────── Numero di telefono nei furti di dati ─────────
+
+    fun checkPhone(number: String) {
+        if (number.isBlank() || _state.value.phoneBusy) return
+        _state.update { it.copy(phoneBusy = true, phoneResult = null) }
+        viewModelScope.launch {
+            val r = withContext(Dispatchers.IO) { runCatching { Leaks.checkPhone(ctx, number) }.getOrDefault(emptyList()) }
+            _state.update { it.copy(phoneBusy = false, phoneResult = r) }
+        }
+    }
+
+    fun setLeakKey(key: String) {
+        Leaks.setLeakCheckKey(ctx, key)
+        _state.update { it.copy(hasLeakKey = key.isNotBlank(), phoneResult = null) }
+    }
+
+    /** Messaggio arrivato dall'avviso dell'analisi automatica: si apre il controllo completo. */
+    fun checkMessageFrom(text: String) {
+        _state.update { it.copy(tab = Tab.TOOLS, tool = Tool.MESSAGE, msgInput = text.trim(), msgResult = null) }
+        checkMessage()
     }
 
     fun setOpenSafe(on: Boolean) {
@@ -242,6 +283,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(apps = apps) }
             val net = withContext(Dispatchers.IO) { runCatching { NetworkChecks.run(ctx) }.getOrDefault(emptyList()) }
             _state.update { it.copy(network = net, scanning = false, scanned = true, lastScan = System.currentTimeMillis()) }
+            // Storico del punteggio e widget sulla schermata Home.
+            History.record(ctx, score(_state.value.scanFindings))
+            _state.update { it.copy(history = History.all(ctx)) }
+            runCatching { ScoreWidget.refresh(ctx) }
+            val sens = withContext(Dispatchers.IO) { runCatching { Sensitive.scan(ctx) }.getOrNull() }
+            _state.update { it.copy(sensitive = sens) }
             // Il controllo automatico non notificherà i problemi che hai appena visto.
             if (Monitor.enabled(ctx)) Monitor.rememberProblems(ctx, device + apps)
         }
