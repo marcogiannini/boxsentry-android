@@ -18,6 +18,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.printToLog
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import com.marcosbox.boxsentry.ui.MainActivity
 import com.marcosbox.boxsentry.ui.MainViewModel
 import com.marcosbox.boxsentry.ui.Tab
@@ -60,9 +62,21 @@ class SmokeTest {
     private fun s(id: Int) = ctx.getString(id)
     private var shot = 0
 
+    /** Chiude gli avvisi di sistema dell'emulatore («… non risponde»), che coprirebbero gli screenshot. */
+    private fun dismissSystemDialogs() {
+        val d = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+        repeat(3) {
+            val b = d.findObject(By.text("Wait")) ?: d.findObject(By.text("Attendi")) ?: return
+            b.click()
+            Thread.sleep(500)
+        }
+    }
+
     private fun screenshot() {
         rule.waitForIdle()
         Thread.sleep(800)
+        dismissSystemDialogs()
+        Thread.sleep(300)
         val bmp: Bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
         val dir = File(ctx.getExternalFilesDir(null), "screenshots").apply { mkdirs() }
         shot++
@@ -96,6 +110,10 @@ class SmokeTest {
     }
 
     private fun flow() {
+        dismissSystemDialogs()
+        // Avvertenza del primo avvio.
+        rule.onNodeWithText(s(R.string.disclaimer_accept)).performClick()
+        rule.waitForIdle()
         // Panoramica e controllo completo del telefono.
         rule.onNodeWithText(s(R.string.scan_start)).performScrollTo().performClick()
         rule.waitUntilAtLeastOneExists(hasText(s(R.string.scan_again)), timeoutMillis = 180_000)

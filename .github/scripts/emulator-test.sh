@@ -9,6 +9,10 @@ TEST=app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb root || true
 sleep 3
 adb wait-for-device
+# L'emulatore appena avviato è lento: si aspetta e si chiudono gli avvisi «… non risponde».
+sleep 20
+adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
+adb shell input keyevent KEYCODE_HOME || true
 for L in en-US it-IT; do
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   adb install -r -g "$APK"
