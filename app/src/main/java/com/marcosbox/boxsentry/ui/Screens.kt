@@ -217,6 +217,9 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
     }
 }
 
+/** Pagina Ko-fi per le donazioni (Marco's Box). */
+const val KOFI_URL = "https://ko-fi.com/marcosbox"
+
 // ───────────────────────── Storico del punteggio ─────────────────────────
 
 @Composable
@@ -1121,6 +1124,10 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
                 OutlinedButton(onClick = { uri.openUri("https://github.com/marcogiannini/boxsentry-android") }) { Text("GitHub") }
                 OutlinedButton(onClick = { uri.openUri("https://marcosbox.com") }) { Text("Marco's Box") }
             }
+        }
+        SectionCard(stringResource(R.string.donate_title)) {
+            Text(stringResource(R.string.donate_text), style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = { uri.openUri(KOFI_URL) }) { Text(stringResource(R.string.donate_button)) }
         }
         SectionCard(stringResource(R.string.about_privacy)) {
             Text(stringResource(R.string.about_privacy_text), style = MaterialTheme.typography.bodyMedium)

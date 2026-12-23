@@ -667,6 +667,9 @@
     <string name="widget_link">Lien</string>
     <string name="widget_qr">QR code</string>
     <string name="widget_msg">Message</string>
+    <string name="donate_title">Soutenir BoxSentry</string>
+    <string name="donate_text">BoxSentry est gratuit, open source, sans publicité ni pistage. S\'il vous est utile, vous pouvez offrir un café à Marco sur Ko-fi : cela aide à maintenir l\'appli et à ajouter de nouvelles vérifications.</string>
+    <string name="donate_button">Offrir un café sur Ko-fi</string>
     <string name="theme_title">Thème</string>
     <string name="theme_dark">Sombre</string>
     <string name="theme_light">Clair</string>

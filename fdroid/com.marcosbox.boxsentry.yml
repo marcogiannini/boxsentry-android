@@ -12,6 +12,7 @@ WebSite: https://www.marcosbox.com
 SourceCode: https://github.com/marcogiannini/boxsentry-android
 IssueTracker: https://github.com/marcogiannini/boxsentry-android/issues
 Changelog: https://github.com/marcogiannini/boxsentry-android/blob/main/CHANGELOG.md
+Donate: https://ko-fi.com/marcosbox
 
 AutoName: BoxSentry
 
@@ -22,9 +23,9 @@ Repo: https://github.com/marcogiannini/boxsentry-android.git
 Binaries: https://github.com/marcogiannini/boxsentry-android/releases/download/v%v/BoxSentry-%v-android.apk
 
 Builds:
-  - versionName: 0.6.2
-    versionCode: 9
-    commit: v0.6.2
+  - versionName: 0.6.3
+    versionCode: 10
+    commit: v0.6.3
     subdir: app
     gradle:
       - yes
@@ -33,5 +34,5 @@ AllowedAPKSigningKeys: fab79fea8d1c0e5018befa32236ce7a150b581e50ffdc97c07b73d164
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 0.6.2
-CurrentVersionCode: 9
+CurrentVersion: 0.6.3
+CurrentVersionCode: 10

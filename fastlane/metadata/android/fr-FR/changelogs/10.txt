@@ -1,0 +1,1 @@
+Nouvelle section « Soutenir BoxSentry » dans À propos, avec le lien Ko-fi pour les dons. Les titres longs de la barre du haut ne sont plus coupés.

@@ -1,0 +1,1 @@
+Nueva sección «Apoya BoxSentry» en Información, con el enlace a Ko-fi para donaciones. Los títulos largos de la barra superior ya no se cortan.

@@ -1,0 +1,1 @@
+Neuer Abschnitt «BoxSentry unterstützen» in Info, mit dem Ko-fi-Link für Spenden. Lange Titel in der oberen Leiste werden nicht mehr abgeschnitten.

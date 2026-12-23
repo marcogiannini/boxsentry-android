@@ -4,6 +4,8 @@
 
 <p align="center"><b>Italiano</b> · <a href="README.en.md">English</a> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a></p>
 
+<p align="center"><a href="https://ko-fi.com/marcosbox"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Ko-fi"></a></p>
+
 **Controllo di sicurezza e privacy per Android**, app nativa in Kotlin e Jetpack Compose. Un progetto di [Marco's Box](https://www.marcosbox.com). È la versione per telefono di [BoxSentry per computer](https://github.com/marcogiannini/boxsentry).
 
 BoxSentry controlla il telefono in cinque schede: **Panoramica**, **Telefono** (con la rete), **App**, **Identità** e **Strumenti**. Per ogni problema spiega **come risolverlo** e non modifica mai nulla da solo.
@@ -112,6 +114,12 @@ Basta cambiare `versionName` e `versionCode` in `app/build.gradle.kts` e aggiung
 ## Riconoscimenti
 
 Servizi usati: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La lista di parole per le passphrase è la [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Controllo del mittente: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS di Cloudflare. Rete: Team Cymru. Verifica in due passaggi: [2fa.directory](https://2fa.directory). Test di velocità: Cloudflare. I QR code sono letti con [ZXing](https://github.com/zxing/zxing) (Apache 2.0). Robustezza delle password: [zxcvbn4j](https://github.com/nulab/zxcvbn4j) (MIT). Versioni dei browser: Google, Mozilla, GitHub.
+
+## Sostieni BoxSentry
+
+BoxSentry è gratuito, open source e senza pubblicità né tracciamento. Se ti è utile, puoi offrirmi un caffè su Ko-fi: aiuta a mantenere l'app e ad aggiungere nuovi controlli.
+
+<a href="https://ko-fi.com/marcosbox"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Ko-fi"></a>
 
 ## Avvertenze
 

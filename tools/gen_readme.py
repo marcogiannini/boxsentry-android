@@ -117,6 +117,15 @@ T = {
  lic="Lizenz", lic_text="[MIT](LICENSE) © Marco Giannini",
 ),
 }
+# Donazioni (Ko-fi di Marco's Box)
+KOFI = "https://ko-fi.com/marcosbox"
+DONATE = {
+    "it": ("Sostieni BoxSentry", "BoxSentry è gratuito, open source e senza pubblicità né tracciamento. Se ti è utile, puoi offrirmi un caffè su Ko-fi: aiuta a mantenere l'app e ad aggiungere nuovi controlli."),
+    "en": ("Support BoxSentry", "BoxSentry is free, open source and has no ads or tracking. If you find it useful, you can buy me a coffee on Ko-fi: it helps keep the app going and add new checks."),
+    "es": ("Apoya BoxSentry", "BoxSentry es gratuito, de código abierto y sin publicidad ni rastreo. Si te resulta útil, puedes invitarme a un café en Ko-fi: ayuda a mantener la app y a añadir nuevas comprobaciones."),
+    "fr": ("Soutenir BoxSentry", "BoxSentry est gratuit, open source, sans publicité ni pistage. S'il vous est utile, vous pouvez m'offrir un café sur Ko-fi : cela aide à maintenir l'appli et à ajouter de nouvelles vérifications."),
+    "de": ("BoxSentry unterstützen", "BoxSentry ist kostenlos, Open Source und ohne Werbung oder Tracking. Wenn es dir nützt, kannst du mir auf Ko-fi einen Kaffee spendieren: Das hilft, die App zu pflegen und neue Prüfungen hinzuzufügen."),
+}
 def nav(cur):
     return " · ".join(f"<b>{n}</b>" if c == cur else f'<a href="{f}">{n}</a>' for c, f, n in LANGS)
 for code, fname, _ in LANGS:
@@ -127,6 +136,8 @@ for code, fname, _ in LANGS:
 <h1 align="center">BoxSentry per Android</h1>
 
 <p align="center">{nav(code)}</p>
+
+<p align="center"><a href="{KOFI}"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Ko-fi"></a></p>
 
 {t["tagline"]}
 
@@ -183,6 +194,12 @@ for code, fname, _ in LANGS:
 ## {t["credits"]}
 
 {t["credits_text"]}
+
+## {DONATE[code][0]}
+
+{DONATE[code][1]}
+
+<a href="{KOFI}"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Ko-fi"></a>
 
 ## {t["disc"]}
 

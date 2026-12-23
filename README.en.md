@@ -4,6 +4,8 @@
 
 <p align="center"><a href="README.md">Italiano</a> · <b>English</b> · <a href="README.es.md">Español</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a></p>
 
+<p align="center"><a href="https://ko-fi.com/marcosbox"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Ko-fi"></a></p>
+
 **Security and privacy checker for Android**, a native app in Kotlin and Jetpack Compose. A [Marco's Box](https://www.marcosbox.com) project. It's the phone version of [BoxSentry for computers](https://github.com/marcogiannini/boxsentry).
 
 BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the network), **Apps**, **Identity** and **Tools**. For every problem it explains **how to fix it** and never changes anything on its own.
@@ -112,6 +114,12 @@ Change `versionName` and `versionCode` in `app/build.gradle.kts` and add the not
 ## Credits
 
 Services used: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. The passphrase word list is the [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Sender check: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), Cloudflare DNS-over-HTTPS. Network: Team Cymru. Two-step verification: [2fa.directory](https://2fa.directory). Speed test: Cloudflare. QR codes are read with [ZXing](https://github.com/zxing/zxing) (Apache 2.0). Password strength: [zxcvbn4j](https://github.com/nulab/zxcvbn4j) (MIT). Browser versions: Google, Mozilla, GitHub.
+
+## Support BoxSentry
+
+BoxSentry is free, open source and has no ads or tracking. If you find it useful, you can buy me a coffee on Ko-fi: it helps keep the app going and add new checks.
+
+<a href="https://ko-fi.com/marcosbox"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Ko-fi"></a>
 
 ## Disclaimer
 

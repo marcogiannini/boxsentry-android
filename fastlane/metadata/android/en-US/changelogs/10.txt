@@ -1,0 +1,1 @@
+New «Support BoxSentry» section in About, with the Ko-fi link for donations. Long titles in the top bar are no longer cut off mid-word.

@@ -4,6 +4,21 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.6.3](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.6.3) — 2026-12-23
+
+Piccola versione con il modo per sostenere BoxSentry.
+
+### Novità
+- Nuova sezione **Sostieni BoxSentry** nella schermata Informazioni: BoxSentry resta gratuito, open source e senza pubblicità né tracciamento; chi vuole può offrire un caffè su [Ko-fi](https://ko-fi.com/marcosbox)
+- Pulsante «Sponsor» anche nella pagina GitHub del progetto
+
+### Correzioni
+- I titoli lunghi nella barra in alto, come «Mi hanno truffato: cosa faccio?», finiscono con i puntini invece di essere tagliati a metà
+
+---
+
+☕ Se BoxSentry ti è utile, puoi sostenerlo su [Ko-fi](https://ko-fi.com/marcosbox).
+
 ## [0.6.2](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.6.2) — 2026-12-23
 
 Nuova icona: il logo di BoxSentry ora riempie l'icona invece di restare piccolo dentro un cerchio bianco.

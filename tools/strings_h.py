@@ -86,6 +86,11 @@ N = {
 "widget_qr": ("QR code", "QR code", "QR code", "QR-Code", "Código QR"),
 "widget_msg": ("Messaggio", "Message", "Message", "Nachricht", "Mensaje"),
 
+# ───── Donazioni ─────
+"donate_title": ("Sostieni BoxSentry", "Support BoxSentry", "Soutenir BoxSentry", "BoxSentry unterstützen", "Apoya BoxSentry"),
+"donate_text": ("BoxSentry è gratuito, open source e senza pubblicità né tracciamento. Se ti è utile, puoi offrire un caffè a Marco su Ko-fi: aiuta a mantenere l'app e ad aggiungere nuovi controlli.", "BoxSentry is free, open source and has no ads or tracking. If you find it useful, you can buy Marco a coffee on Ko-fi: it helps keep the app going and add new checks.", "BoxSentry est gratuit, open source, sans publicité ni pistage. S'il vous est utile, vous pouvez offrir un café à Marco sur Ko-fi : cela aide à maintenir l'appli et à ajouter de nouvelles vérifications.", "BoxSentry ist kostenlos, Open Source und ohne Werbung oder Tracking. Wenn es dir nützt, kannst du Marco auf Ko-fi einen Kaffee spendieren: Das hilft, die App zu pflegen und neue Prüfungen hinzuzufügen.", "BoxSentry es gratuito, de código abierto y sin publicidad ni rastreo. Si te resulta útil, puedes invitar a Marco a un café en Ko-fi: ayuda a mantener la app y a añadir nuevas comprobaciones."),
+"donate_button": ("Offri un caffè su Ko-fi", "Buy a coffee on Ko-fi", "Offrir un café sur Ko-fi", "Kaffee auf Ko-fi spendieren", "Invitar a un café en Ko-fi"),
+
 # ───── Tema ─────
 "theme_title": ("Tema", "Theme", "Thème", "Design", "Tema"),
 "theme_dark": ("Scuro", "Dark", "Sombre", "Dunkel", "Oscuro"),

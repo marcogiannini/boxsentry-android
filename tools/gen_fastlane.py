@@ -23,6 +23,13 @@ SHORT = {
 
 # Note di versione brevi (massimo 500 caratteri) per versionCode.
 CHANGELOGS = {
+    10: {
+        "it-IT": "Nuova sezione «Sostieni BoxSentry» in Informazioni, con il link a Ko-fi per le donazioni. Titoli lunghi nella barra in alto ora non vengono più tagliati a metà.",
+        "en-US": "New «Support BoxSentry» section in About, with the Ko-fi link for donations. Long titles in the top bar are no longer cut off mid-word.",
+        "fr-FR": "Nouvelle section « Soutenir BoxSentry » dans À propos, avec le lien Ko-fi pour les dons. Les titres longs de la barre du haut ne sont plus coupés.",
+        "de-DE": "Neuer Abschnitt «BoxSentry unterstützen» in Info, mit dem Ko-fi-Link für Spenden. Lange Titel in der oberen Leiste werden nicht mehr abgeschnitten.",
+        "es-ES": "Nueva sección «Apoya BoxSentry» en Información, con el enlace a Ko-fi para donaciones. Los títulos largos de la barra superior ya no se cortan.",
+    },
     9: {
         "it-IT": "Nuova icona adattiva: logo più grande su sfondo scuro, con versione monocromatica per le icone a tema di Android 13+.",
         "en-US": "New adaptive icon: bigger logo on a dark background, with a monochrome version for Android 13+ themed icons.",
