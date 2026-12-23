@@ -15,12 +15,13 @@ for L in en-US it-IT; do
   adb install -r -g "$TEST"
   OUT=$(adb shell am instrument -w -e lang "$L" "$PKG.test/androidx.test.runner.AndroidJUnitRunner")
   echo "$OUT"
+  mkdir -p "shots/$L"
+  adb pull "/sdcard/Android/data/$PKG/files/screenshots/." "shots/$L/" || true
+  ls -la "shots/$L" || true
   if ! echo "$OUT" | grep -q "^OK ("; then
     echo "::error::La prova sull'emulatore ($L) non è riuscita"
+    adb logcat -d -s BoxSentrySmoke:* | tail -200 || true
     adb logcat -d -t 400 '*:E' || true
     exit 1
   fi
-  mkdir -p "shots/$L"
-  adb pull "/sdcard/Android/data/$PKG/files/screenshots/." "shots/$L/"
-  ls -la "shots/$L"
 done

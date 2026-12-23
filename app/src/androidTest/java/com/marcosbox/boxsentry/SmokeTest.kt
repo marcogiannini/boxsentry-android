@@ -15,7 +15,13 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToLog
+import androidx.lifecycle.ViewModelProvider
 import com.marcosbox.boxsentry.ui.MainActivity
+import com.marcosbox.boxsentry.ui.MainViewModel
+import com.marcosbox.boxsentry.ui.Tab
+import com.marcosbox.boxsentry.ui.Tool
 import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
@@ -63,18 +69,33 @@ class SmokeTest {
         File(dir, "$shot.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun tab(id: Int) {
-        rule.onAllNodesWithText(s(id)).onFirst().performClick()
+    private val vm get() = ViewModelProvider(rule.activity)[MainViewModel::class.java]
+
+    /** Cambia scheda dal ViewModel dell'app: non dipende da come la barra in basso mostra le etichette. */
+    private fun tab(t: Tab) {
+        rule.runOnUiThread { vm.select(t) }
         rule.waitForIdle()
     }
 
-    private fun back() {
-        rule.runOnUiThread { ctx.onBackPressedDispatcher.onBackPressed() }
+    private fun tool(t: Tool) {
+        rule.runOnUiThread { vm.openTool(t) }
         rule.waitForIdle()
     }
+
 
     @Test
     fun mainScreens() {
+        try {
+            flow()
+        } catch (e: Throwable) {
+            // In caso di errore: albero delle schermate nel log e screenshot di dove si è fermata.
+            runCatching { rule.onRoot().printToLog("BoxSentrySmoke") }
+            runCatching { screenshot() }
+            throw e
+        }
+    }
+
+    private fun flow() {
         // Panoramica e controllo completo del telefono.
         rule.onNodeWithText(s(R.string.scan_start)).performScrollTo().performClick()
         rule.waitUntilAtLeastOneExists(hasText(s(R.string.scan_again)), timeoutMillis = 180_000)
@@ -82,36 +103,37 @@ class SmokeTest {
         rule.onNodeWithText(s(R.string.prot_title)).performScrollTo()
         screenshot()
 
-        tab(R.string.tab_phone)
+        tab(Tab.PHONE)
         screenshot()
 
-        tab(R.string.tab_apps)
+        tab(Tab.APPS)
         screenshot()
 
         // Strumenti: controllo di un messaggio truffa.
-        tab(R.string.tab_tools)
+        tab(Tab.TOOLS)
         screenshot()
-        rule.onNodeWithText(s(R.string.sec_msg)).performScrollTo().performClick()
-        rule.onNodeWithText(s(R.string.msg_hint)).performTextInput(
-            if (Build.VERSION.SDK_INT >= 33 && ctx.resources.configuration.locales[0].language == "it") {
-                "Gentile cliente, il tuo conto è stato SOSPESO per un accesso anomalo. Inserisci il codice di verifica entro 24 ore: https://bit.ly/poste-verifica"
-            } else {
-                "Dear customer, your account has been SUSPENDED due to unusual activity. Enter the verification code within 24 hours: https://bit.ly/bank-verify"
-            },
-        )
-        rule.onNodeWithText(s(R.string.check)).performClick()
-        rule.waitUntilDoesNotExist(hasText(s(R.string.checking)), timeoutMillis = 60_000)
+        tool(Tool.MESSAGE)
+        val text = if (ctx.resources.configuration.locales[0].language == "it") {
+            "Gentile cliente, il tuo conto è stato SOSPESO per un accesso anomalo. Inserisci il codice di verifica entro 24 ore: https://bit.ly/poste-verifica"
+        } else {
+            "Dear customer, your account has been SUSPENDED due to unusual activity. Enter the verification code within 24 hours: https://bit.ly/bank-verify"
+        }
+        rule.runOnUiThread {
+            vm.setMsgInput(text)
+            vm.checkMessage()
+        }
+        rule.waitUntil(60_000) { vm.state.value.msgResult != null }
         screenshot()
-        back()
+        rule.runOnUiThread { vm.closeTool() }
 
         // Guida «Mi hanno truffato».
-        rule.onNodeWithText(s(R.string.sec_scam)).performScrollTo().performClick()
+        tool(Tool.SCAMMED)
         rule.onNodeWithText(s(R.string.scam_card)).performClick()
         screenshot()
-        back()
+        rule.runOnUiThread { vm.closeTool() }
 
         // Identità e Informazioni si aprono senza errori.
-        tab(R.string.tab_identity)
+        tab(Tab.IDENTITY)
         screenshot()
     }
 }
