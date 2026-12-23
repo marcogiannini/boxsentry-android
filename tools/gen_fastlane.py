@@ -23,6 +23,13 @@ SHORT = {
 
 # Note di versione brevi (massimo 500 caratteri) per versionCode.
 CHANGELOGS = {
+    9: {
+        "it-IT": "Nuova icona adattiva: logo più grande su sfondo scuro, con versione monocromatica per le icone a tema di Android 13+.",
+        "en-US": "New adaptive icon: bigger logo on a dark background, with a monochrome version for Android 13+ themed icons.",
+        "fr-FR": "Nouvelle icône adaptative : logo plus grand sur fond sombre, avec une version monochrome pour les icônes à thème d'Android 13+.",
+        "de-DE": "Neues adaptives Symbol: größeres Logo auf dunklem Hintergrund, mit einfarbiger Version für Design-Symbole ab Android 13.",
+        "es-ES": "Nuevo icono adaptable: logotipo más grande sobre fondo oscuro, con versión monocroma para los iconos temáticos de Android 13+.",
+    },
     8: {
         "it-IT": "Tolto l'avviso sui messaggi truffa: l'accesso alle notifiche faceva bloccare l'app da Google Play Protect. Il controllo dei messaggi resta nella scheda Strumenti e dalla condivisione.",
         "en-US": "Removed scam message alerts: notification access made Google Play Protect block the app. Message checking is still in the Tools tab and via sharing.",

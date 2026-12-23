@@ -1,0 +1,1 @@
+Nuevo icono adaptable: logotipo más grande sobre fondo oscuro, con versión monocroma para los iconos temáticos de Android 13+.

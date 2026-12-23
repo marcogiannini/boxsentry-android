@@ -1,0 +1,1 @@
+Nouvelle icône adaptative : logo plus grand sur fond sombre, avec une version monochrome pour les icônes à thème d'Android 13+.

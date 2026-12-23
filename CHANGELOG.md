@@ -4,6 +4,15 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.6.2](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.6.2) — 2026-12-23
+
+Nuova icona: il logo di BoxSentry ora riempie l'icona invece di restare piccolo dentro un cerchio bianco.
+
+### Icona
+- Icona adattiva di Android: il logo è più grande, su sfondo scuro come l'app, e segue la forma scelta dal telefono (cerchio, quadrato arrotondato…)
+- Versione monocromatica per le icone a tema di Android 13 e successivi
+- Il logo dentro l'app e nel widget resta quello di sempre
+
 ## [0.6.1](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.6.1) — 2026-12-22
 
 Versione correttiva: Google Play Protect bloccava l'installazione della 0.6.0 («App bloccata per proteggere il tuo dispositivo»).

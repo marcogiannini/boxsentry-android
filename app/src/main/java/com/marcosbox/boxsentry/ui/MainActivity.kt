@@ -264,7 +264,7 @@ fun App(vm: MainViewModel) {
                         IconButton(onClick = { vm.select(Tab.HOME) }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back)) }
                     } else {
                         Image(
-                            painterResource(R.mipmap.ic_launcher), null,
+                            painterResource(R.drawable.ic_logo), null,
                             Modifier.padding(start = 12.dp).size(32.dp).clip(RoundedCornerShape(8.dp)),
                         )
                     }

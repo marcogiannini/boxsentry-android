@@ -143,7 +143,7 @@ class LinkGuardActivity : ComponentActivity() {
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Image(painterResource(R.mipmap.ic_launcher), null, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)))
+                    Image(painterResource(R.drawable.ic_logo), null, Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)))
                     Spacer(Modifier.width(12.dp))
                     Text(stringResource(R.string.guard_title), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
                 }

@@ -1,0 +1,1 @@
+Neues adaptives Symbol: größeres Logo auf dunklem Hintergrund, mit einfarbiger Version für Design-Symbole ab Android 13.
