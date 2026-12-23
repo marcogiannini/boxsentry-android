@@ -279,6 +279,7 @@ fun App(vm: MainViewModel) {
                         },
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 },
                 actions = {
