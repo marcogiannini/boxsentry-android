@@ -1,6 +1,7 @@
 package com.marcosbox.boxsentry.checks
 
 import android.content.Context
+import com.marcosbox.boxsentry.BuildConfig
 import android.os.Build
 import org.json.JSONObject
 
@@ -91,7 +92,7 @@ object Updater {
     }.trim()
 
     /** Store da cui è stato installato BoxSentry, se ne gestisce gli aggiornamenti. */
-    fun store(ctx: Context): String? = try {
+    fun store(ctx: Context): String? = if (BuildConfig.PLAY) "Google Play" else try {
         val installer = if (Build.VERSION.SDK_INT >= 30) ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName
         else @Suppress("DEPRECATION") ctx.packageManager.getInstallerPackageName(ctx.packageName)
         STORES[installer]

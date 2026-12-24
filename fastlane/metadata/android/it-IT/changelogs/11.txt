@@ -1,0 +1,1 @@
+Costruita per Android 16 (target API 36). Nuova informativa sulla privacy con l'elenco dei servizi esterni usati.

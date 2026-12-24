@@ -1,0 +1,1 @@
+Für Android 16 gebaut (Ziel-API 36). Neue Datenschutzerklärung mit der Liste der genutzten externen Dienste.

@@ -1,0 +1,1 @@
+Compilée pour Android 16 (API cible 36). Nouvelle politique de confidentialité avec la liste des services externes utilisés.

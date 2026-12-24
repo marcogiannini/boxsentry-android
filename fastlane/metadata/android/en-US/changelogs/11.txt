@@ -1,0 +1,1 @@
+Built for Android 16 (target API 36). New privacy policy listing the external services used.

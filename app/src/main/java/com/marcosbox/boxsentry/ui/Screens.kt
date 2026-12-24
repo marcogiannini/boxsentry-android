@@ -1125,9 +1125,12 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
                 OutlinedButton(onClick = { uri.openUri("https://marcosbox.com") }) { Text("Marco's Box") }
             }
         }
-        SectionCard(stringResource(R.string.donate_title)) {
-            Text(stringResource(R.string.donate_text), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = { uri.openUri(KOFI_URL) }) { Text(stringResource(R.string.donate_button)) }
+        // Su Google Play niente link per le donazioni: le regole sui pagamenti non lo consentono.
+        if (!BuildConfig.PLAY) {
+            SectionCard(stringResource(R.string.donate_title)) {
+                Text(stringResource(R.string.donate_text), style = MaterialTheme.typography.bodyMedium)
+                Button(onClick = { uri.openUri(KOFI_URL) }) { Text(stringResource(R.string.donate_button)) }
+            }
         }
         SectionCard(stringResource(R.string.about_privacy)) {
             Text(stringResource(R.string.about_privacy_text), style = MaterialTheme.typography.bodyMedium)

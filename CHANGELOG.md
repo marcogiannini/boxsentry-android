@@ -4,6 +4,18 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.7.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.0) — 2026-12-24
+
+Versione di preparazione per Google Play.
+
+### Cosa cambia
+- BoxSentry ora è costruito per Android 16 (target API 36), come richiesto da Google Play per le app nuove
+- Ogni release contiene anche il pacchetto per Google Play (`BoxSentry-…-play.aab`): è la stessa app, ma senza il controllo degli aggiornamenti da GitHub e senza il link per le donazioni, come chiedono le regole di Play
+- Nuova [informativa sulla privacy](https://github.com/marcogiannini/boxsentry-android/blob/main/PRIVACY.md) in italiano e inglese, con l'elenco di tutti i servizi esterni usati e dei dati che ricevono
+- Grafica per la scheda negli store (immagine in evidenza 1024×500)
+
+Per chi scarica l'APK da GitHub non cambia nulla: aggiornamenti e sezione «Sostieni BoxSentry» restano come prima.
+
 ## [0.6.3](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.6.3) — 2026-12-23
 
 Piccola versione con il modo per sostenere BoxSentry.

@@ -6,15 +6,18 @@ plugins {
 
 android {
     namespace = "com.marcosbox.boxsentry"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.marcosbox.boxsentry"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 10
-        versionName = "0.6.3"
+        targetSdk = 36
+        versionCode = 11
+        versionName = "0.7.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Versione per Google Play (./gradlew bundleRelease -Pplay=true): senza il controllo degli
+        // aggiornamenti da GitHub e senza il link per le donazioni, come chiedono le regole di Play.
+        buildConfigField("boolean", "PLAY", (project.findProperty("play")?.toString() == "true").toString())
     }
 
     // Firma della release: chiave nei segreti di GitHub (vedi README, «Firma dell'APK»).

@@ -1,0 +1,1 @@
+Compilada para Android 16 (API de destino 36). Nueva política de privacidad con la lista de servicios externos usados.

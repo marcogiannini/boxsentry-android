@@ -57,6 +57,17 @@ jobs:
           cp app/build/outputs/apk/release/app-release.apk "dist/BoxSentry-$V-android.apk"
           cd dist && sha256sum *.apk > SHA256SUMS
 
+      - name: Bundle per Google Play
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          # Stesso codice, ma senza aggiornamenti da GitHub e senza donazioni (regole di Google Play).
+          # Si carica nella Play Console; la chiave del repository fa da chiave di caricamento.
+          ./gradlew --no-daemon :app:bundleRelease -Pplay=true
+          cp app/build/outputs/bundle/release/app-release.aab "dist/BoxSentry-${{ steps.ver.outputs.version }}-play.aab"
+
       - uses: actions/upload-artifact@v5
         with:
           name: BoxSentry-${{ steps.ver.outputs.version }}-android

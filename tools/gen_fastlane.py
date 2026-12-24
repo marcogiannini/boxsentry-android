@@ -23,6 +23,13 @@ SHORT = {
 
 # Note di versione brevi (massimo 500 caratteri) per versionCode.
 CHANGELOGS = {
+    11: {
+        "it-IT": "Costruita per Android 16 (target API 36). Nuova informativa sulla privacy con l'elenco dei servizi esterni usati.",
+        "en-US": "Built for Android 16 (target API 36). New privacy policy listing the external services used.",
+        "fr-FR": "Compilée pour Android 16 (API cible 36). Nouvelle politique de confidentialité avec la liste des services externes utilisés.",
+        "de-DE": "Für Android 16 gebaut (Ziel-API 36). Neue Datenschutzerklärung mit der Liste der genutzten externen Dienste.",
+        "es-ES": "Compilada para Android 16 (API de destino 36). Nueva política de privacidad con la lista de servicios externos usados.",
+    },
     10: {
         "it-IT": "Nuova sezione «Sostieni BoxSentry» in Informazioni, con il link a Ko-fi per le donazioni. Titoli lunghi nella barra in alto ora non vengono più tagliati a metà.",
         "en-US": "New «Support BoxSentry» section in About, with the Ko-fi link for donations. Long titles in the top bar are no longer cut off mid-word.",
