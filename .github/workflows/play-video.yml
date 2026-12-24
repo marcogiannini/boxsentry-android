@@ -6,9 +6,6 @@ name: Video per Google Play
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: [".github/workflows/play-video.yml"]
 
 permissions:
   contents: write
@@ -72,16 +69,18 @@ jobs:
           F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
           mkdir -p play/video
           caption() {
-            # $1 ingresso, $2 uscita, $3 e $4 righe di testo in alto
-            ffmpeg -y -loglevel error -i "$1" -vf "pad=iw:ih+220:0:220:color=0x13151A,drawtext=fontfile=$F:text='$3':fontcolor=white:fontsize=30:x=(w-tw)/2:y=55,drawtext=fontfile=$F:text='$4':fontcolor=0xFF9A3C:fontsize=26:x=(w-tw)/2:y=120" \
+            # $1 ingresso, $2 uscita, $3 titolo, $4 e $5 righe di spiegazione
+            ffmpeg -y -loglevel error -i "$1" -vf "pad=iw:ih+200:0:200:color=0x13151A,drawtext=fontfile=$F:text='$3':fontcolor=white:fontsize=21:x=(w-tw)/2:y=40,drawtext=fontfile=$F:text='$4':fontcolor=0xFF9A3C:fontsize=19:x=(w-tw)/2:y=95,drawtext=fontfile=$F:text='$5':fontcolor=0xFF9A3C:fontsize=19:x=(w-tw)/2:y=128" \
               -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -movflags +faststart -an "$2"
           }
           caption video/raw-apps.mp4 play/video/query-all-packages.mp4 \
-            "BoxSentry - Apps tab - QUERY_ALL_PACKAGES" \
-            "Lists installed apps to find dangerous permissions. Stays on the device."
+            "BoxSentry - Apps tab (QUERY_ALL_PACKAGES)" \
+            "Checks installed apps for dangerous permissions" \
+            "(malware, stalkerware). The list never leaves the phone."
           caption video/raw-photos.mp4 play/video/photos-gps.mp4 \
-            "BoxSentry - Photos with GPS location - READ_MEDIA_IMAGES" \
-            "Finds photos that reveal where they were taken and removes the GPS data."
+            "BoxSentry - Photos with GPS (READ_MEDIA_IMAGES)" \
+            "Finds Gallery photos that reveal where they were" \
+            "taken and removes the GPS data. Photos stay on the phone."
           ls -la play/video
 
       - uses: actions/upload-artifact@v5
