@@ -1,0 +1,103 @@
+name: Video per Google Play
+
+# Registra sull'emulatore i video dimostrativi richiesti da Google Play per le dichiarazioni dei
+# permessi (QUERY_ALL_PACKAGES e accesso alle foto), aggiunge i sottotitoli in inglese e li salva
+# in play/video/. Si avvia a mano dalla scheda Actions.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/play-video.yml"]
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v5
+
+      - name: Abilita KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Foto di esempio con la posizione GPS
+        run: |
+          pip install --quiet pillow piexif
+          python3 - <<'PY'
+          import os, piexif
+          from PIL import Image, ImageDraw
+          os.makedirs("demo", exist_ok=True)
+          def rat(x):
+              d = int(x); m = int((x - d) * 60); s = round(((x - d) * 60 - m) * 60 * 100)
+              return ((d, 1), (m, 1), (s, 100))
+          places = [("holiday", 41.4622, 15.5446, (70, 130, 180)), ("home", 41.4580, 15.5520, (180, 120, 60)), ("park", 41.4700, 15.5400, (60, 150, 90))]
+          for name, lat, lon, color in places:
+              im = Image.new("RGB", (1200, 900), color)
+              ImageDraw.Draw(im).ellipse((450, 300, 750, 600), fill=(240, 240, 240))
+              gps = {piexif.GPSIFD.GPSLatitudeRef: b"N", piexif.GPSIFD.GPSLatitude: rat(lat),
+                     piexif.GPSIFD.GPSLongitudeRef: b"E", piexif.GPSIFD.GPSLongitude: rat(lon)}
+              im.save(f"demo/{name}.jpg", exif=piexif.dump({"GPS": gps}), quality=90)
+          PY
+
+      - name: Compila app e test
+        run: ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Registra sull'emulatore (Android 14)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash .github/scripts/play-video.sh
+
+      - name: Sottotitoli
+        run: |
+          F=/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+          mkdir -p play/video
+          caption() {
+            # $1 ingresso, $2 uscita, $3 e $4 righe di testo in alto
+            ffmpeg -y -loglevel error -i "$1" -vf "pad=iw:ih+220:0:220:color=0x13151A,drawtext=fontfile=$F:text='$3':fontcolor=white:fontsize=30:x=(w-tw)/2:y=55,drawtext=fontfile=$F:text='$4':fontcolor=0xFF9A3C:fontsize=26:x=(w-tw)/2:y=120" \
+              -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p -movflags +faststart -an "$2"
+          }
+          caption video/raw-apps.mp4 play/video/query-all-packages.mp4 \
+            "BoxSentry - Apps tab - QUERY_ALL_PACKAGES" \
+            "Lists installed apps to find dangerous permissions. Stays on the device."
+          caption video/raw-photos.mp4 play/video/photos-gps.mp4 \
+            "BoxSentry - Photos with GPS location - READ_MEDIA_IMAGES" \
+            "Finds photos that reveal where they were taken and removes the GPS data."
+          ls -la play/video
+
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: video
+          path: |
+            video/
+            play/video/
+          if-no-files-found: ignore
+
+      - name: Salva i video nel repository
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add play/video
+          if git diff --cached --quiet; then echo "Nessuna modifica."; exit 0; fi
+          git commit -m "Video dimostrativi per Google Play"
+          git pull --rebase origin main
+          git push origin HEAD:main

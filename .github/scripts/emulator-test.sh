@@ -17,7 +17,7 @@ for L in en-US it-IT; do
   adb uninstall "$PKG" >/dev/null 2>&1 || true
   adb install -r -g "$APK"
   adb install -r -g "$TEST"
-  OUT=$(adb shell am instrument -w -e lang "$L" "$PKG.test/androidx.test.runner.AndroidJUnitRunner")
+  OUT=$(adb shell am instrument -w -e lang "$L" -e class "$PKG.SmokeTest" "$PKG.test/androidx.test.runner.AndroidJUnitRunner")
   echo "$OUT"
   mkdir -p "shots/$L"
   adb pull "/sdcard/Android/data/$PKG/files/screenshots/." "shots/$L/" || true
