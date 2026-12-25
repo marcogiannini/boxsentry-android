@@ -1,0 +1,1 @@
+The «Serious», «To fix» and «OK» counters in the Overview can now be tapped and take you to the results.

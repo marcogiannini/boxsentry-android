@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -128,11 +129,13 @@ fun ScoreRing(score: Int?, sizeDp: Int = 150) {
 }
 
 @Composable
-fun CountChip(sev: Severity, n: Int, modifier: Modifier = Modifier) {
+fun CountChip(sev: Severity, n: Int, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val desc = stringResource(R.string.count_open_desc, severityLabel(sev))
     Column(
         modifier
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+            .clickable(enabled = onClick != null, onClickLabel = desc, role = Role.Button) { onClick?.invoke() }
             .padding(vertical = 10.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

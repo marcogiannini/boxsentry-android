@@ -1,0 +1,1 @@
+Los contadores «Grave», «Por corregir» y «OK» del Resumen ahora se pueden tocar y llevan a los resultados.

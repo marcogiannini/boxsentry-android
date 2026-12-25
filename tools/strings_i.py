@@ -1,4 +1,4 @@
-# 0.7.1: scheda «Autore» nella schermata Informazioni. key: (it, en, fr, de, es)
+# 0.7.1–0.7.2: scheda «Autore» nella schermata Informazioni. key: (it, en, fr, de, es)
 S = {
 'author_title': ('Autore', 'Author', 'Auteur', 'Autor', 'Autor'),
 'author_by': ('Creata da Marco Giannini', 'Made by Marco Giannini', 'Créée par Marco Giannini', 'Erstellt von Marco Giannini', 'Creada por Marco Giannini'),
@@ -6,5 +6,9 @@ S = {
 'author_email': ('Email', 'Email', 'E-mail', 'E-Mail', 'Correo'),
 'author_blog': ('Blog', 'Blog', 'Blog', 'Blog', 'Blog'),
 'author_source': ('Codice sorgente', 'Source code', 'Code source', 'Quellcode', 'Código fuente'),
+# 0.7.2: i contatori della Panoramica aprono i risultati corrispondenti.
+'count_sheet_title': ('%1$s: %2$d', '%1$s: %2$d', '%1$s : %2$d', '%1$s: %2$d', '%1$s: %2$d'),
+'count_go_tab': ('Vai a %1$s', 'Go to %1$s', 'Aller à %1$s', 'Zu %1$s', 'Ir a %1$s'),
+'count_open_desc': ('Mostra i risultati «%1$s»', 'Show «%1$s» results', 'Afficher les résultats « %1$s »', '«%1$s»-Ergebnisse anzeigen', 'Mostrar los resultados «%1$s»'),
 }
 P = {}

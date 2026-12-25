@@ -1,0 +1,1 @@
+I contatori «Grave», «Da sistemare» e «OK» della Panoramica ora si possono toccare e portano ai risultati.

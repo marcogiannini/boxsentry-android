@@ -680,6 +680,9 @@
     <string name="author_email">E-mail</string>
     <string name="author_blog">Blog</string>
     <string name="author_source">Code source</string>
+    <string name="count_sheet_title">%1$s : %2$d</string>
+    <string name="count_go_tab">Aller à %1$s</string>
+    <string name="count_open_desc">Afficher les résultats « %1$s »</string>
     <plurals name="area_issues">
         <item quantity="one">%1$d problème</item>
         <item quantity="many">%1$d problèmes</item>

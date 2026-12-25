@@ -37,6 +37,8 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Button
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -157,6 +159,13 @@ private fun UpdateAvailable(u: UpdateState, a: UpdateActions, showDismiss: Boole
 
 @Composable
 fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: UpdateActions, prot: ProtectionActions, onShareReport: () -> Unit, onShareReportPdf: () -> Unit) {
+    var countSheet by rememberSaveable { mutableStateOf<Severity?>(null) }
+    countSheet?.let { sev ->
+        CountSheet(sev, s.scanFindings.filter { it.severity == sev }, onDismiss = { countSheet = null }) { tab ->
+            countSheet = null
+            onOpen(tab)
+        }
+    }
     ScreenColumn {
         if (s.update.release != null && !s.update.dismissed) UpdateAvailable(s.update, upd, showDismiss = true)
         SectionCard {
@@ -183,9 +192,20 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                        CountChip(Severity.CRITICAL, s.scanFindings.count { it.severity == Severity.CRITICAL }, Modifier.weight(1f))
-                        CountChip(Severity.WARNING, s.scanFindings.count { it.severity == Severity.WARNING }, Modifier.weight(1f))
-                        CountChip(Severity.OK, s.scanFindings.count { it.severity == Severity.OK }, Modifier.weight(1f))
+                        listOf(Severity.CRITICAL, Severity.WARNING, Severity.OK).forEach { sev ->
+                            val items = s.scanFindings.filter { it.severity == sev }
+                            CountChip(
+                                sev, items.size, Modifier.weight(1f),
+                                onClick = if (items.isEmpty()) null else {
+                                    {
+                                        // Se i risultati stanno tutti in una scheda la apre (lì sono in cima);
+                                        // altrimenti li elenca, divisi per scheda.
+                                        val tabs = items.map { tabOf(it.area) }.distinct()
+                                        if (tabs.size == 1) onOpen(tabs.first()) else countSheet = sev
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -215,6 +235,50 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
         }
         SectionCard(stringResource(R.string.tab_tools), stringResource(R.string.home_tools)) {
             OutlinedButton(onClick = { onOpen(Tab.TOOLS) }) { Text(stringResource(R.string.open)) }
+        }
+    }
+}
+
+/** Scheda in cui compare un risultato del controllo. */
+fun tabOf(area: Area): Tab = when (area) {
+    Area.DEVICE, Area.NETWORK -> Tab.PHONE
+    Area.APPS -> Tab.APPS
+    Area.IDENTITY -> Tab.IDENTITY
+    Area.TOOLS -> Tab.TOOLS
+}
+
+@Composable
+private fun tabLabel(t: Tab): String = stringResource(
+    when (t) {
+        Tab.PHONE -> R.string.tab_phone
+        Tab.APPS -> R.string.tab_apps
+        Tab.IDENTITY -> R.string.tab_identity
+        Tab.TOOLS -> R.string.tab_tools
+        else -> R.string.tab_home
+    },
+)
+
+/** Elenco dei risultati di un contatore della Panoramica, divisi per scheda, con il pulsante per aprirla. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CountSheet(sev: Severity, items: List<Finding>, onDismiss: () -> Unit, onOpen: (Tab) -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(stringResource(R.string.count_sheet_title, severityLabel(sev), items.size), style = MaterialTheme.typography.titleLarge, color = sev.color())
+            items.groupBy { tabOf(it.area) }.forEach { (tab, list) ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Text(tabLabel(tab), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { onOpen(tab) }) { Text(stringResource(R.string.count_go_tab, tabLabel(tab))) }
+                }
+                list.forEach { FindingRow(it) }
+            }
         }
     }
 }

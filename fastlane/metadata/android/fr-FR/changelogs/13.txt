@@ -1,0 +1,1 @@
+Les compteurs « Grave », « À corriger » et « OK » de l'Aperçu sont maintenant cliquables et mènent aux résultats.
