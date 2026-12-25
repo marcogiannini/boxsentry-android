@@ -674,6 +674,12 @@
     <string name="theme_dark">Scuro</string>
     <string name="theme_light">Chiaro</string>
     <string name="theme_system">Come il sistema</string>
+    <string name="author_title">Autore</string>
+    <string name="author_by">Creata da Marco Giannini</string>
+    <string name="author_text">BoxSentry è un progetto di Marco\'s Box, il blog su Linux, open source, sicurezza e privacy. Per domande, segnalazioni o suggerimenti scrivimi pure.</string>
+    <string name="author_email">Email</string>
+    <string name="author_blog">Blog</string>
+    <string name="author_source">Codice sorgente</string>
     <plurals name="area_issues">
         <item quantity="one">%1$d problema</item>
         <item quantity="many">%1$d problemi</item>

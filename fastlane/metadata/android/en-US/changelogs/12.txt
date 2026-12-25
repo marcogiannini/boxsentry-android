@@ -1,0 +1,1 @@
+New «Author» card in About, with contact email, blog and source code.

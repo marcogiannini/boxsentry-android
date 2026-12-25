@@ -1,0 +1,1 @@
+Nouvelle fiche « Auteur » dans À propos, avec l'e-mail de contact, le blog et le code source.

@@ -1,0 +1,10 @@
+# 0.7.1: scheda «Autore» nella schermata Informazioni. key: (it, en, fr, de, es)
+S = {
+'author_title': ('Autore', 'Author', 'Auteur', 'Autor', 'Autor'),
+'author_by': ('Creata da Marco Giannini', 'Made by Marco Giannini', 'Créée par Marco Giannini', 'Erstellt von Marco Giannini', 'Creada por Marco Giannini'),
+'author_text': ("BoxSentry è un progetto di Marco's Box, il blog su Linux, open source, sicurezza e privacy. Per domande, segnalazioni o suggerimenti scrivimi pure.", "BoxSentry is a Marco's Box project, the blog about Linux, open source, security and privacy. For questions, bug reports or suggestions, feel free to write to me.", "BoxSentry est un projet de Marco's Box, le blog sur Linux, l'open source, la sécurité et la vie privée. Pour toute question, signalement ou suggestion, écrivez-moi.", "BoxSentry ist ein Projekt von Marco's Box, dem Blog über Linux, Open Source, Sicherheit und Datenschutz. Für Fragen, Fehlermeldungen oder Vorschläge schreib mir gern.", "BoxSentry es un proyecto de Marco's Box, el blog sobre Linux, código abierto, seguridad y privacidad. Para preguntas, avisos de errores o sugerencias, escríbeme."),
+'author_email': ('Email', 'Email', 'E-mail', 'E-Mail', 'Correo'),
+'author_blog': ('Blog', 'Blog', 'Blog', 'Blog', 'Blog'),
+'author_source': ('Codice sorgente', 'Source code', 'Code source', 'Quellcode', 'Código fuente'),
+}
+P = {}

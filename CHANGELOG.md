@@ -4,6 +4,14 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.7.1](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.1) — 2026-12-25
+
+Piccolo aggiornamento della schermata Informazioni.
+
+### Cosa cambia
+- Nuova scheda «Autore» in cima a Informazioni: chi ha creato l'app, l'email di contatto ([info@marcosbox.com](mailto:info@marcosbox.com)), il blog [marcosbox.com](https://marcosbox.com) e il codice sorgente su GitHub
+- Toccando l'email si apre l'app di posta con il destinatario e l'oggetto già scritti
+
 ## [0.7.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.0) — 2026-12-24
 
 Versione di preparazione per Google Play.

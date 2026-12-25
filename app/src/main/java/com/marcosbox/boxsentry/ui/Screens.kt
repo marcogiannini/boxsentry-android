@@ -2,6 +2,8 @@ package com.marcosbox.boxsentry.ui
 
 import android.text.format.DateUtils
 import android.text.format.Formatter
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -219,6 +221,9 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
 
 /** Pagina Ko-fi per le donazioni (Marco's Box). */
 const val KOFI_URL = "https://ko-fi.com/marcosbox"
+const val AUTHOR_EMAIL = "info@marcosbox.com"
+const val BLOG_URL = "https://marcosbox.com"
+const val REPO_URL = "https://github.com/marcogiannini/boxsentry-android"
 
 // ───────────────────────── Storico del punteggio ─────────────────────────
 
@@ -1069,6 +1074,7 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
     ScreenColumn {
         if (u.release != null) UpdateAvailable(u, upd, showDismiss = false)
         val ctx = LocalContext.current
+        AuthorCard()
         SectionCard(stringResource(R.string.theme_title)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(ThemeMode.DARK to R.string.theme_dark, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.SYSTEM to R.string.theme_system).forEach { (m, label) ->
@@ -1120,10 +1126,6 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
         }
         SectionCard("BoxSentry ${BuildConfig.VERSION_NAME}", stringResource(R.string.about_sub)) {
             Text(stringResource(R.string.about_text), style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { uri.openUri("https://github.com/marcogiannini/boxsentry-android") }) { Text("GitHub") }
-                OutlinedButton(onClick = { uri.openUri("https://marcosbox.com") }) { Text("Marco's Box") }
-            }
         }
         // Su Google Play niente link per le donazioni: le regole sui pagamenti non lo consentono.
         if (!BuildConfig.PLAY) {
@@ -1163,5 +1165,37 @@ fun AboutScreen(s: UiState, upd: UpdateActions, mon: MonitorActions) {
             Text(stringResource(R.string.disclaimer_text), style = MaterialTheme.typography.bodyMedium)
         }
         Text(stringResource(R.string.about_license), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Chi ha creato l'app e come contattarlo: email, blog e codice sorgente. */
+@Composable
+private fun AuthorCard() {
+    val ctx = LocalContext.current
+    val uri = LocalUriHandler.current
+    SectionCard(stringResource(R.string.author_title)) {
+        Text(stringResource(R.string.author_by), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.author_text), style = MaterialTheme.typography.bodyMedium)
+        AuthorLink(stringResource(R.string.author_email), AUTHOR_EMAIL) {
+            val i = Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$AUTHOR_EMAIL"))
+                .putExtra(Intent.EXTRA_SUBJECT, "BoxSentry ${BuildConfig.VERSION_NAME}")
+            runCatching { ctx.startActivity(i) }
+        }
+        AuthorLink(stringResource(R.string.author_blog), "marcosbox.com") { uri.openUri(BLOG_URL) }
+        AuthorLink(stringResource(R.string.author_source), "github.com/marcogiannini/boxsentry-android") { uri.openUri(REPO_URL) }
+    }
+}
+
+@Composable
+private fun AuthorLink(label: String, value: String, onClick: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.small)
+            .clickable(onClick = onClick)
+            .padding(vertical = 6.dp),
+    ) {
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary)
     }
 }
