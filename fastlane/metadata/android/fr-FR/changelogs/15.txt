@@ -1,0 +1,1 @@
+Avec le clavier ouvert, le champ où vous écrivez reste visible et la page défile.

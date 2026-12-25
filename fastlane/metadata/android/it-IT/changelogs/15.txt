@@ -1,0 +1,1 @@
+Con la tastiera aperta il campo in cui scrivi resta visibile e la pagina si può scorrere.

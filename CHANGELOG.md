@@ -4,6 +4,13 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.7.4](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.4) — 2026-12-25
+
+Correzione per la tastiera.
+
+### Cosa cambia
+- Quando si apre la tastiera, la pagina ora si accorcia e si può scorrere: il campo in cui stai scrivendo (per esempio il numero di telefono in Identità) resta visibile sopra la tastiera invece di finirci sotto. Grazie a chi l'ha segnalato!
+
 ## [0.7.3](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.3) — 2026-12-25
 
 Contatori della Panoramica tutti uguali.

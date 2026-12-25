@@ -15,6 +15,8 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -294,7 +296,9 @@ fun App(vm: MainViewModel) {
             }
         },
     ) { pad ->
-        androidx.compose.foundation.layout.Box(Modifier.padding(pad)) {
+        // Con la tastiera aperta l'area si accorcia (imePadding), così la pagina scorre e il campo
+        // che si sta scrivendo resta visibile sopra la tastiera.
+        androidx.compose.foundation.layout.Box(Modifier.padding(pad).consumeWindowInsets(pad).imePadding()) {
             when (s.tab) {
                 Tab.HOME -> HomeScreen(
                     s, vm::scan, vm::select, upd, prot,

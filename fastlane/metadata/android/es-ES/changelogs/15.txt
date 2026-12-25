@@ -1,0 +1,1 @@
+Con el teclado abierto, el campo en el que escribes sigue visible y la página se desplaza.

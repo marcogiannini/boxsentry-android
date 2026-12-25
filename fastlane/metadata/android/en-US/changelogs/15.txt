@@ -1,0 +1,1 @@
+With the keyboard open, the field you are typing in stays visible and the page can scroll.
