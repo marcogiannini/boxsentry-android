@@ -1,0 +1,1 @@
+Die Zähler «Ernst», «Beheben» und «OK» öffnen jetzt alle die Ergebnisliste, nach Bereich gruppiert.

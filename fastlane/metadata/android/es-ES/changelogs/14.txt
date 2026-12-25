@@ -1,0 +1,1 @@
+Los contadores «Grave», «Por corregir» y «OK» abren ahora la lista de resultados, agrupados por pestaña.

@@ -1,0 +1,1 @@
+I contatori «Grave», «Da sistemare» e «OK» ora aprono tutti l'elenco dei risultati, divisi per scheda.

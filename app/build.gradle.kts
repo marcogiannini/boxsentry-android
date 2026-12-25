@@ -12,8 +12,8 @@ android {
         applicationId = "com.marcosbox.boxsentry"
         minSdk = 26
         targetSdk = 36
-        versionCode = 13
-        versionName = "0.7.2"
+        versionCode = 14
+        versionName = "0.7.3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Versione per Google Play (./gradlew bundleRelease -Pplay=true): senza il controllo degli
         // aggiornamenti da GitHub e senza il link per le donazioni, come chiedono le regole di Play.

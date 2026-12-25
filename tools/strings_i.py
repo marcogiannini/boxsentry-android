@@ -9,6 +9,7 @@ S = {
 # 0.7.2: i contatori della Panoramica aprono i risultati corrispondenti.
 'count_sheet_title': ('%1$s: %2$d', '%1$s: %2$d', '%1$s : %2$d', '%1$s: %2$d', '%1$s: %2$d'),
 'count_go_tab': ('Vai a %1$s', 'Go to %1$s', 'Aller à %1$s', 'Zu %1$s', 'Ir a %1$s'),
+'count_none': ('Nessun risultato in questa categoria.', 'No results in this category.', 'Aucun résultat dans cette catégorie.', 'Keine Ergebnisse in dieser Kategorie.', 'Ningún resultado en esta categoría.'),
 'count_open_desc': ('Mostra i risultati «%1$s»', 'Show «%1$s» results', 'Afficher les résultats « %1$s »', '«%1$s»-Ergebnisse anzeigen', 'Mostrar los resultados «%1$s»'),
 }
 P = {}

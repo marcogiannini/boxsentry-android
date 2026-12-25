@@ -4,6 +4,14 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.7.3](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.3) — 2026-12-25
+
+Contatori della Panoramica tutti uguali.
+
+### Cosa cambia
+- «Grave», «Da sistemare» e «OK» ora funzionano allo stesso modo: toccandoli si apre l'elenco dei risultati, divisi per scheda, con dettagli, consigli e il pulsante «Vai a…» per aprire la scheda
+- Anche un contatore a zero si può toccare: dice che non ci sono risultati in quella categoria
+
 ## [0.7.2](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.2) — 2026-12-25
 
 Panoramica più comoda da usare.

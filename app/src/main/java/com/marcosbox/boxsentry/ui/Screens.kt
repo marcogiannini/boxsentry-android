@@ -196,14 +196,8 @@ fun HomeScreen(s: UiState, onScan: () -> Unit, onOpen: (Tab) -> Unit, upd: Updat
                             val items = s.scanFindings.filter { it.severity == sev }
                             CountChip(
                                 sev, items.size, Modifier.weight(1f),
-                                onClick = if (items.isEmpty()) null else {
-                                    {
-                                        // Se i risultati stanno tutti in una scheda la apre (lì sono in cima);
-                                        // altrimenti li elenca, divisi per scheda.
-                                        val tabs = items.map { tabOf(it.area) }.distinct()
-                                        if (tabs.size == 1) onOpen(tabs.first()) else countSheet = sev
-                                    }
-                                },
+                                // Ogni contatore apre l'elenco dei suoi risultati, divisi per scheda.
+                                onClick = { countSheet = sev },
                             )
                         }
                     }
@@ -272,6 +266,9 @@ private fun CountSheet(sev: Severity, items: List<Finding>, onDismiss: () -> Uni
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(stringResource(R.string.count_sheet_title, severityLabel(sev), items.size), style = MaterialTheme.typography.titleLarge, color = sev.color())
+            if (items.isEmpty()) {
+                Text(stringResource(R.string.count_none), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
             items.groupBy { tabOf(it.area) }.forEach { (tab, list) ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
                     Text(tabLabel(tab), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
