@@ -1,0 +1,1 @@
+Practical DNS test: checks whether it really blocks scam sites, even with a home server such as Pi-hole or AdGuard Home.

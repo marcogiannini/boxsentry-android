@@ -1,0 +1,1 @@
+Prova pratica del DNS: verifica se blocca davvero i siti truffa, anche con un server di casa come Pi-hole o AdGuard Home.

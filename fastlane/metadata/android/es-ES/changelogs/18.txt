@@ -1,0 +1,1 @@
+Prueba práctica del DNS: comprueba si bloquea de verdad los sitios fraudulentos, también con un servidor de casa como Pi-hole o AdGuard Home.

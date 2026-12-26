@@ -209,6 +209,7 @@ fun App(vm: MainViewModel) {
         },
         onBlockCalls = vm::setBlockCalls,
         onDnsSettings = { Protection.openDnsSettings(ctx) },
+        onDnsTest = vm::testDns,
     )
     val fileLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) vm.checkFile(uri)

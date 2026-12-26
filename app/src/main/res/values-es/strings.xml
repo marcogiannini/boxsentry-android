@@ -686,6 +686,14 @@
     <string name="prot_dns_unknown">DNS privado activo (%1$s): si bloquea phishing y malware ya estás protegido</string>
     <string name="prot_dns_alt">¿Quieres de todas formas un DNS recomendado?</string>
     <string name="net_dns_unknown_detail">El servidor %1$s no está entre los que BoxSentry conoce. Si lo elegiste tú y bloquea phishing y malware (por ejemplo un servicio con las listas HaGeZi u OISD, o tu propio Pi-hole/AdGuard Home), está perfecto así y no tienes que cambiar nada.</string>
+    <string name="dns_test_provider">el DNS de esta red, verificado con una prueba</string>
+    <string name="dns_test_result">Prueba: el DNS bloqueó %1$d sitios fraudulentos de %2$d</string>
+    <string name="dns_test_unclear">Prueba no concluyente: inténtalo más tarde.</string>
+    <string name="dns_test_running">Probando el DNS con algunos sitios fraudulentos conocidos…</string>
+    <string name="dns_test_button">Probar el DNS de esta red</string>
+    <string name="dns_test_again">Probar de nuevo</string>
+    <string name="dns_test_no_filter">El DNS de esta red no bloquea los sitios fraudulentos</string>
+    <string name="dns_test_no_filter_detail">BoxSentry preguntó al DNS por algunos sitios de phishing todavía activos y los resolvió casi todos. Un DNS que bloquea phishing y malware (en el teléfono, en el router o tu propio servidor como Pi-hole o AdGuard Home) los detendría.</string>
     <string name="count_open_desc">Mostrar los resultados «%1$s»</string>
     <plurals name="area_issues">
         <item quantity="one">%1$d problema</item>

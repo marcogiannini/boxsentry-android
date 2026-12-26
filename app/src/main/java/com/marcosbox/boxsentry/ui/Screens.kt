@@ -84,6 +84,7 @@ import com.marcosbox.boxsentry.checks.History
 import com.marcosbox.boxsentry.checks.Sensitive
 import com.marcosbox.boxsentry.checks.DomainCheck
 import com.marcosbox.boxsentry.checks.SenderCheck
+import com.marcosbox.boxsentry.checks.DnsTest
 import com.marcosbox.boxsentry.checks.Severity
 import com.marcosbox.boxsentry.checks.SpeedTest
 import com.marcosbox.boxsentry.checks.Updater
@@ -337,6 +338,7 @@ class ProtectionActions(
     val onCalls: () -> Unit,
     val onBlockCalls: (Boolean) -> Unit,
     val onDnsSettings: () -> Unit,
+    val onDnsTest: () -> Unit = {},
 )
 
 @Composable
@@ -426,6 +428,22 @@ private fun ProtectionCard(p: ProtectionState, a: ProtectionActions) {
                 else -> stringResource(R.string.prot_dns_off)
             },
         )
+        // Prova pratica: vale per qualunque DNS, anche un server di casa che dal nome non si riconosce.
+        val t = d?.test
+        if (t != null && t.verdict != DnsTest.Verdict.UNCLEAR) {
+            Text(stringResource(R.string.dns_test_result, t.blocked, t.live), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else if (t != null) {
+            Text(stringResource(R.string.dns_test_unclear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (p.dnsTesting) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.dns_test_running), style = MaterialTheme.typography.bodySmall)
+            }
+        } else {
+            TextButton(onClick = a.onDnsTest) { Text(stringResource(if (t == null) R.string.dns_test_button else R.string.dns_test_again)) }
+        }
         // Con un DNS gestito dall'utente (account, server sconosciuto o VPN) non insistiamo con Quad9.
         val ownDns = d?.kind == Protection.DnsKind.CUSTOM || d?.kind == Protection.DnsKind.UNKNOWN || d?.kind == Protection.DnsKind.VPN
         if (!dnsOn && ownDns && !dnsHelp) {

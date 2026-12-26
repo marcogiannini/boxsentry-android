@@ -1,5 +1,6 @@
 package com.marcosbox.boxsentry
 
+import com.marcosbox.boxsentry.checks.DnsTest
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.CallGuard
 import com.marcosbox.boxsentry.checks.History
@@ -64,6 +65,19 @@ class ChecksTest {
         // DNS filtrante che blocca gli altri servizi DNS con 0.0.0.0: non è un dirottamento.
         assertFalse(NetworkChecks.hijacked(listOf(listOf("0.0.0.0"), listOf("0.0.0.0"), listOf("9.9.9.9"))))
         assertFalse(NetworkChecks.hijacked(listOf(listOf("0.0.0.0"), listOf("127.0.0.1"), listOf("0.0.0.0"))))
+    }
+
+    @Test fun dnsTestVerdict() {
+        val real = listOf("203.0.113.5")
+        fun r(vararg got: List<String>?) = DnsTest.verdict(got.map { real to it })
+        // Quasi tutti bloccati (nessuna risposta o 0.0.0.0): il DNS filtra.
+        assertEquals(DnsTest.Verdict.FILTERS, r(null, null, listOf("0.0.0.0"), null, real).verdict)
+        // Quasi tutti risolti come con un DNS non filtrato: non filtra.
+        assertEquals(DnsTest.Verdict.NO_FILTER, r(real, real, real, real, null).verdict)
+        // Pagina di blocco: stesso indirizzo per siti diversi.
+        assertEquals(DnsTest.Verdict.FILTERS, r(listOf("146.112.61.106"), listOf("146.112.61.106"), listOf("146.112.61.106"), real).verdict)
+        // Troppo pochi siti per decidere.
+        assertEquals(DnsTest.Verdict.UNCLEAR, r(null, null).verdict)
     }
 
     @Test fun pwned() {

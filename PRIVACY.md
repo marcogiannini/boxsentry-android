@@ -29,6 +29,7 @@ Questi invii avvengono solo quando l'utente usa la funzione corrispondente:
 - **Password già rubate**: viene inviato a Have I Been Pwned (pwnedpasswords.com) solo l'inizio (5 caratteri) dell'impronta SHA-1 della password, mai la password (metodo k-anonimato).
 - **Numero di telefono nei furti di dati**: solo se l'utente ha inserito una propria chiave LeakCheck, il numero viene inviato a LeakCheck (leakcheck.io).
 - **Controllo dei link** (anche quando BoxSentry è l'app per aprire i link): l'indirizzo viene verificato con le liste di phishing di OpenPhish e Phishing Army (scaricate sul telefono) e con RDAP (rdap.org) per la data di registrazione del dominio; i link accorciati vengono seguiti per scoprire la destinazione. Il sito non viene aperto da BoxSentry.
+- **Prova del DNS** (durante il controllo completo o con «Verifica il DNS di questa rete»): BoxSentry prende alcuni siti di phishing dalle liste di OpenPhish e Phishing Army, chiede al DNS su HTTPS di Cloudflare o di Google se esistono e poi vede se il DNS del telefono li blocca. Si inviano solo nomi di siti di phishing pubblici, niente di tuo, e i siti non vengono aperti.
 - **Mittente email e dominio email**: il dominio viene verificato con il DNS cifrato di Cloudflare, con RDAP e con StopForumSpam; l'elenco degli indirizzi usa e getta viene scaricato da GitHub.
 - **Rete**: l'indirizzo IP pubblico viene letto con ipify; in Wi-Fi senza VPN, le porte aperte sull'IP pubblico vengono controllate con Shodan InternetDB; l'operatore viene chiesto a Team Cymru tramite DNS.
 - **Browser da aggiornare**: le ultime versioni vengono chieste a Google, Mozilla e GitHub (nessun dato dell'utente).
@@ -79,6 +80,7 @@ Only when the user uses the related feature:
 - **Stolen passwords**: only the first 5 characters of the password's SHA-1 hash are sent to Have I Been Pwned, never the password (k-anonymity).
 - **Phone number in data breaches**: only if the user entered their own LeakCheck key, the number is sent to LeakCheck.
 - **Link check** (also when BoxSentry is the app that opens links): the address is checked against the OpenPhish and Phishing Army lists (downloaded to the phone) and with RDAP (rdap.org) for the domain's registration date; short links are followed to find their destination. BoxSentry does not open the site.
+- **DNS test** (during the full check or with «Test this network's DNS»): BoxSentry takes a few phishing sites from the OpenPhish and Phishing Army lists, asks Cloudflare's or Google's DNS over HTTPS whether they exist, then checks whether the phone's DNS blocks them. Only names of public phishing sites are sent, nothing about you, and the sites are never opened.
 - **Email sender and email domain**: the domain is checked with Cloudflare encrypted DNS, RDAP and StopForumSpam; the disposable address list is downloaded from GitHub.
 - **Network**: the public IP is read with ipify; on Wi-Fi without VPN, open ports on the public IP are checked with Shodan InternetDB; the provider is looked up with Team Cymru via DNS.
 - **Browser updates**: the latest versions are requested from Google, Mozilla and GitHub (no user data).

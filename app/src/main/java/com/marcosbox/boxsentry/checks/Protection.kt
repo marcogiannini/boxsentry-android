@@ -134,7 +134,8 @@ object Protection {
     /** UNKNOWN: DNS privato attivo con un server che BoxSentry non conosce (potrebbe già bloccare i siti truffa). */
     enum class DnsKind { FILTERING, CUSTOM, PLAIN, UNKNOWN, OFF, VPN }
 
-    data class Dns(val kind: DnsKind, val name: String? = null, val provider: String? = null)
+    /** [test]: ultima prova pratica su questa rete, se c'è. */
+    data class Dns(val kind: DnsKind, val name: String? = null, val provider: String? = null, val test: DnsTest.Result? = null)
 
     /** Nomi host del DNS privato che bloccano phishing e malware → servizio. */
     val FILTERING_HOSTS: List<Pair<String, String>> = listOf(
@@ -214,8 +215,24 @@ object Protection {
         return Dns(DnsKind.FILTERING, ip, FILTERING_IPS.getValue(ip.substringBefore('%').lowercase()))
     }
 
-    /** Stato del DNS della connessione attiva. */
+    /**
+     * Stato del DNS della connessione attiva, completato con la prova pratica ([DnsTest]) se è stata
+     * fatta su questa rete: un server di casa (Pi-hole, AdGuard Home, router) non si riconosce dal
+     * nome, ma dalla prova sì.
+     */
     fun dns(ctx: Context): Dns {
+        val d = dnsByName(ctx)
+        val t = DnsTest.cached(ctx) ?: return d.copy(test = null)
+        return when {
+            d.kind != DnsKind.FILTERING && t.verdict == DnsTest.Verdict.FILTERS ->
+                Dns(DnsKind.FILTERING, d.name, ctx.getString(com.marcosbox.boxsentry.R.string.dns_test_provider), test = t)
+            d.kind == DnsKind.UNKNOWN && t.verdict == DnsTest.Verdict.NO_FILTER -> d.copy(kind = DnsKind.PLAIN, test = t)
+            else -> d.copy(test = t)
+        }
+    }
+
+    /** Stato del DNS dedotto solo dal nome o dall'indirizzo del server. */
+    fun dnsByName(ctx: Context): Dns {
         val cm = ctx.getSystemService(ConnectivityManager::class.java) ?: return Dns(DnsKind.OFF)
         val net = cm.activeNetwork ?: return Dns(DnsKind.OFF)
         val caps = cm.getNetworkCapabilities(net)

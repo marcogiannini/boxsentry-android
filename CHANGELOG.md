@@ -4,6 +4,16 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.7.7](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.7) — 2026-12-26
+
+Prova pratica del DNS.
+
+### Cosa cambia
+- **BoxSentry verifica davvero se il tuo DNS blocca i siti truffa**, qualunque sia: DNS privato di Android, router, o un tuo server di casa come Pi-hole o AdGuard Home (che dal solo nome non si poteva riconoscere). Prende alcuni siti di phishing ancora attivi dalle liste che già usa, controlla con un DNS non filtrato che esistano e poi vede se il DNS del telefono li blocca. Nessun sito viene aperto e non viene inviato niente di tuo
+- La prova parte da sola durante il controllo completo (il risultato resta valido 6 ore per la stessa rete) e si può ripetere dalla scheda «Protezione attiva» con «Verifica il DNS di questa rete»
+- Se il DNS blocca i siti truffa, la protezione DNS risulta attiva anche senza DNS privato, con il numero di siti bloccati
+- Include le novità della 0.7.5 e 0.7.6: riconosce HaGeZi DNS, non insiste con Quad9 se usi già un tuo DNS e niente falsi allarmi con i DNS che filtrano
+
 ## [0.7.6](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.6) — 2026-12-26
 
 Niente falsi allarmi con i DNS che filtrano.

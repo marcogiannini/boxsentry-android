@@ -1,0 +1,1 @@
+Praktischer DNS-Test: prüft, ob es Betrugsseiten wirklich blockiert, auch mit einem Heimserver wie Pi-hole oder AdGuard Home.

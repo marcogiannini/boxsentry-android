@@ -28,6 +28,7 @@ import com.marcosbox.boxsentry.checks.Report
 import com.marcosbox.boxsentry.checks.SenderCheck
 import com.marcosbox.boxsentry.checks.DomainCheck
 import com.marcosbox.boxsentry.checks.Monitor
+import com.marcosbox.boxsentry.checks.DnsTest
 import com.marcosbox.boxsentry.checks.Protection
 import com.marcosbox.boxsentry.checks.History
 import com.marcosbox.boxsentry.checks.Sensitive
@@ -101,6 +102,7 @@ data class ProtectionState(
     val callOn: Boolean = false,
     val blockCalls: Boolean = false,
     val dns: Protection.Dns? = null,
+    val dnsTesting: Boolean = false,
 )
 
 data class UiState(
@@ -184,7 +186,18 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             blockCalls = Protection.blockCalls(ctx),
             dns = runCatching { Protection.dns(ctx) }.getOrNull(),
         )
-        _state.update { it.copy(protection = p) }
+        _state.update { it.copy(protection = p.copy(dnsTesting = it.protection.dnsTesting)) }
+    }
+
+    /** Prova pratica del DNS di questa rete (blocca i siti truffa?). */
+    fun testDns() {
+        if (_state.value.protection.dnsTesting) return
+        _state.update { it.copy(protection = it.protection.copy(dnsTesting = true)) }
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { runCatching { DnsTest.run(ctx, force = true) } }
+            _state.update { it.copy(protection = it.protection.copy(dnsTesting = false)) }
+            refreshProtection()
+        }
     }
 
     // ───────── Numero di telefono nei furti di dati ─────────

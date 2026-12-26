@@ -189,6 +189,21 @@ object LinkCheck {
         return r.second to r.third
     }
 
+    /** Piattaforme condivise: i loro sottodomini di phishing non sono adatti alla prova del DNS. */
+    private val SHARED = listOf(
+        "google.com", "googleapis.com", "appspot.com", "firebaseapp.com", "web.app", "github.io", "weebly.com",
+        "wixsite.com", "blogspot.com", "vercel.app", "netlify.app", "pages.dev", "workers.dev", "glitch.me",
+        "000webhostapp.com", "webflow.io", "framer.app", "godaddysites.com", "square.site", "ipfs.io", "r2.dev",
+    )
+
+    /** Domini di phishing (da Phishing Army e OpenPhish) per la prova pratica del DNS. */
+    fun phishDomains(ctx: Context): List<String>? {
+        val (urls, doms) = lists(ctx) ?: savedLists(ctx) ?: return null
+        val hosts = urls.mapNotNull { runCatching { URI(it).host?.lowercase() }.getOrNull() }
+        return (doms + hosts).distinct()
+            .filter { h -> h.contains('.') && !h.first().isDigit() && SHARED.none { h == it || h.endsWith(".$it") } }
+    }
+
     /** Liste salvate sul telefono, senza rete. */
     private fun savedLists(ctx: Context): Pair<List<String>, Set<String>>? {
         cache?.let { (_, u, d) -> return u to d }

@@ -67,11 +67,20 @@ object NetworkChecks {
         }
 
         // DNS privato (DNS su TLS) e DNS che blocca phishing e malware.
+        // Prova pratica (qualche secondo, poi in memoria per 6 ore): serve quando dal nome non si
+        // capisce se il DNS filtra, per esempio con un server DNS di casa.
+        if (runCatching { Protection.dnsByName(ctx).kind }.getOrNull() != Protection.DnsKind.FILTERING) {
+            runCatching { DnsTest.run(ctx) }
+        }
         val dns = runCatching { Protection.dns(ctx) }.getOrNull()
+        val test = dns?.test
+        val testLine = test?.takeIf { it.verdict != DnsTest.Verdict.UNCLEAR }?.let { ctx.getString(R.string.dns_test_result, it.blocked, it.live) }
         val pdnsActive = Build.VERSION.SDK_INT >= 28 && cm.getLinkProperties(net)?.isPrivateDnsActive == true
         when {
             dns?.kind == Protection.DnsKind.FILTERING ->
-                f(Severity.OK, ctx.getString(R.string.net_dns_filter_ok, dns?.provider ?: dns?.name ?: ""), dns?.name ?: "")
+                f(Severity.OK, ctx.getString(R.string.net_dns_filter_ok, dns?.provider ?: dns?.name ?: ""), listOfNotNull(dns?.name, testLine).joinToString("\n\n"))
+            test?.verdict == DnsTest.Verdict.NO_FILTER ->
+                f(Severity.INFO, ctx.getString(R.string.dns_test_no_filter), testLine + "\n\n" + ctx.getString(R.string.dns_test_no_filter_detail), ctx.getString(R.string.net_pdns_a1))
             dns?.kind == Protection.DnsKind.CUSTOM ->
                 f(Severity.OK, ctx.getString(R.string.net_pdns_ok), ctx.getString(R.string.net_dns_custom_detail, dns.provider ?: "", dns?.name ?: ""))
             dns?.kind == Protection.DnsKind.UNKNOWN ->
