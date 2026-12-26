@@ -103,14 +103,6 @@ You need JDK 17 and the Android SDK (platform 35).
 ./gradlew :app:testDebugUnitTest :app:assembleRelease
 ```
 
-## APK signing
-
-Releases are signed by the GitHub Action with a key kept in the repository secrets: `ANDROID_KEYSTORE_BASE64` (the `.jks` file in base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`. Without these secrets the APK is signed with a debug key and no release is published. Keep a backup of the key: without the same key Android won't let you update the installed app.
-
-## New versions
-
-Change `versionName` and `versionCode` in `app/build.gradle.kts` and add the notes in `.github/release-notes/vX.Y.Z.md`: the GitHub Action creates the tag and the release. Then `python3 tools/gen_changelog.py` updates the CHANGELOG and `python3 tools/gen_fastlane.py` the F-Droid metadata (in `fastlane/`).
-
 ## Credits
 
 Services used: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. The passphrase word list is the [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Sender check: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), Cloudflare DNS-over-HTTPS. Network: Team Cymru. Two-step verification: [2fa.directory](https://2fa.directory). Speed test: Cloudflare. QR codes are read with [ZXing](https://github.com/zxing/zxing) (Apache 2.0). Password strength: [zxcvbn4j](https://github.com/nulab/zxcvbn4j) (MIT). Browser versions: Google, Mozilla, GitHub.

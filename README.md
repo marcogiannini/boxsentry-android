@@ -103,14 +103,6 @@ Servono JDK 17 e l'Android SDK (piattaforma 35).
 ./gradlew :app:testDebugUnitTest :app:assembleRelease
 ```
 
-## Firma dell'APK
-
-Le release sono firmate dalla GitHub Action con una chiave conservata nei segreti del repository: `ANDROID_KEYSTORE_BASE64` (il file `.jks` in base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` e `ANDROID_KEY_PASSWORD`. Senza questi segreti l'APK viene firmato con una chiave di debug e la release non viene pubblicata. La chiave va conservata con un backup: senza la stessa chiave Android non permette di aggiornare l'app già installata.
-
-## Nuove versioni
-
-Basta cambiare `versionName` e `versionCode` in `app/build.gradle.kts` e aggiungere le note in `.github/release-notes/vX.Y.Z.md`: la GitHub Action crea il tag e la release. Poi `python3 tools/gen_changelog.py` aggiorna il CHANGELOG e `python3 tools/gen_fastlane.py` i metadati per F-Droid (in `fastlane/`).
-
 ## Riconoscimenti
 
 Servizi usati: XposedOrNot, LeakCheck, Have I Been Pwned, Shodan InternetDB, ipify, OpenPhish, Phishing Army, rdap.org. La lista di parole per le passphrase è la [EFF Large Wordlist](https://www.eff.org/dice) (CC BY 3.0 US, Electronic Frontier Foundation). Controllo del mittente: StopForumSpam, [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains), DNS-over-HTTPS di Cloudflare. Rete: Team Cymru. Verifica in due passaggi: [2fa.directory](https://2fa.directory). Test di velocità: Cloudflare. I QR code sono letti con [ZXing](https://github.com/zxing/zxing) (Apache 2.0). Robustezza delle password: [zxcvbn4j](https://github.com/nulab/zxcvbn4j) (MIT). Versioni dei browser: Google, Mozilla, GitHub.
