@@ -1,0 +1,1 @@
+Reconnaît HaGeZi DNS, n'insiste plus sur Quad9 si vous avez votre DNS, plus de fausses alertes avec les DNS filtrants.

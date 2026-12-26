@@ -1,0 +1,1 @@
+Erkennt HaGeZi DNS, drängt kein Quad9 mehr auf, wenn du ein eigenes DNS nutzt, keine Fehlalarme bei filternden DNS.

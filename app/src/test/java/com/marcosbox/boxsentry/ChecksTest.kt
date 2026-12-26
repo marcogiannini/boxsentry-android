@@ -61,6 +61,9 @@ class ChecksTest {
         assertFalse(NetworkChecks.hijacked(good))
         assertTrue(NetworkChecks.hijacked(listOf(listOf("10.0.0.1"), listOf("10.0.0.1"), listOf("10.0.0.1"))))
         assertFalse(NetworkChecks.hijacked(listOf(null, null, null)))
+        // DNS filtrante che blocca gli altri servizi DNS con 0.0.0.0: non è un dirottamento.
+        assertFalse(NetworkChecks.hijacked(listOf(listOf("0.0.0.0"), listOf("0.0.0.0"), listOf("9.9.9.9"))))
+        assertFalse(NetworkChecks.hijacked(listOf(listOf("0.0.0.0"), listOf("127.0.0.1"), listOf("0.0.0.0"))))
     }
 
     @Test fun pwned() {

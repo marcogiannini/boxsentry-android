@@ -1,0 +1,1 @@
+Reconoce HaGeZi DNS, ya no insiste con Quad9 si usas tu propio DNS y sin falsas alarmas con los DNS con filtro.

@@ -1,0 +1,1 @@
+Recognizes HaGeZi DNS, no longer pushes Quad9 if you use your own DNS, no false alarms with filtering DNS.

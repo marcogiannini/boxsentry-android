@@ -22,10 +22,15 @@ object NetworkChecks {
 
     /** `true` se la maggioranza dei nomi risolti ha indirizzi sbagliati. */
     fun hijacked(answers: List<List<String>?>): Boolean {
-        val checked = FIXED.zip(answers).filter { !it.second.isNullOrEmpty() }
+        // Un DNS che filtra (HaGeZi, AdGuard, NextDNS…) può bloccare i nomi degli altri servizi DNS
+        // con 0.0.0.0 o 127.x: è un blocco voluto, non una risposta falsificata.
+        val checked = FIXED.zip(answers).filter { !it.second.isNullOrEmpty() && !it.second!!.all(::isSinkhole) }
         val wrong = checked.count { (fixed, got) -> got!!.none { it in fixed.second } }
         return checked.isNotEmpty() && wrong * 2 >= checked.size && wrong > 0
     }
+
+    /** Indirizzi con cui i DNS filtranti rispondono per un nome bloccato. */
+    fun isSinkhole(ip: String): Boolean = ip == "0.0.0.0" || ip == "::" || ip == "::1" || ip.startsWith("127.")
 
     private fun resolve(name: String): List<String>? = try {
         InetAddress.getAllByName(name).filterIsInstance<Inet4Address>().map { it.hostAddress ?: "" }
@@ -82,9 +87,9 @@ object NetworkChecks {
         // DNS falsificato.
         val answers = FIXED.map { resolve(it.first) }
         if (hijacked(answers)) {
-            val wrong = FIXED.zip(answers).filter { (fx, got) -> !got.isNullOrEmpty() && got.none { it in fx.second } }.map { (fx, got) -> "${fx.first} → ${got!!.joinToString(", ")}" }
+            val wrong = FIXED.zip(answers).filter { (fx, got) -> !got.isNullOrEmpty() && !got.all(::isSinkhole) && got.none { it in fx.second } }.map { (fx, got) -> "${fx.first} → ${got!!.joinToString(", ")}" }
             f(Severity.CRITICAL, ctx.getString(R.string.net_hijack), bullets(wrong) + "\n\n" + ctx.getString(R.string.net_hijack_detail), ctx.getString(R.string.net_hijack_a1), ctx.getString(R.string.net_pdns_a1))
-        } else if (answers.any { !it.isNullOrEmpty() }) {
+        } else if (answers.any { !it.isNullOrEmpty() && !it.all(::isSinkhole) }) {
             f(Severity.OK, ctx.getString(R.string.net_dns_ok))
         }
 
