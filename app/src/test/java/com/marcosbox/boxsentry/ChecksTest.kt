@@ -440,6 +440,10 @@ class ChecksTest {
         assertEquals("Google", Protection.classifyHost("dns.google").provider)
         assertEquals(Protection.DnsKind.PLAIN, Protection.classifyHost("dns10.quad9.net").kind)
         assertEquals(Protection.DnsKind.CUSTOM, Protection.classifyHost("abc123.dns.nextdns.io").kind)
+        assertEquals(Protection.DnsKind.FILTERING, Protection.classifyHost("root.hagezi.org").kind)
+        assertEquals("HaGeZi DNS", Protection.classifyHost("wurzn.hagezi.org").provider)
+        assertEquals(Protection.DnsKind.UNKNOWN, Protection.classifyHost("dns.esempio-sconosciuto.it").kind)
+        assertEquals(Protection.DnsKind.FILTERING, Protection.classifyServers(listOf("188.34.161.210"))?.kind)
         assertEquals("Cloudflare for Families", Protection.classifyServers(listOf("192.168.1.1", "1.1.1.2"))?.provider)
         assertNull(Protection.classifyServers(listOf("8.8.8.8", "1.1.1.1")))
     }

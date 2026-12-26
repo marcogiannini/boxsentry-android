@@ -131,7 +131,8 @@ object Protection {
 
     // ───────── DNS che blocca phishing e malware ─────────
 
-    enum class DnsKind { FILTERING, CUSTOM, PLAIN, OFF, VPN }
+    /** UNKNOWN: DNS privato attivo con un server che BoxSentry non conosce (potrebbe già bloccare i siti truffa). */
+    enum class DnsKind { FILTERING, CUSTOM, PLAIN, UNKNOWN, OFF, VPN }
 
     data class Dns(val kind: DnsKind, val name: String? = null, val provider: String? = null)
 
@@ -156,10 +157,17 @@ object Protection {
         "extended.dns.mullvad.net" to "Mullvad DNS",
         "all.dns.mullvad.net" to "Mullvad DNS",
         "family.dns.mullvad.net" to "Mullvad DNS",
+        "adblock.dns.mullvad.net" to "Mullvad DNS",
     )
 
+    /** Domini di servizi che bloccano sempre phishing e malware, con qualunque server (es. HaGeZi DNS). */
+    private val FILTERING_SUFFIXES = listOf(".hagezi.org" to "HaGeZi DNS")
+
     /** Servizi con filtri decisi dall'utente nel suo account (NextDNS, Control D). */
-    private val CUSTOM_SUFFIXES = listOf(".dns.nextdns.io" to "NextDNS", ".dns.controld.com" to "Control D")
+    private val CUSTOM_SUFFIXES = listOf(
+        ".dns.nextdns.io" to "NextDNS", ".dns.controld.com" to "Control D",
+        ".rethinkdns.com" to "RethinkDNS", ".d.adguard-dns.com" to "AdGuard DNS",
+    )
 
     /** Indirizzi DNS (dal router o impostati a mano) che bloccano phishing e malware. */
     val FILTERING_IPS: Map<String, String> = mapOf(
@@ -167,6 +175,8 @@ object Protection {
         "2620:fe::fe" to "Quad9", "2620:fe::9" to "Quad9", "2620:fe::11" to "Quad9", "2620:fe::fe:11" to "Quad9",
         "1.1.1.2" to "Cloudflare for Families", "1.0.0.2" to "Cloudflare for Families",
         "1.1.1.3" to "Cloudflare for Families", "1.0.0.3" to "Cloudflare for Families",
+        "188.34.161.210" to "HaGeZi DNS", "159.69.155.94" to "HaGeZi DNS",
+        "2a01:4f8:c17:1c66::1" to "HaGeZi DNS", "2a01:4f8:1c1c:d363::1" to "HaGeZi DNS",
         "94.140.14.14" to "AdGuard DNS", "94.140.15.15" to "AdGuard DNS", "94.140.14.15" to "AdGuard DNS", "94.140.15.16" to "AdGuard DNS",
         "86.54.11.1" to "DNS4EU", "86.54.11.201" to "DNS4EU", "86.54.11.13" to "DNS4EU", "86.54.11.213" to "DNS4EU",
         "86.54.11.12" to "DNS4EU", "86.54.11.212" to "DNS4EU", "86.54.11.11" to "DNS4EU", "86.54.11.211" to "DNS4EU",
@@ -191,8 +201,11 @@ object Protection {
     fun classifyHost(host: String): Dns {
         val h = host.trim().trimEnd('.').lowercase()
         FILTERING_HOSTS.firstOrNull { it.first == h }?.let { return Dns(DnsKind.FILTERING, h, it.second) }
+        FILTERING_SUFFIXES.firstOrNull { h.endsWith(it.first) || h == it.first.drop(1) }?.let { return Dns(DnsKind.FILTERING, h, it.second) }
         CUSTOM_SUFFIXES.firstOrNull { h.endsWith(it.first) }?.let { return Dns(DnsKind.CUSTOM, h, it.second) }
-        return Dns(DnsKind.PLAIN, h, PLAIN_HOSTS[h])
+        PLAIN_HOSTS[h]?.let { return Dns(DnsKind.PLAIN, h, it) }
+        // Server sconosciuto: non diamo per scontato che non filtri (molti usano liste come HaGeZi o OISD).
+        return Dns(DnsKind.UNKNOWN, h)
     }
 
     /** Classifica i server DNS normali (senza DNS privato). */

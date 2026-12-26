@@ -4,6 +4,16 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.7.5](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.5) — 2026-12-26
+
+BoxSentry ora rispetta il DNS che hai già scelto.
+
+### Cosa cambia
+- Riconosce **HaGeZi DNS** (root, wurzn, juuri e ctif.hagezi.org, anche come indirizzi IP) come DNS che blocca phishing e malware: la protezione DNS risulta attiva
+- Riconosce anche RethinkDNS, i profili personali di AdGuard DNS e il filtro di Mullvad che blocca la pubblicità
+- Se usi un DNS privato che BoxSentry non conosce, non ti dice più che «non blocca i siti truffa» e non insiste con Quad9: spiega che, se il tuo DNS blocca phishing e malware, sei già a posto. Il consiglio su Quad9 resta disponibile, ma solo se lo chiedi tu
+- Grazie all'utente che l'ha segnalato!
+
 ## [0.7.4](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.4) — 2026-12-25
 
 Correzione per la tastiera.

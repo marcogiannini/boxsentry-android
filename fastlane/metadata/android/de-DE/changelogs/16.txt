@@ -1,0 +1,1 @@
+Erkennt HaGeZi DNS und weitere filternde DNS; bei unbekanntem privatem DNS wird Quad9 nicht mehr aufgedrängt.

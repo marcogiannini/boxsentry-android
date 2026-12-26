@@ -421,11 +421,16 @@ private fun ProtectionCard(p: ProtectionState, a: ProtectionActions) {
             when (d?.kind) {
                 Protection.DnsKind.CUSTOM -> stringResource(R.string.prot_dns_custom, d?.provider ?: d?.name ?: "")
                 Protection.DnsKind.PLAIN -> stringResource(R.string.prot_dns_plain, d?.provider ?: d?.name ?: "")
+                Protection.DnsKind.UNKNOWN -> stringResource(R.string.prot_dns_unknown, d?.name ?: "")
                 Protection.DnsKind.VPN -> stringResource(R.string.prot_dns_vpn)
                 else -> stringResource(R.string.prot_dns_off)
             },
         )
-        if (!dnsOn) {
+        // Con un DNS gestito dall'utente (account, server sconosciuto o VPN) non insistiamo con Quad9.
+        val ownDns = d?.kind == Protection.DnsKind.CUSTOM || d?.kind == Protection.DnsKind.UNKNOWN || d?.kind == Protection.DnsKind.VPN
+        if (!dnsOn && ownDns && !dnsHelp) {
+            TextButton(onClick = { dnsHelp = true }) { Text(stringResource(R.string.prot_dns_alt)) }
+        } else if (!dnsOn) {
             if (dnsHelp) {
                 Text(stringResource(R.string.prot_dns_steps, Protection.RECOMMENDED_HOST), style = MaterialTheme.typography.bodySmall)
                 SelectableMono(Protection.RECOMMENDED_HOST)

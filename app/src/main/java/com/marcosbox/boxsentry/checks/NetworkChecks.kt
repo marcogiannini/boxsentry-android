@@ -69,6 +69,8 @@ object NetworkChecks {
                 f(Severity.OK, ctx.getString(R.string.net_dns_filter_ok, dns?.provider ?: dns?.name ?: ""), dns?.name ?: "")
             dns?.kind == Protection.DnsKind.CUSTOM ->
                 f(Severity.OK, ctx.getString(R.string.net_pdns_ok), ctx.getString(R.string.net_dns_custom_detail, dns.provider ?: "", dns?.name ?: ""))
+            dns?.kind == Protection.DnsKind.UNKNOWN ->
+                f(Severity.OK, ctx.getString(R.string.net_pdns_ok), ctx.getString(R.string.net_dns_unknown_detail, dns.name ?: ""))
             dns?.kind == Protection.DnsKind.VPN ->
                 f(Severity.INFO, ctx.getString(R.string.net_dns_vpn), ctx.getString(R.string.net_dns_vpn_detail))
             pdnsActive ->
