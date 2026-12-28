@@ -10,11 +10,15 @@ import android.os.PersistableBundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.marcosbox.boxsentry.checks.AppChecks
+import com.marcosbox.boxsentry.checks.AppScan
 import com.marcosbox.boxsentry.checks.Area
+import com.marcosbox.boxsentry.checks.Browsers
+import com.marcosbox.boxsentry.checks.Changes
 import com.marcosbox.boxsentry.checks.DeviceChecks
 import com.marcosbox.boxsentry.checks.FileCheck
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.IbanCheck
+import com.marcosbox.boxsentry.checks.Ignored
 import com.marcosbox.boxsentry.checks.Leaks
 import com.marcosbox.boxsentry.checks.score
 import com.marcosbox.boxsentry.checks.LinkCheck
@@ -150,6 +154,10 @@ data class UiState(
     val hasLeakKey: Boolean = false,
     val sensitive: Map<Sensitive.Kind, List<Sensitive.App>>? = null,
     val history: List<History.Point> = emptyList(),
+    /** Avvisi che l'utente ha detto di conoscere. */
+    val ignored: List<Ignored.Item> = emptyList(),
+    /** Novità tra le app rispetto al controllo precedente (null al primo). */
+    val changes: Changes.Result? = null,
 ) {
     val scanFindings: List<Finding> get() = device + network + apps
 }
@@ -276,8 +284,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             val device = withContext(Dispatchers.Default) { runCatching { DeviceChecks.run(ctx) }.getOrDefault(emptyList()) }
             _state.update { it.copy(device = device) }
-            val apps = withContext(Dispatchers.IO) { runCatching { AppChecks.run(ctx) }.getOrDefault(emptyList()) }
-            _state.update { it.copy(apps = apps) }
+            val appScan = withContext(Dispatchers.IO) { runCatching { AppScan(ctx) }.getOrNull() }
+            val apps = withContext(Dispatchers.IO) { runCatching { if (appScan == null) emptyList() else AppChecks.run(ctx, appScan) }.getOrDefault(emptyList()) }
+            val changes = withContext(Dispatchers.IO) { runCatching { appScan?.let { Changes.update(ctx, it) } }.getOrNull() }
+            val ignored = withContext(Dispatchers.IO) { runCatching { Ignored.items(ctx) }.getOrDefault(emptyList()) }
+            _state.update { it.copy(apps = apps, changes = changes, ignored = ignored) }
             val net = withContext(Dispatchers.IO) { runCatching { NetworkChecks.run(ctx) }.getOrDefault(emptyList()) }
             _state.update { it.copy(network = net, scanning = false, scanned = true, lastScan = System.currentTimeMillis()) }
             // Storico del punteggio e widget sulla schermata Home.
@@ -288,7 +299,48 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             _state.update { it.copy(sensitive = sens) }
             // Il controllo automatico non notificherà i problemi che hai appena visto.
             if (Monitor.enabled(ctx)) Monitor.rememberProblems(ctx, device + apps)
+            if (appScan != null && appScan.packages.isNotEmpty()) withContext(Dispatchers.IO) { runCatching { Monitor.rememberApps(ctx, appScan.outside) } }
         }
+    }
+
+    // ───────── Avvisi ignorati ─────────
+
+    /** «La conosco»: non segnalare più questo avviso, per l'app [pkg] se riguarda le app. */
+    fun ignore(f: Finding, pkg: String?) {
+        if (_state.value.scanning) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { Ignored.add(ctx, f, pkg) }
+            refreshFindings()
+        }
+    }
+
+    fun restore(key: String) {
+        if (_state.value.scanning) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { Ignored.remove(ctx, key) }
+            refreshFindings()
+        }
+    }
+
+    /** Ricalcola i risultati di telefono e app senza usare la rete: quello dei browser resta com'è. */
+    private suspend fun refreshFindings() {
+        val device = withContext(Dispatchers.IO) { runCatching { DeviceChecks.run(ctx) }.getOrNull() }
+        val apps = withContext(Dispatchers.IO) { runCatching { AppChecks.run(ctx, online = false) }.getOrNull() }
+        val ignored = withContext(Dispatchers.IO) { runCatching { Ignored.items(ctx) }.getOrNull() }
+        // Se intanto è partito un controllo completo, i risultati aggiornati arrivano da lì.
+        if (_state.value.scanning) return
+        _state.update { s ->
+            s.copy(
+                device = device ?: s.device,
+                apps = if (apps == null) s.apps else apps + s.apps.filter { it.id == Browsers.ID },
+                ignored = ignored ?: s.ignored,
+            )
+        }
+        val s = _state.value
+        History.record(ctx, score(s.scanFindings))
+        _state.update { it.copy(history = History.all(ctx)) }
+        runCatching { ScoreWidget.refresh(ctx) }
+        if (Monitor.enabled(ctx)) Monitor.rememberProblems(ctx, s.device + s.apps)
     }
 
     fun checkEmail(email: String) {
@@ -458,7 +510,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun reportText(): String? {
         val s = _state.value
         if (!s.scanned) return null
-        return Report.text(ctx, reportSections(s), s.lastScan)
+        return Report.text(ctx, reportSections(s), s.lastScan, s.ignored)
     }
 
     /** Report in PDF nella cache dell'app, da condividere. */
@@ -466,7 +518,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val s = _state.value
         if (!s.scanned) return null
         val f = java.io.File(java.io.File(ctx.cacheDir, "report"), "BoxSentry-report.pdf")
-        return runCatching { Report.pdf(ctx, reportSections(s), s.lastScan, f); f }.getOrNull()
+        return runCatching { Report.pdf(ctx, reportSections(s), s.lastScan, f, s.ignored); f }.getOrNull()
     }
 
     // ───────── Numero e IBAN ─────────

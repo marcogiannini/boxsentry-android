@@ -1,0 +1,5 @@
+• «La conosco»: smetti di ricevere avvisi sulle app di cui ti fidi, una per una, e riattivali quando vuoi
+• Novità dall'ultimo controllo: app nuove e app che hanno ottenuto permessi delicati
+• Nuovi controlli: tastiere aggiunte, app che possono comparire sopra le altre e app che possono installarne altre
+• Avviso per le nuove app installate fuori dagli store
+• Riconosciute meglio le app installate da un APK

@@ -42,6 +42,9 @@ BoxSentry controlla il telefono in cinque schede: **Panoramica**, **Telefono** (
 - la gravità sale se un'app con permessi pericolosi è stata installata fuori dagli store
 - browser e Android System WebView da aggiornare, confrontati con l'ultima versione stabile di Chrome, Edge, Firefox e Brave
 - **microfono, fotocamera e posizione**: quali app possono usarli, con evidenza per la posizione «sempre», e pulsante per gestire i permessi di ogni app
+- tastiere aggiunte dall'utente, app che possono comparire sopra le altre e app che possono installarne altre
+- **novità dall'ultimo controllo**: app nuove e app che hanno ottenuto permessi delicati
+- **avvisi ignorati**: le app che conosci si possono segnare con «La conosco», una per una, e riattivare quando vuoi
 
 ### Identità
 - email nei furti di dati (XposedOrNot e LeakCheck)

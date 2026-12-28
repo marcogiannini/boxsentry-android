@@ -1,0 +1,5 @@
+• «La conozco»: deja de recibir avisos sobre apps de confianza, una a una, y reactívalos cuando quieras
+• Novedades desde la última comprobación: apps nuevas y nuevos permisos delicados
+• Nuevas comprobaciones: teclados añadidos, apps sobre las demás y apps que pueden instalar otras
+• Aviso de nuevas apps instaladas fuera de las tiendas
+• Mejor detección de apps instaladas con un APK

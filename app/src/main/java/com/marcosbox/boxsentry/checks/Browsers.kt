@@ -77,6 +77,9 @@ object Browsers {
 
     data class Item(val name: String, val installed: String, val latest: Int?, val behind: Int)
 
+    /** Nome del controllo nei risultati. */
+    const val ID = "browsers"
+
     fun check(ctx: Context): Finding? {
         val pm = ctx.packageManager
         val found = KNOWN.mapNotNull { k -> installedVersion(pm, k.pkg)?.let { k to it } }
@@ -93,7 +96,7 @@ object Browsers {
             if (i.latest == null) "${i.name} ${i.installed}"
             else ctx.getString(if (i.behind > TOLERANCE) R.string.br_line_old else R.string.br_line_ok, i.name, i.installed, i.latest)
         }
-        if (old.isEmpty()) return Finding(Area.APPS, Severity.OK, ctx.getString(R.string.br_ok), bullets(lines))
+        if (old.isEmpty()) return Finding(Area.APPS, Severity.OK, ctx.getString(R.string.br_ok), bullets(lines), id = ID)
         val sev = if (old.any { it.behind >= 6 }) Severity.CRITICAL else Severity.WARNING
         val advice = mutableListOf(ctx.getString(R.string.br_a1))
         if (old.any { it.name.contains("WebView") }) advice += ctx.getString(R.string.br_a_webview)
@@ -103,6 +106,7 @@ object Browsers {
             ctx.resources.getQuantityString(R.plurals.br_old, old.size, old.size),
             bullets(lines) + "\n\n" + ctx.getString(R.string.br_old_detail),
             advice,
+            id = ID, subjects = old.map { it.name },
         )
     }
 }

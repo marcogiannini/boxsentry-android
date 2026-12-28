@@ -696,6 +696,38 @@
     <string name="dns_test_no_filter">This network\'s DNS does not block scam sites</string>
     <string name="dns_test_no_filter_detail">BoxSentry asked the DNS for some phishing sites that are still active, and it resolved almost all of them. A DNS that blocks phishing and malware (on the phone, on the router, or your own server such as Pi-hole or AdGuard Home) would stop them.</string>
     <string name="count_open_desc">Show «%1$s» results</string>
+    <string name="pow_access">Accessibility</string>
+    <string name="pow_admin">Device admin</string>
+    <string name="pow_notif">Reading notifications</string>
+    <string name="pow_sms">Reading SMS</string>
+    <string name="pow_keyboard">Keyboard</string>
+    <string name="pow_overlay">Over other apps</string>
+    <string name="pow_install">Installing other apps</string>
+    <string name="apps_kbd_detail">A keyboard sees everything you type, messages included. It\'s fine if you chose it and trust its maker.</string>
+    <string name="apps_kbd_a1">If you didn\'t add it, turn it off in Android\'s keyboard settings and uninstall it.</string>
+    <string name="apps_over_detail">These apps can draw windows over other apps. Chat bubbles and screen filters use this, but so do banking trojans, to cover the bank\'s app with a fake login screen.</string>
+    <string name="apps_over_a1">Remove the permission from apps that don\'t need it: search Settings for «Display over other apps».</string>
+    <string name="apps_inst_detail">Other apps can be installed from these apps, outside the stores. The permission is only needed while you install an APK: leaving it on makes it easier to install a dangerous app by mistake.</string>
+    <string name="apps_inst_a1">Turn it off when you don\'t need it: search Settings for «Install unknown apps».</string>
+    <string name="ign_which">I know one of these apps</string>
+    <string name="ign_app">I know it</string>
+    <string name="ign_this">Don\'t warn me again</string>
+    <string name="ign_ask">Stop warning you?</string>
+    <string name="ign_ask_app">BoxSentry will no longer flag «%1$s» for this reason and the warning won\'t count in the score.\n\nDo it only if you installed it yourself and know what it\'s for. If someone on the phone or in a chat is asking you to do this, stop: it\'s probably a scam.</string>
+    <string name="ign_ask_dev">BoxSentry will no longer flag this setting and the warning won\'t count in the score.\n\nDo it only if you chose it yourself. If someone on the phone or in a chat is asking you to do this, stop: it\'s probably a scam.</string>
+    <string name="ign_cancel">Cancel</string>
+    <string name="ign_title">Ignored warnings</string>
+    <string name="ign_sub">You marked these as known: they don\'t appear in the results and don\'t count in the score.</string>
+    <string name="ign_restore">Restore</string>
+    <string name="ign_old">Very old app</string>
+    <string name="ign_adb">USB debugging on</string>
+    <string name="ign_devopts">Developer options on</string>
+    <string name="ign_root">Root access</string>
+    <string name="chg_title">New since the last check</string>
+    <string name="chg_since">Compared with the check on %1$s.</string>
+    <string name="chg_none">No new apps and no new sensitive permissions.</string>
+    <string name="chg_added">New apps</string>
+    <string name="chg_gained">Got new permissions</string>
     <plurals name="area_issues">
         <item quantity="one">%1$d problem</item>
         <item quantity="other">%1$d problems</item>
@@ -795,5 +827,21 @@
     <plurals name="mon_new_problems">
         <item quantity="one">BoxSentry: %1$d new problem</item>
         <item quantity="other">BoxSentry: %1$d new problems</item>
+    </plurals>
+    <plurals name="apps_kbd_title">
+        <item quantity="one">%1$d keyboard added to the phone</item>
+        <item quantity="other">%1$d keyboards added to the phone</item>
+    </plurals>
+    <plurals name="apps_over_title">
+        <item quantity="one">%1$d app can appear over other apps</item>
+        <item quantity="other">%1$d apps can appear over other apps</item>
+    </plurals>
+    <plurals name="apps_inst_title">
+        <item quantity="one">%1$d app can install other apps</item>
+        <item quantity="other">%1$d apps can install other apps</item>
+    </plurals>
+    <plurals name="mon_new_apps">
+        <item quantity="one">%1$d new app installed outside the stores</item>
+        <item quantity="other">%1$d new apps installed outside the stores</item>
     </plurals>
 </resources>

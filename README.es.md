@@ -42,6 +42,9 @@ BoxSentry comprueba el teléfono en cinco pestañas: **Resumen**, **Teléfono** 
 - la gravedad sube si una app con permisos peligrosos se instaló fuera de las tiendas
 - navegadores y Android System WebView por actualizar, comparados con la última versión estable de Chrome, Edge, Firefox y Brave
 - **micrófono, cámara y ubicación**: qué apps pueden usarlos, destacando la ubicación «siempre», con un botón para gestionar los permisos de cada app
+- teclados añadidos por el usuario, apps que pueden aparecer sobre las demás y apps que pueden instalar otras
+- **novedades desde la última comprobación**: apps nuevas y apps que han obtenido permisos delicados
+- **avisos ignorados**: las apps que conoces se pueden marcar con «La conozco», una a una, y reactivar cuando quieras
 
 ### Identidad
 - correo en filtraciones de datos (XposedOrNot y LeakCheck)

@@ -77,7 +77,9 @@ import androidx.compose.ui.unit.dp
 import com.marcosbox.boxsentry.BuildConfig
 import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Area
+import com.marcosbox.boxsentry.checks.Changes
 import com.marcosbox.boxsentry.checks.Finding
+import com.marcosbox.boxsentry.checks.Ignored
 import com.marcosbox.boxsentry.checks.Leaks
 import com.marcosbox.boxsentry.checks.Protection
 import com.marcosbox.boxsentry.checks.History
@@ -511,16 +513,17 @@ private fun AreaRow(name: String, items: List<Finding>, onClick: () -> Unit) {
 // ───────────────────────── Telefono e rete ─────────────────────────
 
 @Composable
-fun PhoneScreen(s: UiState, onScan: () -> Unit) {
+fun PhoneScreen(s: UiState, onScan: () -> Unit, ign: IgnoreHandlers) {
     ScreenColumn {
         if (!s.scanned) {
             NotScanned(s, onScan)
             return@ScreenColumn
         }
-        SectionCard(stringResource(R.string.sec_device), stringResource(R.string.sec_device_sub)) { FindingList(s.device) }
+        SectionCard(stringResource(R.string.sec_device), stringResource(R.string.sec_device_sub)) { FindingList(s.device, ign.onIgnore.takeIf { !s.scanning }) }
         SectionCard(stringResource(R.string.sec_network), stringResource(R.string.sec_network_sub)) {
             if (s.network.isEmpty()) Text(stringResource(R.string.nothing), style = MaterialTheme.typography.bodyMedium) else FindingList(s.network)
         }
+        IgnoredCard(s, Area.DEVICE, ign)
         RescanButton(s, onScan)
     }
 }
@@ -530,17 +533,70 @@ private fun RescanButton(s: UiState, onScan: () -> Unit) {
     if (s.scanning) Busy(stringResource(R.string.scanning)) else OutlinedButton(onClick = onScan) { Text(stringResource(R.string.scan_again)) }
 }
 
+// ───────────────────────── Avvisi ignorati ─────────────────────────
+
+class IgnoreHandlers(
+    val onIgnore: (Finding, String?) -> Unit,
+    val onRestore: (String) -> Unit,
+)
+
+/** Avvisi segnati come conosciuti, con il pulsante per riattivarli. */
+@Composable
+private fun IgnoredCard(s: UiState, area: Area, ign: IgnoreHandlers) {
+    val items = s.ignored.filter { it.area == area }
+    if (items.isEmpty()) return
+    SectionCard(stringResource(R.string.ign_title), stringResource(R.string.ign_sub)) {
+        items.forEach { i ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(i.label, style = MaterialTheme.typography.bodyMedium)
+                    if (i.what.isNotEmpty()) Text(i.what, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { ign.onRestore(i.key) }, enabled = !s.scanning) { Text(stringResource(R.string.ign_restore)) }
+            }
+        }
+    }
+}
+
 // ───────────────────────── App ─────────────────────────
 
+/** App nuove e permessi ottenuti dall'ultimo controllo completo. */
 @Composable
-fun AppsScreen(s: UiState, onScan: () -> Unit, onOpenApp: (String) -> Unit) {
+private fun ChangesCard(c: Changes.Result, onOpenApp: (String) -> Unit) {
+    val fmt = remember { java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT) }
+    SectionCard(stringResource(R.string.chg_title), stringResource(R.string.chg_since, fmt.format(java.util.Date(c.since)))) {
+        if (c.added.isEmpty() && c.gained.isEmpty()) Text(stringResource(R.string.chg_none), style = MaterialTheme.typography.bodyMedium)
+        listOf(R.string.chg_added to c.added, R.string.chg_gained to c.gained).forEach { (title, apps) ->
+            if (apps.isNotEmpty()) Text(stringResource(title), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+            apps.forEach { app ->
+                val outside = if (app.outside) stringResource(R.string.apps_outside_store) else null
+                val powers = app.powers.map { stringResource(it.label) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(app.label, style = MaterialTheme.typography.bodyMedium)
+                        val info = (listOfNotNull(outside) + powers).joinToString(" · ")
+                        if (info.isNotEmpty()) {
+                            Text(info, style = MaterialTheme.typography.bodySmall, color = if (app.outside) Severity.WARNING.color() else MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                    TextButton(onClick = { onOpenApp(app.pkg) }) { Text(stringResource(R.string.sens_manage)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun AppsScreen(s: UiState, onScan: () -> Unit, ign: IgnoreHandlers, onOpenApp: (String) -> Unit) {
     ScreenColumn {
         if (!s.scanned) {
             NotScanned(s, onScan)
             return@ScreenColumn
         }
-        SectionCard(stringResource(R.string.sec_apps), stringResource(R.string.sec_apps_sub)) { FindingList(s.apps) }
+        SectionCard(stringResource(R.string.sec_apps), stringResource(R.string.sec_apps_sub)) { FindingList(s.apps, ign.onIgnore.takeIf { !s.scanning }) }
+        s.changes?.let { ChangesCard(it, onOpenApp) }
         s.sensitive?.let { SensitiveCard(it, onOpenApp) }
+        IgnoredCard(s, Area.APPS, ign)
         RescanButton(s, onScan)
     }
 }

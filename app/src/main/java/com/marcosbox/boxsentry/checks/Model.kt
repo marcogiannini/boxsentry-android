@@ -12,6 +12,10 @@ data class Finding(
     val title: String,
     val detail: String = "",
     val advice: List<String> = emptyList(),
+    /** Nome fisso del controllo: il titolo cambia con la lingua e con i numeri che contiene. */
+    val id: String = "",
+    /** Che cosa riguarda (pacchetti delle app, certificati…): serve a capire se c'è davvero qualcosa di nuovo. */
+    val subjects: List<String> = emptyList(),
 )
 
 /** Punteggio 0–100: −15 per ogni problema grave, −5 per ogni problema da sistemare. */

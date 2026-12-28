@@ -695,6 +695,38 @@
     <string name="dns_test_no_filter">El DNS de esta red no bloquea los sitios fraudulentos</string>
     <string name="dns_test_no_filter_detail">BoxSentry preguntó al DNS por algunos sitios de phishing todavía activos y los resolvió casi todos. Un DNS que bloquea phishing y malware (en el teléfono, en el router o tu propio servidor como Pi-hole o AdGuard Home) los detendría.</string>
     <string name="count_open_desc">Mostrar los resultados «%1$s»</string>
+    <string name="pow_access">Accesibilidad</string>
+    <string name="pow_admin">Administrador del dispositivo</string>
+    <string name="pow_notif">Lectura de notificaciones</string>
+    <string name="pow_sms">Lectura de SMS</string>
+    <string name="pow_keyboard">Teclado</string>
+    <string name="pow_overlay">Sobre otras apps</string>
+    <string name="pow_install">Instalación de otras apps</string>
+    <string name="apps_kbd_detail">Un teclado ve todo lo que escribes, incluidos los mensajes. Está bien si lo elegiste tú y confías en quien lo hace.</string>
+    <string name="apps_kbd_a1">Si no lo añadiste tú, desactívalo en los ajustes de teclado de Android y desinstálalo.</string>
+    <string name="apps_over_detail">Estas apps pueden mostrar ventanas sobre las demás. Lo usan las burbujas de chat y los filtros de pantalla, pero también los troyanos bancarios, para tapar la app del banco con una falsa pantalla de acceso.</string>
+    <string name="apps_over_a1">Quita el permiso a las apps que no lo necesiten: busca en Ajustes «Mostrar sobre otras apps».</string>
+    <string name="apps_inst_detail">Desde estas apps se pueden instalar otras fuera de las tiendas. El permiso solo hace falta mientras instalas un APK: dejarlo activo facilita instalar por error una app peligrosa.</string>
+    <string name="apps_inst_a1">Quítalo cuando no lo necesites: busca en Ajustes «Instalar aplicaciones desconocidas».</string>
+    <string name="ign_which">Conozco una de estas apps</string>
+    <string name="ign_app">La conozco</string>
+    <string name="ign_this">No avisarme más</string>
+    <string name="ign_ask">¿No avisarte más?</string>
+    <string name="ign_ask_app">BoxSentry dejará de señalar «%1$s» por este motivo y el aviso no contará en la puntuación.\n\nHazlo solo si la instalaste tú y sabes para qué sirve. Si alguien te lo está pidiendo por teléfono o en un chat, detente: probablemente es una estafa.</string>
+    <string name="ign_ask_dev">BoxSentry dejará de señalar este ajuste y el aviso no contará en la puntuación.\n\nHazlo solo si lo elegiste tú. Si alguien te lo está pidiendo por teléfono o en un chat, detente: probablemente es una estafa.</string>
+    <string name="ign_cancel">Cancelar</string>
+    <string name="ign_title">Avisos ignorados</string>
+    <string name="ign_sub">Los marcaste como conocidos: no aparecen en los resultados y no cuentan en la puntuación.</string>
+    <string name="ign_restore">Reactivar</string>
+    <string name="ign_old">App muy antigua</string>
+    <string name="ign_adb">Depuración USB activada</string>
+    <string name="ign_devopts">Opciones de desarrollador activadas</string>
+    <string name="ign_root">Acceso root</string>
+    <string name="chg_title">Novedades desde la última comprobación</string>
+    <string name="chg_since">En comparación con la comprobación del %1$s.</string>
+    <string name="chg_none">Ninguna app nueva y ningún permiso delicado nuevo.</string>
+    <string name="chg_added">Apps nuevas</string>
+    <string name="chg_gained">Han obtenido nuevos permisos</string>
     <plurals name="area_issues">
         <item quantity="one">%1$d problema</item>
         <item quantity="many">%1$d problemas</item>
@@ -819,5 +851,25 @@
         <item quantity="one">BoxSentry: %1$d problema nuevo</item>
         <item quantity="many">BoxSentry: %1$d problemas nuevos</item>
         <item quantity="other">BoxSentry: %1$d problemas nuevos</item>
+    </plurals>
+    <plurals name="apps_kbd_title">
+        <item quantity="one">%1$d teclado añadido al teléfono</item>
+        <item quantity="many">%1$d teclados añadidos al teléfono</item>
+        <item quantity="other">%1$d teclados añadidos al teléfono</item>
+    </plurals>
+    <plurals name="apps_over_title">
+        <item quantity="one">%1$d app puede aparecer sobre las demás</item>
+        <item quantity="many">%1$d apps pueden aparecer sobre las demás</item>
+        <item quantity="other">%1$d apps pueden aparecer sobre las demás</item>
+    </plurals>
+    <plurals name="apps_inst_title">
+        <item quantity="one">%1$d app puede instalar otras</item>
+        <item quantity="many">%1$d apps pueden instalar otras</item>
+        <item quantity="other">%1$d apps pueden instalar otras</item>
+    </plurals>
+    <plurals name="mon_new_apps">
+        <item quantity="one">%1$d app nueva instalada fuera de las tiendas</item>
+        <item quantity="many">%1$d apps nuevas instaladas fuera de las tiendas</item>
+        <item quantity="other">%1$d apps nuevas instaladas fuera de las tiendas</item>
     </plurals>
 </resources>

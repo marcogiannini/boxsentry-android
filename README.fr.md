@@ -42,6 +42,9 @@ BoxSentry vérifie le téléphone en cinq onglets : **Aperçu**, **Téléphone**
 - la gravité augmente si une appli aux autorisations dangereuses vient d'hors des stores
 - navigateurs et Android System WebView à mettre à jour, comparés à la dernière version stable de Chrome, Edge, Firefox et Brave
 - **micro, appareil photo et position** : quelles applis peuvent les utiliser, en signalant la position « tout le temps », avec un bouton pour gérer les autorisations de chaque appli
+- claviers ajoutés par l'utilisateur, applis pouvant s'afficher par-dessus les autres et applis pouvant en installer d'autres
+- **nouveautés depuis la dernière vérification** : nouvelles applis et applis ayant obtenu des autorisations sensibles
+- **alertes ignorées** : les applis que vous connaissez peuvent être marquées avec « Je la connais », une par une, et réactivées à tout moment
 
 ### Identité
 - e-mail dans les fuites de données (XposedOrNot et LeakCheck)

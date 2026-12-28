@@ -42,6 +42,9 @@ BoxSentry checks the phone in five tabs: **Overview**, **Phone** (including the 
 - severity goes up when an app with dangerous permissions was installed outside the stores
 - browsers and Android System WebView that need updating, compared with the latest stable Chrome, Edge, Firefox and Brave
 - **microphone, camera and location**: which apps can use them, highlighting «all the time» location, with a button to manage each app's permissions
+- keyboards added by the user, apps that can appear over others and apps that can install other apps
+- **new since the last check**: new apps and apps that got sensitive permissions
+- **ignored warnings**: mark the apps you know with «I know it», one by one, and restore them whenever you like
 
 ### Identity
 - email in data breaches (XposedOrNot and LeakCheck)

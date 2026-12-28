@@ -33,7 +33,13 @@ object Monitor {
     private const val CHANNEL = "monitor"
     private const val K_ON = "monitor_on"
     private const val K_EMAILS = "monitor_emails"
-    private const val K_KNOWN = "monitor_known"
+    private const val K_KNOWN = "monitor_known2"
+
+    /** App installate fuori dagli store già viste. */
+    private const val K_APPS = "monitor_apps"
+
+    /** Fino alla 0.7.7: i problemi visti erano riconosciuti dal titolo. */
+    private const val K_KNOWN_OLD = "monitor_known"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences("boxsentry", Context.MODE_PRIVATE)
 
@@ -76,11 +82,28 @@ object Monitor {
 
     fun norm(name: String) = name.lowercase().filter { it.isLetterOrDigit() }
 
-    fun key(f: Finding) = "${f.area.name}|${f.title}"
+    /**
+     * Che cosa riguarda un problema, una voce per ogni app o certificato. Non si usa il titolo:
+     * contiene numeri («3 app…», «14 mesi») che cambiano anche quando non c'è niente di nuovo.
+     */
+    fun keys(f: Finding): List<String> {
+        val base = "${f.area.name}|${f.id.ifEmpty { f.title }}"
+        return if (f.subjects.isEmpty()) listOf(base) else f.subjects.map { "$base|$it" }
+    }
 
-    /** Problemi (da sistemare o gravi) non ancora visti. Senza elenco precedente non c'è niente di «nuovo». */
-    fun newProblems(current: List<Finding>, known: Set<String>?): List<Finding> =
-        if (known == null) emptyList() else current.filter { it.severity >= Severity.WARNING && key(it) !in known }
+    /** Problemi da ricordare, con la gravità davanti: "2|APPS|sms|com.esempio.app". */
+    fun encode(findings: List<Finding>): Set<String> =
+        findings.filter { it.severity >= Severity.WARNING }.flatMap { f -> keys(f).map { "${f.severity.ordinal}|$it" } }.toSet()
+
+    /**
+     * Problemi (da sistemare o gravi) non ancora visti, oppure diventati più gravi.
+     * Senza elenco precedente non c'è niente di «nuovo».
+     */
+    fun newProblems(current: List<Finding>, known: Set<String>?): List<Finding> {
+        if (known == null) return emptyList()
+        val seen = known.associate { it.substringAfter('|') to (it.substringBefore('|').toIntOrNull() ?: 0) }
+        return current.filter { f -> f.severity >= Severity.WARNING && keys(f).any { (seen[it] ?: -1) < f.severity.ordinal } }
+    }
 
     /** Furti non ancora visti; senza elenco precedente non c'è niente di «nuovo». */
     fun newBreaches(current: List<String>, known: Set<String>?): List<String> =
@@ -88,18 +111,36 @@ object Monitor {
 
     /** Ricorda i problemi visti (anche dopo un controllo fatto a mano), così non vengono notificati. */
     fun rememberProblems(ctx: Context, findings: List<Finding>) {
-        prefs(ctx).edit().putStringSet(K_KNOWN, findings.filter { it.severity >= Severity.WARNING }.map { key(it) }.toSet()).apply()
+        prefs(ctx).edit().putStringSet(K_KNOWN, encode(findings)).remove(K_KNOWN_OLD).apply()
     }
+
+    /** App installate fuori dagli store non ancora viste. */
+    fun newApps(current: List<String>, known: Set<String>?): List<String> = if (known == null) emptyList() else current.filter { it !in known }
+
+    /** Ricorda le app installate fuori dagli store: verranno notificate solo quelle nuove. */
+    fun rememberApps(ctx: Context, outside: List<String>) = prefs(ctx).edit().putStringSet(K_APPS, outside.toSet()).apply()
 
     suspend fun runOnce(ctx: Context) = withContext(Dispatchers.IO) {
         val p = prefs(ctx)
-        val findings = runCatching { DeviceChecks.run(ctx) }.getOrDefault(emptyList()) + runCatching { AppChecks.run(ctx) }.getOrDefault(emptyList())
+        val scan = runCatching { AppScan(ctx) }.getOrNull()
+        val findings = runCatching { DeviceChecks.run(ctx) }.getOrDefault(emptyList()) +
+            runCatching { if (scan == null) emptyList() else AppChecks.run(ctx, scan) }.getOrDefault(emptyList())
         val known = if (p.contains(K_KNOWN)) p.getStringSet(K_KNOWN, emptySet()).orEmpty() else null
         val fresh = newProblems(findings, known)
         // Si ricordano solo i problemi di questo giro: uno risolto e poi tornato verrà notificato di nuovo.
         if (findings.isNotEmpty()) rememberProblems(ctx, findings)
         if (fresh.isNotEmpty()) {
             notify(ctx, 1, ctx.resources.getQuantityString(R.plurals.mon_new_problems, fresh.size, fresh.size), fresh.joinToString("\n") { it.title })
+        }
+        // App nuove installate fuori dagli store; quelle già segnalate qui sopra non si ripetono.
+        if (scan != null && scan.packages.isNotEmpty()) {
+            val seen = if (p.contains(K_APPS)) p.getStringSet(K_APPS, emptySet()).orEmpty() else null
+            val told = fresh.flatMap { it.subjects }.toSet()
+            val added = newApps(scan.outside, seen).filter { it !in told }
+            rememberApps(ctx, scan.outside)
+            if (added.isNotEmpty()) {
+                notify(ctx, 2, ctx.resources.getQuantityString(R.plurals.mon_new_apps, added.size, added.size), added.joinToString("\n") { scan.label(it) })
+            }
         }
         for (email in emails(ctx)) {
             val list = Leaks.breaches(email) ?: continue

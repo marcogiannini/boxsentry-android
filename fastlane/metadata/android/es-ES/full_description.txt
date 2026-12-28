@@ -27,14 +27,14 @@ Apps:
 • administradores del dispositivo
 • apps que leen las notificaciones o los SMS
 • apps instaladas fuera de las tiendas y apps muy antiguas
-• la gravedad sube si una app con permisos peligrosos se instaló fuera de las tiendas
 • navegadores y Android System WebView por actualizar, comparados con la última versión estable de Chrome, Edge, Firefox y Brave
 • micrófono, cámara y ubicación: qué apps pueden usarlos, destacando la ubicación «siempre», con un botón para gestionar los permisos de cada app
+• teclados añadidos por el usuario, apps que pueden aparecer sobre las demás y apps que pueden instalar otras
+• novedades desde la última comprobación: apps nuevas y apps que han obtenido permisos delicados
 
 Identidad:
 • correo en filtraciones de datos (XposedOrNot y LeakCheck)
 • contraseñas robadas con Have I Been Pwned: solo salen del teléfono los 5 primeros caracteres de la huella SHA-1 (k-anonimato)
-• para los servicios afectados por una filtración, el enlace a la guía para activar la verificación en dos pasos (2fa.directory)
 • robustez de la contraseña estimada con zxcvbn (palabras comunes, nombres, fechas, secuencias, filas del teclado) con el tiempo para adivinarla
 • número de teléfono en filtraciones de datos, como en la versión de escritorio: con una clave de LeakCheck (opcional, guardada solo en el teléfono) la comprobación es automática; siempre consejos contra el SIM swapping y el smishing
 

@@ -42,6 +42,9 @@ BoxSentry prüft das Telefon in fünf Tabs: **Übersicht**, **Telefon** (mit Net
 - die Schwere steigt, wenn eine App mit gefährlichen Berechtigungen nicht aus einem Store stammt
 - Browser und Android System WebView, die aktualisiert werden müssen, verglichen mit der neuesten stabilen Version von Chrome, Edge, Firefox und Brave
 - **Mikrofon, Kamera und Standort**: welche Apps sie nutzen dürfen, mit Hervorhebung von «immer» beim Standort und einer Schaltfläche, um die Berechtigungen jeder App zu verwalten
+- vom Nutzer hinzugefügte Tastaturen, Apps, die über anderen erscheinen können, und Apps, die andere installieren können
+- **Neu seit der letzten Prüfung**: neue Apps und Apps, die sensible Berechtigungen erhalten haben
+- **ignorierte Warnungen**: Bekannte Apps lassen sich einzeln mit «Kenne ich» markieren und jederzeit reaktivieren
 
 ### Identität
 - E-Mail in Datenlecks (XposedOrNot und LeakCheck)

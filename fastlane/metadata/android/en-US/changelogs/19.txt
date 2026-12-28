@@ -1,0 +1,5 @@
+• «I know it»: stop warnings about apps you trust, one by one, and restore them any time
+• New since the last check: new apps and apps that got sensitive permissions
+• New checks: added keyboards, apps that can appear over others and apps that can install other apps
+• Alert for new apps installed outside the stores
+• Better detection of apps installed from an APK

@@ -23,6 +23,13 @@ SHORT = {
 
 # Note di versione brevi (massimo 500 caratteri) per versionCode.
 CHANGELOGS = {
+    19: {
+        "it-IT": "• «La conosco»: smetti di ricevere avvisi sulle app di cui ti fidi, una per una, e riattivali quando vuoi\n• Novità dall'ultimo controllo: app nuove e app che hanno ottenuto permessi delicati\n• Nuovi controlli: tastiere aggiunte, app che possono comparire sopra le altre e app che possono installarne altre\n• Avviso per le nuove app installate fuori dagli store\n• Riconosciute meglio le app installate da un APK",
+        "en-US": "• «I know it»: stop warnings about apps you trust, one by one, and restore them any time\n• New since the last check: new apps and apps that got sensitive permissions\n• New checks: added keyboards, apps that can appear over others and apps that can install other apps\n• Alert for new apps installed outside the stores\n• Better detection of apps installed from an APK",
+        "fr-FR": "• « Je la connais » : plus d'alertes sur les applis de confiance, une par une, réactivables à tout moment\n• Nouveautés depuis la dernière vérification : nouvelles applis et nouvelles autorisations sensibles\n• Nouveaux contrôles : claviers ajoutés, applis par-dessus les autres et applis pouvant en installer d'autres\n• Alerte pour les nouvelles applis installées hors des stores\n• Meilleure détection des applis installées par APK",
+        "de-DE": "• «Kenne ich»: keine Warnungen mehr zu Apps, denen du vertraust, einzeln und jederzeit reaktivierbar\n• Neu seit der letzten Prüfung: neue Apps und neue sensible Berechtigungen\n• Neue Prüfungen: zusätzliche Tastaturen, Apps über anderen Apps und Apps, die andere installieren können\n• Hinweis auf neue Apps, die außerhalb der Stores installiert wurden\n• Per APK installierte Apps besser erkannt",
+        "es-ES": "• «La conozco»: deja de recibir avisos sobre apps de confianza, una a una, y reactívalos cuando quieras\n• Novedades desde la última comprobación: apps nuevas y nuevos permisos delicados\n• Nuevas comprobaciones: teclados añadidos, apps sobre las demás y apps que pueden instalar otras\n• Aviso de nuevas apps instaladas fuera de las tiendas\n• Mejor detección de apps instaladas con un APK",
+    },
     11: {
         "it-IT": "Costruita per Android 16 (target API 36). Nuova informativa sulla privacy con l'elenco dei servizi esterni usati.",
         "en-US": "Built for Android 16 (target API 36). New privacy policy listing the external services used.",
@@ -75,6 +82,14 @@ CHANGELOGS = {
 }
 
 
+# Inizio delle righe del README da non mettere nella descrizione per gli store (limite di 4000 caratteri).
+DETAILS = (
+    "- la gravità sale", "- severity goes up", "- la gravité augmente", "- la gravedad sube", "- die Schwere steigt",
+    "- per i servizi coinvolti in", "- for the services involved", "- pour les services touchés", "- para los servicios afectad", "- für die von einem Datenlec",
+    "- **avvisi ignorati**", "- **ignored warnings**", "- **alertes ignorées**", "- **avisos ignorados**", "- **ignorierte Warnungen**",
+)
+
+
 def plain(md):
     """Markdown del README → testo semplice per F-Droid."""
     t = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", md)
@@ -91,6 +106,8 @@ def description(readme):
     intro = sections[0].split("\n", 1)[1]  # senza il titolo «# BoxSentry…»
     intro = "\n".join(l for l in intro.splitlines() if not l.startswith(("[", "**Lingue", "**Languages", "**Langues", "**Sprachen", "**Idiomas", "<")))
     what = sections[1].split("\n", 1)[1]
+    # Dettagli che restano nel README: qui toglierebbero spazio agli strumenti contro le truffe.
+    what = "\n".join(l for l in what.splitlines() if not l.startswith(DETAILS))
     text = plain(intro) + "\n\n" + plain(what)
     # F-Droid accetta al massimo 4000 caratteri: si tolgono le righe finali intere.
     while len(text) > 4000:

@@ -26,7 +26,7 @@ object Report {
         },
     )
 
-    fun text(ctx: Context, sections: List<Pair<String, List<Finding>>>, time: Long): String {
+    fun text(ctx: Context, sections: List<Pair<String, List<Finding>>>, time: Long, ignored: List<Ignored.Item> = emptyList()): String {
         val all = sections.flatMap { it.second }
         val sb = StringBuilder()
         sb.append(ctx.getString(R.string.report_title)).append('\n')
@@ -44,9 +44,16 @@ object Report {
                 }
             }
         }
+        // Chi legge il report deve sapere che cosa è stato tolto dai risultati.
+        if (ignored.isNotEmpty()) {
+            sb.append("\n== ").append(ctx.getString(R.string.ign_title)).append(" ==\n")
+            ignored.forEach { sb.append("• ").append(ignoredLine(it)).append('\n') }
+        }
         sb.append('\n').append(ctx.getString(R.string.report_footer))
         return sb.toString()
     }
+
+    private fun ignoredLine(i: Ignored.Item) = if (i.what.isEmpty()) i.label else "${i.label} — ${i.what}"
 
     private fun sevColor(s: Severity) = when (s) {
         Severity.OK -> Color.rgb(0x1F, 0x9D, 0x55)
@@ -56,7 +63,7 @@ object Report {
     }
 
     /** Report in PDF (A4), da salvare o inviare: stesso contenuto del report in testo, con i colori. */
-    fun pdf(ctx: Context, sections: List<Pair<String, List<Finding>>>, time: Long, file: File) {
+    fun pdf(ctx: Context, sections: List<Pair<String, List<Finding>>>, time: Long, file: File, ignored: List<Ignored.Item> = emptyList()) {
         val all = sections.flatMap { it.second }
         val pageW = 595
         val pageH = 842
@@ -113,6 +120,11 @@ object Report {
                 }
                 y += 4f
             }
+        }
+        if (ignored.isNotEmpty()) {
+            y += 6f
+            block(ctx.getString(R.string.ign_title), paint(14f, true, Color.rgb(0xE0, 0x6C, 0x00)), after = 6f)
+            ignored.forEach { block("• " + ignoredLine(it), paint(9.5f), indent = 14, after = 2f) }
         }
         y += 8f
         block(ctx.getString(R.string.report_footer), paint(9f, color = Color.GRAY))

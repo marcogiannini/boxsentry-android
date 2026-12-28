@@ -27,14 +27,14 @@ App:
 • amministratori del dispositivo
 • app che leggono le notifiche o gli SMS
 • app installate fuori dagli store e app molto vecchie (targetSdk sotto 28)
-• la gravità sale se un'app con permessi pericolosi è stata installata fuori dagli store
 • browser e Android System WebView da aggiornare, confrontati con l'ultima versione stabile di Chrome, Edge, Firefox e Brave
 • microfono, fotocamera e posizione: quali app possono usarli, con evidenza per la posizione «sempre», e pulsante per gestire i permessi di ogni app
+• tastiere aggiunte dall'utente, app che possono comparire sopra le altre e app che possono installarne altre
+• novità dall'ultimo controllo: app nuove e app che hanno ottenuto permessi delicati
 
 Identità:
 • email nei furti di dati (XposedOrNot e LeakCheck)
 • password già rubate con Have I Been Pwned: dal telefono escono solo i primi 5 caratteri dell'impronta SHA-1 (k-anonimato)
-• per i servizi coinvolti in un furto di dati, il link alla guida per attivare la verifica in due passaggi (2fa.directory)
 • robustezza della password stimata con zxcvbn (parole comuni, nomi, date, sequenze, righe della tastiera) con il tempo per indovinarla
 • numero di telefono nei furti di dati, come nella versione desktop: con una chiave LeakCheck (facoltativa, salvata solo sul telefono) il controllo è automatico; sempre consigli contro SIM swap e smishing e, per i numeri italiani, il Registro pubblico delle opposizioni
 

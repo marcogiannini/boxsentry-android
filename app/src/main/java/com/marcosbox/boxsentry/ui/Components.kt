@@ -18,13 +18,16 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -32,12 +35,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Finding
+import com.marcosbox.boxsentry.checks.Ignored
 import com.marcosbox.boxsentry.checks.Severity
 
 @Composable
@@ -70,9 +75,9 @@ fun severityLabel(sev: Severity): String = stringResource(
     },
 )
 
-/** Un risultato: si apre toccandolo per vedere dettagli e consigli. */
+/** Un risultato: si apre toccandolo per vedere dettagli e consigli. Con [onIgnore] si può smettere di vederlo. */
 @Composable
-fun FindingRow(f: Finding) {
+fun FindingRow(f: Finding, onIgnore: ((Finding, String?) -> Unit)? = null) {
     var open by rememberSaveable(f.title) { mutableStateOf(f.severity >= Severity.WARNING) }
     val expandable = f.detail.isNotBlank() || f.advice.isNotEmpty()
     Column(
@@ -101,14 +106,50 @@ fun FindingRow(f: Finding) {
                 Text(stringResource(R.string.what_to_do), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                 f.advice.forEach { Text("→ $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp)) }
             }
+            if (onIgnore != null && Ignored.canIgnore(f)) IgnoreActions(f, onIgnore)
         }
     }
 }
 
+/** «La conosco»: una riga per ogni app del risultato, con una conferma prima di ignorare l'avviso. */
 @Composable
-fun FindingList(items: List<Finding>) {
+private fun IgnoreActions(f: Finding, onIgnore: (Finding, String?) -> Unit) {
+    val ctx = LocalContext.current
+    var pick by rememberSaveable(f.id) { mutableStateOf(false) }
+    // Pacchetto da confermare; vuoto per le impostazioni del telefono, che non riguardano un'app.
+    var asking by rememberSaveable(f.id) { mutableStateOf<String?>(null) }
+    Spacer(Modifier.height(4.dp))
+    when {
+        f.subjects.isEmpty() -> TextButton(onClick = { asking = "" }) { Text(stringResource(R.string.ign_this)) }
+        !pick -> TextButton(onClick = { pick = true }) { Text(stringResource(R.string.ign_which)) }
+        else -> f.subjects.forEach { pkg ->
+            val label = remember(pkg) { Ignored.label(ctx, pkg) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                TextButton(onClick = { asking = pkg }) { Text(stringResource(R.string.ign_app)) }
+            }
+        }
+    }
+    asking?.let { pkg ->
+        AlertDialog(
+            onDismissRequest = { asking = null },
+            title = { Text(stringResource(R.string.ign_ask)) },
+            text = { Text(if (pkg.isEmpty()) stringResource(R.string.ign_ask_dev) else stringResource(R.string.ign_ask_app, remember(pkg) { Ignored.label(ctx, pkg) })) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = null
+                    onIgnore(f, pkg.ifEmpty { null })
+                }) { Text(stringResource(R.string.ign_this)) }
+            },
+            dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(R.string.ign_cancel)) } },
+        )
+    }
+}
+
+@Composable
+fun FindingList(items: List<Finding>, onIgnore: ((Finding, String?) -> Unit)? = null) {
     // Prima i problemi gravi, poi quelli da sistemare, poi il resto.
-    items.sortedByDescending { it.severity }.forEach { FindingRow(it) }
+    items.sortedByDescending { it.severity }.forEach { FindingRow(it, onIgnore) }
 }
 
 @Composable

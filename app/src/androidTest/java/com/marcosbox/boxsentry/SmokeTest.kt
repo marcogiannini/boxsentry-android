@@ -20,6 +20,7 @@ import androidx.compose.ui.test.printToLog
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
+import com.marcosbox.boxsentry.checks.Severity
 import com.marcosbox.boxsentry.ui.MainActivity
 import com.marcosbox.boxsentry.ui.MainViewModel
 import com.marcosbox.boxsentry.ui.Tab
@@ -126,6 +127,15 @@ class SmokeTest {
 
         tab(Tab.APPS)
         screenshot()
+
+        // Avvisi ignorati: il debug USB (sempre attivo sull'emulatore) si nasconde e si riattiva.
+        vm.state.value.device.firstOrNull { it.id == "adb" && it.severity == Severity.WARNING }?.let { adb ->
+            rule.runOnUiThread { vm.ignore(adb, null) }
+            rule.waitUntil(30_000) { vm.state.value.ignored.isNotEmpty() && vm.state.value.device.none { it.id == "adb" } }
+            tab(Tab.PHONE)
+            rule.onNodeWithText(s(R.string.ign_restore)).performScrollTo().performClick()
+            rule.waitUntil(30_000) { vm.state.value.ignored.isEmpty() && vm.state.value.device.any { it.id == "adb" } }
+        }
 
         // Strumenti: controllo di un messaggio truffa.
         tab(Tab.TOOLS)

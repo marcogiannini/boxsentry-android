@@ -2,7 +2,7 @@
 
 *[English version below](#privacy-policy-boxsentry-for-android)*
 
-Ultimo aggiornamento: 24 dicembre 2026
+Ultimo aggiornamento: 28 dicembre 2026
 
 BoxSentry per Android («l'app») è un'app gratuita e open source sviluppata da Marco Giannini (Marco's Box, [marcosbox.com](https://www.marcosbox.com)). Questa informativa spiega quali dati usa l'app e dove vanno.
 
@@ -18,6 +18,7 @@ Restano sul telefono, senza essere inviati a nessuno:
 
 - le impostazioni del telefono, l'elenco delle app installate e i loro permessi;
 - il testo dei messaggi, dei QR code, dei numeri di telefono, degli IBAN e dei file che l'utente fa controllare (per messaggi e QR code vengono controllati online solo i link che contengono);
+- l'elenco delle app viste nell'ultimo controllo, con i loro permessi delicati, e gli avvisi che l'utente ha scelto di ignorare, salvati nella memoria privata dell'app;
 - lo storico del punteggio, le preferenze, le email scelte per il controllo automatico e l'eventuale chiave LeakCheck, salvati nella memoria privata dell'app;
 - il numero di chi chiama, quando il filtro chiamate è attivo: viene analizzato solo sul telefono e Android non lo passa all'app per i contatti in rubrica.
 
@@ -58,7 +59,7 @@ Le modifiche a questa informativa vengono pubblicate in questa pagina. Per doman
 
 # Privacy policy: BoxSentry for Android
 
-Last updated: 24 December 2026
+Last updated: 28 December 2026
 
 BoxSentry for Android ("the app") is a free, open-source app developed by Marco Giannini (Marco's Box, [marcosbox.com](https://www.marcosbox.com)). This policy explains what data the app uses and where it goes.
 
@@ -70,7 +71,7 @@ BoxSentry for Android ("the app") is a free, open-source app developed by Marco 
 
 ## Data that stays on the phone
 
-The following stays on the phone and is not sent anywhere: the phone's settings, the list of installed apps and their permissions; the text of messages, QR codes, phone numbers, IBANs and files the user checks (for messages and QR codes only the links they contain are checked online); score history, preferences, emails chosen for the automatic check and any LeakCheck key, stored in the app's private storage; the caller's number when the call filter is on, analysed only on the phone (Android does not pass calls from contacts to the app).
+The following stays on the phone and is not sent anywhere: the phone's settings, the list of installed apps and their permissions; the text of messages, QR codes, phone numbers, IBANs and files the user checks (for messages and QR codes only the links they contain are checked online); the list of apps seen in the last check with their sensitive permissions, ignored warnings, score history, preferences, emails chosen for the automatic check and any LeakCheck key, stored in the app's private storage; the caller's number when the call filter is on, analysed only on the phone (Android does not pass calls from contacts to the app).
 
 ## Data sent to external services
 

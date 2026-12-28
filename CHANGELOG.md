@@ -4,6 +4,32 @@ Novità di ogni versione di BoxSentry per Android. Gli APK firmati sono nelle [R
 
 <!-- File generato da tools/gen_changelog.py: modifica le note in .github/release-notes/ -->
 
+## [0.8.0](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.8.0) — 2026-12-28
+
+Meno avvisi inutili e più attenzione a quello che cambia tra le tue app.
+
+### «La conosco»
+- Se BoxSentry segnala un'app che conosci e di cui ti fidi, puoi dirgli di non avvisarti più: apri l'avviso nella scheda App, tocca «Conosco una di queste app» e poi «La conosco». L'avviso non compare più e non conta nel punteggio
+- Vale solo per quell'app e per quel motivo: se la stessa app ottiene un altro permesso, o se la disinstalli e la reinstalli, l'avviso torna
+- Nella scheda Telefono si possono ignorare il debug USB, le opzioni sviluppatore e il root. Blocco schermo, cifratura, aggiornamenti e certificati restano sempre segnalati
+- Gli avvisi ignorati sono elencati in fondo alla scheda, con il pulsante «Riattiva», e compaiono nel report
+
+### Novità dall'ultimo controllo
+- Nella scheda App, dal secondo controllo, vedi le app nuove e quelle che hanno ottenuto permessi delicati (accessibilità, SMS, notifiche, microfono, fotocamera, posizione…)
+- Il controllo automatico ti avvisa se compare una nuova app installata fuori dagli store
+
+### Nuovi controlli sulle app
+- **Tastiere** aggiunte al telefono: vedono tutto ciò che scrivi
+- **App che possono comparire sopra le altre**: è il trucco dei virus bancari per mostrare finte schermate di accesso
+- **App che possono installarne altre** fuori dagli store
+- Per le app arrivate da uno store sono solo informazioni; diventano «Da sistemare» se c'è anche un'app installata fuori dagli store
+
+### Correzioni
+- **App installate fuori dagli store**: le app installate aprendo un APK scaricato dal browser o ricevuto in chat potevano essere considerate come arrivate da uno store. Ora risultano «installate fuori dagli store» e, se hanno permessi pericolosi come l'accessibilità o la lettura degli SMS, l'avviso diventa più grave
+- **Notifiche del controllo automatico**: arrivano solo quando c'è davvero qualcosa di nuovo o un problema diventa grave, non più se hai tolto un'app o se è solo passato un mese in più dall'ultima patch
+
+Nessun permesso nuovo: tutto resta sul telefono. Dopo l'aggiornamento fai un controllo completo: il punteggio può scendere se hai app installate a mano con permessi pericolosi.
+
 ## [0.7.7](https://github.com/marcogiannini/boxsentry-android/releases/tag/v0.7.7) — 2026-12-26
 
 Prova pratica del DNS.

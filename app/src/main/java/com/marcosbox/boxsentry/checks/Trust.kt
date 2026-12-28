@@ -124,6 +124,7 @@ object Trust {
             ctx.resources.getQuantityString(R.plurals.trust_ca_title, names.size, names.size),
             bullets(names) + "\n\n" + ctx.getString(R.string.trust_ca_detail),
             listOf(ctx.getString(R.string.trust_ca_a1), ctx.getString(R.string.trust_ca_a2)),
+            id = "certificates", subjects = names,
         )
     }
 
@@ -165,8 +166,8 @@ object Trust {
         val text = try { File("/system/etc/hosts").readText() } catch (e: Exception) { return null }
         val r = parseHosts(text)
         return when {
-            r.diverted.isNotEmpty() -> Finding(Area.DEVICE, Severity.CRITICAL, ctx.getString(R.string.trust_hosts_diverted), bullets(r.diverted) + "\n\n" + ctx.getString(R.string.trust_hosts_diverted_detail), listOf(ctx.getString(R.string.trust_hosts_a1)))
-            r.blocked.isNotEmpty() -> Finding(Area.DEVICE, Severity.WARNING, ctx.getString(R.string.trust_hosts_blocked), bullets(r.blocked) + "\n\n" + ctx.getString(R.string.trust_hosts_blocked_detail), listOf(ctx.getString(R.string.trust_hosts_a1)))
+            r.diverted.isNotEmpty() -> Finding(Area.DEVICE, Severity.CRITICAL, ctx.getString(R.string.trust_hosts_diverted), bullets(r.diverted) + "\n\n" + ctx.getString(R.string.trust_hosts_diverted_detail), listOf(ctx.getString(R.string.trust_hosts_a1)), "hosts_diverted", r.diverted)
+            r.blocked.isNotEmpty() -> Finding(Area.DEVICE, Severity.WARNING, ctx.getString(R.string.trust_hosts_blocked), bullets(r.blocked) + "\n\n" + ctx.getString(R.string.trust_hosts_blocked_detail), listOf(ctx.getString(R.string.trust_hosts_a1)), "hosts_blocked", r.blocked)
             r.others > 0 -> Finding(Area.DEVICE, Severity.INFO, ctx.resources.getQuantityString(R.plurals.trust_hosts_others, r.others, r.others), ctx.getString(R.string.trust_hosts_others_detail))
             else -> Finding(Area.DEVICE, Severity.OK, ctx.getString(R.string.trust_hosts_ok))
         }

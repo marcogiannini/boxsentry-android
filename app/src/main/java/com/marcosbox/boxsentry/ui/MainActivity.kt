@@ -215,6 +215,8 @@ fun App(vm: MainViewModel) {
         if (uri != null) vm.checkFile(uri)
     }
 
+    val ign = remember(vm) { IgnoreHandlers(onIgnore = vm::ignore, onRestore = vm::restore) }
+
     val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
     val upd = UpdateActions(
         onCheck = { vm.checkUpdates(manual = true) },
@@ -328,8 +330,8 @@ fun App(vm: MainViewModel) {
                         }
                     },
                 )
-                Tab.PHONE -> PhoneScreen(s, vm::scan)
-                Tab.APPS -> AppsScreen(s, vm::scan) { Sensitive.openApp(ctx, it) }
+                Tab.PHONE -> PhoneScreen(s, vm::scan, ign)
+                Tab.APPS -> AppsScreen(s, vm::scan, ign) { Sensitive.openApp(ctx, it) }
                 Tab.IDENTITY -> IdentityScreen(s, vm::checkEmail, vm::checkPassword, vm::monitorEmail, vm::checkPhone, vm::setLeakKey)
                 Tab.TOOLS -> ToolsScreen(
                     s, vm,

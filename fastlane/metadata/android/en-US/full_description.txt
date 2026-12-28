@@ -27,14 +27,14 @@ Apps:
 • device admins
 • apps that read notifications or SMS
 • apps installed outside the stores and very old apps (targetSdk below 28)
-• severity goes up when an app with dangerous permissions was installed outside the stores
 • browsers and Android System WebView that need updating, compared with the latest stable Chrome, Edge, Firefox and Brave
 • microphone, camera and location: which apps can use them, highlighting «all the time» location, with a button to manage each app's permissions
+• keyboards added by the user, apps that can appear over others and apps that can install other apps
+• new since the last check: new apps and apps that got sensitive permissions
 
 Identity:
 • email in data breaches (XposedOrNot and LeakCheck)
 • stolen passwords via Have I Been Pwned: only the first 5 characters of the SHA-1 hash leave the phone (k-anonymity)
-• for the services involved in a breach, the link to the guide for turning on two-step verification (2fa.directory)
 • password strength estimated with zxcvbn (common words, names, dates, sequences, keyboard rows) with the time needed to guess it
 • phone number in data breaches, as in the desktop version: with a LeakCheck key (optional, saved only on the phone) the check is automatic; always tips against SIM swap and smishing and, for Italian numbers, the do-not-call register
 

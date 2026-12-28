@@ -1,8 +1,10 @@
 package com.marcosbox.boxsentry
 
 import com.marcosbox.boxsentry.checks.DnsTest
+import com.marcosbox.boxsentry.checks.AppChecks
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.CallGuard
+import com.marcosbox.boxsentry.checks.Changes
 import com.marcosbox.boxsentry.checks.History
 import com.marcosbox.boxsentry.checks.Sensitive
 import com.marcosbox.boxsentry.checks.Protection
@@ -10,6 +12,7 @@ import com.marcosbox.boxsentry.checks.DeviceChecks
 import com.marcosbox.boxsentry.checks.FileCheck
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.IbanCheck
+import com.marcosbox.boxsentry.checks.Ignored
 import com.marcosbox.boxsentry.checks.Leaks
 import com.marcosbox.boxsentry.checks.LinkCheck
 import com.marcosbox.boxsentry.checks.MessageCheck
@@ -444,9 +447,68 @@ class ChecksTest {
         val b = Finding(Area.APPS, Severity.CRITICAL, "App pericolosa")
         val ok = Finding(Area.DEVICE, Severity.OK, "Blocco schermo")
         assertTrue(Monitor.newProblems(listOf(a, b, ok), null).isEmpty())
-        assertEquals(listOf(b), Monitor.newProblems(listOf(a, b, ok), setOf(Monitor.key(a))))
+        assertEquals(listOf(b), Monitor.newProblems(listOf(a, b, ok), Monitor.encode(listOf(a))))
         assertTrue(Monitor.newBreaches(listOf("LinkedIn"), null).isEmpty())
         assertEquals(listOf("Canva"), Monitor.newBreaches(listOf("LinkedIn", "Canva"), setOf(Monitor.norm("linkedin"))))
+    }
+
+    @Test fun monitorIgnoresNumbersInTitles() {
+        fun apps(sev: Severity, vararg pkgs: String) = Finding(Area.APPS, sev, "${pkgs.size} app con l'accessibilità", id = "access", subjects = pkgs.toList())
+        fun patch(sev: Severity, months: Int) = Finding(Area.DEVICE, sev, "Patch vecchie di $months mesi", id = "patch")
+        val three = Monitor.encode(listOf(apps(Severity.WARNING, "a", "b", "c")))
+        // Un'app in meno non è un problema nuovo; un'app al posto di un'altra sì.
+        assertTrue(Monitor.newProblems(listOf(apps(Severity.WARNING, "a", "b")), three).isEmpty())
+        assertEquals(1, Monitor.newProblems(listOf(apps(Severity.WARNING, "a", "b", "d")), three).size)
+        // Il mese che passa non è un problema nuovo; la gravità che sale sì, quella che scende no.
+        val old = Monitor.encode(listOf(patch(Severity.WARNING, 5)))
+        assertTrue(Monitor.newProblems(listOf(patch(Severity.WARNING, 6)), old).isEmpty())
+        assertEquals(1, Monitor.newProblems(listOf(patch(Severity.CRITICAL, 13)), old).size)
+        assertTrue(Monitor.newProblems(listOf(patch(Severity.WARNING, 5)), Monitor.encode(listOf(patch(Severity.CRITICAL, 13)))).isEmpty())
+    }
+
+    @Test fun monitorNewApps() {
+        assertTrue(Monitor.newApps(listOf("a", "b"), null).isEmpty())
+        assertEquals(listOf("b"), Monitor.newApps(listOf("a", "b"), setOf("a", "c")))
+    }
+
+    @Test fun ignoredWarnings() {
+        assertEquals(Ignored.Entry("access", "com.example", 123), Ignored.parse(Ignored.key("access", "com.example", 123)))
+        assertEquals(Ignored.Entry("adb", "", 0), Ignored.parse(Ignored.key("adb")))
+        assertNull(Ignored.parse("lock||0"))
+        assertNull(Ignored.parse("access|com.example"))
+        fun app(id: String, sev: Severity, vararg p: String) = Finding(Area.APPS, sev, "x", id = id, subjects = p.toList())
+        fun dev(id: String, sev: Severity) = Finding(Area.DEVICE, sev, "x", id = id)
+        assertTrue(Ignored.canIgnore(app("access", Severity.CRITICAL, "a")))
+        assertTrue(Ignored.canIgnore(dev("adb", Severity.WARNING)))
+        // Le protezioni di base restano sempre segnalate.
+        listOf("lock", "encryption", "patch", "android", "certificates", "hosts_diverted").forEach { assertFalse(it, Ignored.canIgnore(dev(it, Severity.CRITICAL))) }
+        assertFalse(Ignored.canIgnore(app("browsers", Severity.WARNING, "Chrome")))
+        assertFalse(Ignored.canIgnore(app("access", Severity.OK)))
+    }
+
+    @Test fun appChanges() {
+        val p = Changes.Power.values()
+        val before = mapOf("a" to Changes.Snap(1, setOf(p[0])), "b" to Changes.Snap(2, emptySet()), "c" to Changes.Snap(3, setOf(p[1])), "gone" to Changes.Snap(4, emptySet()))
+        assertEquals(before, Changes.decode(Changes.encode(before)))
+        assertTrue(Changes.decode(setOf("rotto", "a|x|")).isEmpty())
+        val now = mapOf(
+            "a" to Changes.Snap(1, setOf(p[0], p[2])), // permesso in più
+            "b" to Changes.Snap(9, setOf(p[3])), // reinstallata
+            "c" to Changes.Snap(3, emptySet()), // permesso tolto
+            "d" to Changes.Snap(10, emptySet()), // nuova
+        )
+        val (added, gained) = Changes.diff(before, now)
+        assertEquals(setOf("b", "d"), added)
+        assertEquals(mapOf("a" to setOf(p[2])), gained)
+    }
+
+    @Test fun sideloadedApps() {
+        // APK aperto dal browser o dalla chat: lo installa l'installatore di Android, che non è uno store.
+        assertTrue(AppChecks.isSideloaded(false, "com.google.android.packageinstaller"))
+        assertTrue(AppChecks.isSideloaded(false, null))
+        assertFalse(AppChecks.isSideloaded(false, "com.android.vending"))
+        assertFalse(AppChecks.isSideloaded(false, "org.fdroid.fdroid"))
+        assertFalse(AppChecks.isSideloaded(true, null))
     }
 
     @Test fun dnsClassification() {

@@ -695,6 +695,38 @@
     <string name="dns_test_no_filter">Das DNS dieses Netzes blockiert keine Betrugsseiten</string>
     <string name="dns_test_no_filter_detail">BoxSentry hat das DNS nach einigen noch aktiven Phishing-Seiten gefragt und es hat fast alle aufgelöst. Ein DNS, das Phishing und Malware blockiert (auf dem Handy, am Router oder ein eigener Server wie Pi-hole oder AdGuard Home), würde sie stoppen.</string>
     <string name="count_open_desc">«%1$s»-Ergebnisse anzeigen</string>
+    <string name="pow_access">Bedienungshilfen</string>
+    <string name="pow_admin">Geräteadministrator</string>
+    <string name="pow_notif">Benachrichtigungen lesen</string>
+    <string name="pow_sms">SMS lesen</string>
+    <string name="pow_keyboard">Tastatur</string>
+    <string name="pow_overlay">Über anderen Apps</string>
+    <string name="pow_install">Andere Apps installieren</string>
+    <string name="apps_kbd_detail">Eine Tastatur sieht alles, was du schreibst, auch Nachrichten. Das ist in Ordnung, wenn du sie gewählt hast und dem Hersteller vertraust.</string>
+    <string name="apps_kbd_a1">Wenn du sie nicht hinzugefügt hast, schalte sie in den Tastatureinstellungen von Android aus und deinstalliere sie.</string>
+    <string name="apps_over_detail">Diese Apps können Fenster über anderen Apps anzeigen. Das nutzen Chat-Bubbles und Bildschirmfilter, aber auch Banking-Trojaner, um die Bank-App mit einem gefälschten Anmeldebildschirm zu verdecken.</string>
+    <string name="apps_over_a1">Entziehe Apps, die es nicht brauchen, die Berechtigung: Suche in den Einstellungen nach «Über anderen Apps einblenden».</string>
+    <string name="apps_inst_detail">Über diese Apps lassen sich andere Apps außerhalb der Stores installieren. Die Berechtigung wird nur während der Installation einer APK gebraucht: Bleibt sie aktiv, installiert man leichter versehentlich eine gefährliche App.</string>
+    <string name="apps_inst_a1">Schalte sie aus, wenn du sie nicht brauchst: Suche in den Einstellungen nach «Unbekannte Apps installieren».</string>
+    <string name="ign_which">Ich kenne eine dieser Apps</string>
+    <string name="ign_app">Kenne ich</string>
+    <string name="ign_this">Nicht mehr warnen</string>
+    <string name="ign_ask">Nicht mehr warnen?</string>
+    <string name="ign_ask_app">BoxSentry meldet «%1$s» aus diesem Grund nicht mehr und die Warnung zählt nicht mehr für die Punktzahl.\n\nTu das nur, wenn du die App selbst installiert hast und weißt, wozu sie dient. Wenn dich jemand am Telefon oder im Chat dazu auffordert, hör auf: Es ist wahrscheinlich Betrug.</string>
+    <string name="ign_ask_dev">BoxSentry meldet diese Einstellung nicht mehr und die Warnung zählt nicht mehr für die Punktzahl.\n\nTu das nur, wenn du sie selbst gewählt hast. Wenn dich jemand am Telefon oder im Chat dazu auffordert, hör auf: Es ist wahrscheinlich Betrug.</string>
+    <string name="ign_cancel">Abbrechen</string>
+    <string name="ign_title">Ignorierte Warnungen</string>
+    <string name="ign_sub">Du hast sie als bekannt markiert: Sie erscheinen nicht in den Ergebnissen und zählen nicht für die Punktzahl.</string>
+    <string name="ign_restore">Reaktivieren</string>
+    <string name="ign_old">Sehr alte App</string>
+    <string name="ign_adb">USB-Debugging aktiv</string>
+    <string name="ign_devopts">Entwickleroptionen aktiv</string>
+    <string name="ign_root">Root-Zugriff</string>
+    <string name="chg_title">Neu seit der letzten Prüfung</string>
+    <string name="chg_since">Im Vergleich zur Prüfung vom %1$s.</string>
+    <string name="chg_none">Keine neuen Apps und keine neuen sensiblen Berechtigungen.</string>
+    <string name="chg_added">Neue Apps</string>
+    <string name="chg_gained">Haben neue Berechtigungen erhalten</string>
     <plurals name="area_issues">
         <item quantity="one">%1$d Problem</item>
         <item quantity="other">%1$d Probleme</item>
@@ -794,5 +826,21 @@
     <plurals name="mon_new_problems">
         <item quantity="one">BoxSentry: %1$d neues Problem</item>
         <item quantity="other">BoxSentry: %1$d neue Probleme</item>
+    </plurals>
+    <plurals name="apps_kbd_title">
+        <item quantity="one">%1$d zusätzliche Tastatur</item>
+        <item quantity="other">%1$d zusätzliche Tastaturen</item>
+    </plurals>
+    <plurals name="apps_over_title">
+        <item quantity="one">%1$d App kann über anderen Apps erscheinen</item>
+        <item quantity="other">%1$d Apps können über anderen Apps erscheinen</item>
+    </plurals>
+    <plurals name="apps_inst_title">
+        <item quantity="one">%1$d App kann andere Apps installieren</item>
+        <item quantity="other">%1$d Apps können andere Apps installieren</item>
+    </plurals>
+    <plurals name="mon_new_apps">
+        <item quantity="one">%1$d neue App außerhalb der Stores installiert</item>
+        <item quantity="other">%1$d neue Apps außerhalb der Stores installiert</item>
     </plurals>
 </resources>

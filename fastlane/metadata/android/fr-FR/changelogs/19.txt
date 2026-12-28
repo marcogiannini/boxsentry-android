@@ -1,0 +1,5 @@
+• « Je la connais » : plus d'alertes sur les applis de confiance, une par une, réactivables à tout moment
+• Nouveautés depuis la dernière vérification : nouvelles applis et nouvelles autorisations sensibles
+• Nouveaux contrôles : claviers ajoutés, applis par-dessus les autres et applis pouvant en installer d'autres
+• Alerte pour les nouvelles applis installées hors des stores
+• Meilleure détection des applis installées par APK

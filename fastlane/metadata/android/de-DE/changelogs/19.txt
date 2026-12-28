@@ -1,0 +1,5 @@
+• «Kenne ich»: keine Warnungen mehr zu Apps, denen du vertraust, einzeln und jederzeit reaktivierbar
+• Neu seit der letzten Prüfung: neue Apps und neue sensible Berechtigungen
+• Neue Prüfungen: zusätzliche Tastaturen, Apps über anderen Apps und Apps, die andere installieren können
+• Hinweis auf neue Apps, die außerhalb der Stores installiert wurden
+• Per APK installierte Apps besser erkannt

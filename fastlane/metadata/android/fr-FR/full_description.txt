@@ -27,14 +27,14 @@ Applis:
 • administrateurs de l'appareil
 • applis qui lisent les notifications ou les SMS
 • applis installées hors des stores et applis très anciennes
-• la gravité augmente si une appli aux autorisations dangereuses vient d'hors des stores
 • navigateurs et Android System WebView à mettre à jour, comparés à la dernière version stable de Chrome, Edge, Firefox et Brave
 • micro, appareil photo et position : quelles applis peuvent les utiliser, en signalant la position « tout le temps », avec un bouton pour gérer les autorisations de chaque appli
+• claviers ajoutés par l'utilisateur, applis pouvant s'afficher par-dessus les autres et applis pouvant en installer d'autres
+• nouveautés depuis la dernière vérification : nouvelles applis et applis ayant obtenu des autorisations sensibles
 
 Identité:
 • e-mail dans les fuites de données (XposedOrNot et LeakCheck)
 • mots de passe volés via Have I Been Pwned : seuls les 5 premiers caractères de l'empreinte SHA-1 quittent le téléphone (k-anonymat)
-• pour les services touchés par une fuite, le lien vers le guide pour activer la validation en deux étapes (2fa.directory)
 • robustesse du mot de passe estimée avec zxcvbn (mots courants, noms, dates, suites, rangées du clavier) avec le temps pour le deviner
 • numéro de téléphone dans les fuites de données, comme dans la version de bureau : avec une clé LeakCheck (facultative, enregistrée uniquement sur le téléphone) la vérification est automatique ; toujours des conseils contre le SIM swap et le smishing
 
