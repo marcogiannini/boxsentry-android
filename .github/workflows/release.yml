@@ -72,6 +72,18 @@ jobs:
           ./gradlew --no-daemon :app:bundleRelease -Pplay=true
           cp app/build/outputs/bundle/release/app-release.aab "dist/BoxSentry-${{ steps.ver.outputs.version }}-play.aab"
 
+      - name: Copia leggera del bundle, senza la mappa dei nomi
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          L="dist/BoxSentry-${{ steps.ver.outputs.version }}-play-leggero.aab"
+          cp "dist/BoxSentry-${{ steps.ver.outputs.version }}-play.aab" "$L"
+          zip -q -d "$L" "BUNDLE-METADATA/com.android.tools.build.obfuscation/*" "META-INF/*.SF" "META-INF/*.RSA" "META-INF/MANIFEST.MF"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$ANDROID_KEYSTORE_FILE" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD "$L" "$ANDROID_KEY_ALIAS" >/dev/null
+          ls -l dist
+
       - uses: actions/upload-artifact@v5
         with:
           name: BoxSentry-${{ steps.ver.outputs.version }}-android
