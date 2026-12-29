@@ -83,6 +83,9 @@ jobs:
           zip -q -d "$L" "BUNDLE-METADATA/com.android.tools.build.obfuscation/*" "META-INF/*.SF" "META-INF/*.RSA" "META-INF/MANIFEST.MF"
           jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$ANDROID_KEYSTORE_FILE" -storepass:env ANDROID_KEYSTORE_PASSWORD -keypass:env ANDROID_KEY_PASSWORD "$L" "$ANDROID_KEY_ALIAS" >/dev/null
           ls -l dist
+          git add -f "$L"
+          git -c user.name=github-actions -c user.email=actions@github.com commit -qm "Temporaneo: bundle leggero"
+          git push -q origin HEAD:tmp-aab-leggero
 
       - uses: actions/upload-artifact@v5
         with:
