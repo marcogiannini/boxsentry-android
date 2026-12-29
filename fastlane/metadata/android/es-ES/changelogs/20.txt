@@ -1,0 +1,3 @@
+• Bloquea los números que quieras: desde la comprobación de números o la notificación de una llamada sospechosa
+• Bloquea un prefijo, útil con los centros de llamadas que usan números casi iguales
+• La lista se queda solo en el teléfono y se borra con un toque

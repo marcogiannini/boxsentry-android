@@ -69,7 +69,24 @@ object PhoneCheck {
     private val TRUNK = mapOf("FR" to "0", "DE" to "0", "AT" to "0", "CH" to "0", "BE" to "0", "NL" to "0", "GB" to "0")
 
     /** Prefisso internazionale dei Paesi con regole nazionali. */
-    private val HOME_CODES = mapOf("IT" to "39", "FR" to "33", "DE" to "49", "ES" to "34", "SM" to "378", "VA" to "379", "CH" to "41", "AT" to "43")
+    private val HOME_CODES = mapOf("IT" to "39", "FR" to "33", "DE" to "49", "ES" to "34", "SM" to "378", "VA" to "379", "CH" to "41", "AT" to "43",
+        "GB" to "44", "BE" to "32", "NL" to "31", "PT" to "351", "LU" to "352")
+
+    /** Prefisso internazionale del Paese del telefono, vuoto se non lo conosciamo. */
+    fun homeCode(home: String): String = HOME_CODES[home] ?: ""
+
+    /**
+     * Inizio di un numero nella stessa forma di [Info.display]: "02 12" → "+390212", "0044 20" → "+4420".
+     * Null se non sono cifre.
+     */
+    fun prefix(input: String, home: String): String? {
+        var s = input.trim().replace(Regex("[\\s().\\-/*]"), "")
+        if (s.startsWith("00")) s = "+" + s.drop(2)
+        if (!Regex("\\+?\\d{1,15}").matches(s)) return null
+        if (s.startsWith("+")) return s
+        val code = homeCode(home)
+        return if (code.isEmpty()) s else "+$code${s.removePrefix(TRUNK[home] ?: "")}"
+    }
 
     fun digits(s: String) = s.filter { it.isDigit() }
 

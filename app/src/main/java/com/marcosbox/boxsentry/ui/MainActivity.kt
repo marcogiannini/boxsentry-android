@@ -208,6 +208,7 @@ fun App(vm: MainViewModel) {
             askRole(Protection.ROLE_CALLS)
         },
         onBlockCalls = vm::setBlockCalls,
+        onCallList = { vm.openTool(Tool.NUMBER) },
         onDnsSettings = { Protection.openDnsSettings(ctx) },
         onDnsTest = vm::testDns,
     )

@@ -1,0 +1,3 @@
+• Bloquez les numéros de votre choix : depuis la vérification de numéro ou la notification d'un appel suspect
+• Bloquez un préfixe, utile contre les centres d'appels aux numéros presque identiques
+• La liste reste uniquement sur le téléphone et s'efface d'un geste

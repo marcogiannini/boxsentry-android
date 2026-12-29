@@ -13,6 +13,7 @@ import com.marcosbox.boxsentry.checks.AppChecks
 import com.marcosbox.boxsentry.checks.AppScan
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.Browsers
+import com.marcosbox.boxsentry.checks.CallList
 import com.marcosbox.boxsentry.checks.Changes
 import com.marcosbox.boxsentry.checks.DeviceChecks
 import com.marcosbox.boxsentry.checks.FileCheck
@@ -105,6 +106,8 @@ data class ProtectionState(
     val callSupported: Boolean = false,
     val callOn: Boolean = false,
     val blockCalls: Boolean = false,
+    /** Numeri e prefissi bloccati dall'utente. */
+    val callList: List<CallList.Rule> = emptyList(),
     val dns: Protection.Dns? = null,
     val dnsTesting: Boolean = false,
 )
@@ -133,6 +136,7 @@ data class UiState(
     val msgResult: List<Finding>? = null,
     val qr: QrState = QrState(),
     val numInput: String = "",
+    val prefixInput: String = "",
     val numResult: List<Finding>? = null,
     val ibanInput: String = "",
     val ibanResult: List<Finding>? = null,
@@ -192,6 +196,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             callSupported = Protection.callGuardSupported(ctx),
             callOn = Protection.callGuardOn(ctx),
             blockCalls = Protection.blockCalls(ctx),
+            callList = CallList.all(ctx),
             dns = runCatching { Protection.dns(ctx) }.getOrNull(),
         )
         _state.update { it.copy(protection = p.copy(dnsTesting = it.protection.dnsTesting)) }
@@ -530,6 +535,39 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         val r = PhoneCheck.check(ctx, n)
         _state.update { it.copy(numResult = r) }
     }
+
+    // ───────── Numeri e prefissi bloccati ─────────
+
+    fun setPrefixInput(s: String) = _state.update { it.copy(prefixInput = s) }
+
+    /** Numero scritto nello strumento, nella forma usata dalla lista. */
+    fun listNumber(input: String): String? = CallList.number(input, PhoneCheck.homeRegion(ctx))
+    fun listPrefix(input: String): CallList.Prefix? = CallList.prefix(input, PhoneCheck.homeRegion(ctx))
+
+    fun blockNumber(input: String) {
+        listNumber(input)?.let { CallList.add(ctx, CallList.Rule(it, prefix = false)) }
+        refreshCallList()
+    }
+
+    fun blockPrefix() {
+        val p = listPrefix(_state.value.prefixInput) ?: return
+        if (p.tooShort) return
+        CallList.add(ctx, CallList.Rule(p.value, prefix = true))
+        _state.update { it.copy(prefixInput = "") }
+        refreshCallList()
+    }
+
+    fun unblock(rule: CallList.Rule) {
+        CallList.remove(ctx, rule)
+        refreshCallList()
+    }
+
+    fun clearCallList() {
+        CallList.clear(ctx)
+        refreshCallList()
+    }
+
+    private fun refreshCallList() = _state.update { it.copy(protection = it.protection.copy(callList = CallList.all(ctx))) }
 
     fun setIbanInput(s: String) = _state.update { it.copy(ibanInput = s, ibanResult = null) }
 

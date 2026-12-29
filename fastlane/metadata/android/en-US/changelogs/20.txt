@@ -1,0 +1,3 @@
+• Block the numbers you want: from Number check or from a suspicious call notification
+• Block a prefix, handy with call centres that ring from nearly identical numbers
+• The list stays on the phone only and can be deleted with one tap

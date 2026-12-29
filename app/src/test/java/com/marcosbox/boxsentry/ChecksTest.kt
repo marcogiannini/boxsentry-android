@@ -4,6 +4,7 @@ import com.marcosbox.boxsentry.checks.DnsTest
 import com.marcosbox.boxsentry.checks.AppChecks
 import com.marcosbox.boxsentry.checks.Area
 import com.marcosbox.boxsentry.checks.CallGuard
+import com.marcosbox.boxsentry.checks.CallList
 import com.marcosbox.boxsentry.checks.Changes
 import com.marcosbox.boxsentry.checks.History
 import com.marcosbox.boxsentry.checks.Sensitive
@@ -537,6 +538,36 @@ class ChecksTest {
         assertEquals(CallGuard.Verdict.OK, CallGuard.judge("+1 212 555 1234", "IT").verdict)
         assertEquals(CallGuard.Verdict.FOREIGN, CallGuard.judge("+33 6 12 34 56 78", "IT").verdict)
         assertEquals(CallGuard.Verdict.OK, CallGuard.judge("", "IT").verdict)
+    }
+
+    @Test fun callListRules() {
+        val number = CallList.Rule(CallList.number("02 1234 5678", "IT")!!, prefix = false)
+        assertEquals("+390212345678", number.value)
+        assertEquals("+390299", CallList.prefix("02 99", "IT")!!.value)
+        assertEquals("+390299", CallList.prefix("0039 02 99*", "IT")!!.value)
+        assertEquals("+33162", CallList.prefix("01 62", "FR")!!.value)
+        assertEquals("+442079", CallList.prefix("020 79", "GB")!!.value)
+        assertEquals("+442079460000", CallList.number("020 7946 0000", "GB"))
+        assertNull(CallList.prefix("", "IT"))
+        assertNull(CallList.prefix("abc", "IT"))
+        // Mai tutta l'Italia; i prefissi ampi si possono bloccare, ma con un avviso.
+        assertTrue(CallList.prefix("+39", "IT")!!.tooShort)
+        assertTrue(CallList.prefix("0", "IT")!!.tooShort)
+        assertTrue(CallList.prefix("02", "IT")!!.let { !it.tooShort && it.wide })
+        assertTrue(CallList.prefix("+216", "IT")!!.let { !it.tooShort && it.wide })
+        assertTrue(CallList.prefix("02 9988", "IT")!!.let { !it.tooShort && !it.wide })
+
+        val rules = listOf(number, CallList.Rule("+390299", prefix = true))
+        assertEquals(rules.toSet(), CallList.decode(CallList.encode(rules)).toSet())
+        assertTrue(CallList.decode(setOf("x|123", "n|abc", "p|", "")).isEmpty())
+        // Lo stesso numero, scritto con o senza prefisso internazionale.
+        assertEquals(number, CallGuard.judge("+39 02 12345678", "IT", rules).rule)
+        assertEquals(number, CallGuard.judge("0212345678", "IT", rules).rule)
+        assertEquals(true, CallGuard.judge("0299887766", "IT", rules).rule?.prefix)
+        // Un numero più lungo non è lo stesso numero; gli altri passano.
+        assertNull(CallGuard.judge("02123456789", "IT", rules).rule)
+        assertEquals(CallGuard.Verdict.OK, CallGuard.judge("06 1234 5678", "IT", rules).verdict)
+        assertEquals(CallGuard.Verdict.SUSPICIOUS, CallGuard.judge("899 123 456", "IT", rules).verdict)
     }
 
     @Test fun scoreHistory() {

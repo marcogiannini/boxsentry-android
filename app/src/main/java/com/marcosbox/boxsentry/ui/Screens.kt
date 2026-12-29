@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.dp
 import com.marcosbox.boxsentry.BuildConfig
 import com.marcosbox.boxsentry.R
 import com.marcosbox.boxsentry.checks.Area
+import com.marcosbox.boxsentry.checks.CallList
 import com.marcosbox.boxsentry.checks.Changes
 import com.marcosbox.boxsentry.checks.Finding
 import com.marcosbox.boxsentry.checks.Ignored
@@ -339,6 +340,7 @@ class ProtectionActions(
     val onBrowser: (String) -> Unit,
     val onCalls: () -> Unit,
     val onBlockCalls: (Boolean) -> Unit,
+    val onCallList: () -> Unit,
     val onDnsSettings: () -> Unit,
     val onDnsTest: () -> Unit = {},
 )
@@ -408,6 +410,10 @@ private fun ProtectionCard(p: ProtectionState, a: ProtectionActions) {
             StatusLine(p.callOn, stringResource(R.string.prot_calls_on), stringResource(R.string.prot_calls_off))
             if (p.callOn) {
                 SwitchRow(stringResource(R.string.prot_block), stringResource(R.string.prot_block_sub), p.blockCalls, a.onBlockCalls)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.cl_count, p.callList.size), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = a.onCallList) { Text(stringResource(R.string.cl_manage)) }
+                }
             } else {
                 Text(stringResource(R.string.prot_calls_how), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Button(onClick = a.onCalls) { Text(stringResource(R.string.prot_turn_on)) }
@@ -1064,7 +1070,71 @@ private fun NumberTool(s: UiState, vm: MainViewModel) {
                 PasteButton(vm::setNumInput)
             }
         }
-        s.numResult?.let { FindingList(it) }
+        s.numResult?.let { result ->
+            FindingList(result)
+            val number = remember(s.numInput) { vm.listNumber(s.numInput) }
+            if (number != null) {
+                val rule = CallList.Rule(number, prefix = false)
+                if (rule in s.protection.callList) {
+                    OutlinedButton(onClick = { vm.unblock(rule) }) { Text(stringResource(R.string.cl_unblock)) }
+                } else {
+                    Button(onClick = { vm.blockNumber(s.numInput) }) { Text(stringResource(R.string.cl_block)) }
+                }
+            }
+        }
+        CallListCard(s, vm)
+    }
+}
+
+/** Numeri e prefissi che l'utente ha scelto di bloccare. */
+@Composable
+private fun CallListCard(s: UiState, vm: MainViewModel) {
+    val p = s.protection
+    var askClear by rememberSaveable { mutableStateOf(false) }
+    SectionCard(stringResource(R.string.cl_title), stringResource(R.string.cl_sub)) {
+        when {
+            !p.callSupported -> Text(stringResource(R.string.prot_calls_unsupported), style = MaterialTheme.typography.bodyMedium, color = Severity.WARNING.color())
+            !p.callOn -> Text(stringResource(R.string.cl_off), style = MaterialTheme.typography.bodyMedium, color = Severity.WARNING.color())
+        }
+        OutlinedTextField(
+            value = s.prefixInput, onValueChange = vm::setPrefixInput, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.cl_prefix_hint)) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+        )
+        val prefix = remember(s.prefixInput) { vm.listPrefix(s.prefixInput) }
+        if (prefix != null) {
+            if (prefix.tooShort) {
+                Text(stringResource(R.string.cl_prefix_short), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            } else {
+                Text(stringResource(R.string.cl_prefix_preview, prefix.value), style = MaterialTheme.typography.bodySmall)
+                if (prefix.wide) Text(stringResource(R.string.cl_prefix_wide), style = MaterialTheme.typography.bodySmall, color = Severity.WARNING.color())
+            }
+        }
+        Button(onClick = vm::blockPrefix, enabled = prefix != null && !prefix.tooShort) { Text(stringResource(R.string.cl_prefix_add)) }
+        p.callList.forEach { rule ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(if (rule.prefix) "${rule.value}…" else rule.value, style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(if (rule.prefix) R.string.cl_is_prefix else R.string.cl_is_number), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                TextButton(onClick = { vm.unblock(rule) }) { Text(stringResource(R.string.cl_remove)) }
+            }
+        }
+        if (p.callList.isNotEmpty()) TextButton(onClick = { askClear = true }) { Text(stringResource(R.string.cl_clear)) }
+        Text(stringResource(R.string.cl_privacy), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+    if (askClear) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { askClear = false },
+            text = { Text(stringResource(R.string.cl_clear_ask)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    askClear = false
+                    vm.clearCallList()
+                }) { Text(stringResource(R.string.cl_clear)) }
+            },
+            dismissButton = { TextButton(onClick = { askClear = false }) { Text(stringResource(R.string.ign_cancel)) } },
+        )
     }
 }
 
