@@ -23,6 +23,13 @@ SHORT = {
 
 # Note di versione brevi (massimo 500 caratteri) per versionCode.
 CHANGELOGS = {
+    20: {
+        "it-IT": "• Blocca i numeri che vuoi: da Controllo numero o dalla notifica di una chiamata sospetta\n• Blocca un prefisso, utile con i call center che chiamano da numeri quasi uguali\n• La lista resta solo sul telefono e si cancella con un tocco",
+        "en-US": "• Block the numbers you want: from Number check or from a suspicious call notification\n• Block a prefix, handy with call centres that ring from nearly identical numbers\n• The list stays on the phone only and can be deleted with one tap",
+        "fr-FR": "• Bloquez les numéros de votre choix : depuis la vérification de numéro ou la notification d'un appel suspect\n• Bloquez un préfixe, utile contre les centres d'appels aux numéros presque identiques\n• La liste reste uniquement sur le téléphone et s'efface d'un geste",
+        "de-DE": "• Blockiere beliebige Nummern: in der Nummernprüfung oder über die Benachrichtigung zu einem verdächtigen Anruf\n• Blockiere eine Vorwahl, praktisch bei Callcentern mit fast gleichen Nummern\n• Die Liste bleibt nur auf dem Telefon und lässt sich mit einem Tippen löschen",
+        "es-ES": "• Bloquea los números que quieras: desde la comprobación de números o la notificación de una llamada sospechosa\n• Bloquea un prefijo, útil con los centros de llamadas que usan números casi iguales\n• La lista se queda solo en el teléfono y se borra con un toque",
+    },
     19: {
         "it-IT": "• «La conosco»: smetti di ricevere avvisi sulle app di cui ti fidi, una per una, e riattivali quando vuoi\n• Novità dall'ultimo controllo: app nuove e app che hanno ottenuto permessi delicati\n• Nuovi controlli: tastiere aggiunte, app che possono comparire sopra le altre e app che possono installarne altre\n• Avviso per le nuove app installate fuori dagli store\n• Riconosciute meglio le app installate da un APK",
         "en-US": "• «I know it»: stop warnings about apps you trust, one by one, and restore them any time\n• New since the last check: new apps and apps that got sensitive permissions\n• New checks: added keyboards, apps that can appear over others and apps that can install other apps\n• Alert for new apps installed outside the stores\n• Better detection of apps installed from an APK",
@@ -86,6 +93,7 @@ CHANGELOGS = {
 DETAILS = (
     "- la gravità sale", "- severity goes up", "- la gravité augmente", "- la gravedad sube", "- die Schwere steigt",
     "- per i servizi coinvolti in", "- for the services involved", "- pour les services touchés", "- para los servicios afectad", "- für die von einem Datenlec",
+    "- DNS che falsifica", "- DNS that forges",
     "- **avvisi ignorati**", "- **ignored warnings**", "- **alertes ignorées**", "- **avisos ignorados**", "- **ignorierte Warnungen**",
 )
 

@@ -10,7 +10,8 @@ from strings_g import S as G, P as PG
 from strings_h import S as H, P as PH
 from strings_i import S as I, P as PI
 from strings_j import S as J, P as PJ
-S = {**A, **B, **C, **D, **E, **F, **G, **H, **I, **J}
+from strings_k import S as K
+S = {**A, **B, **C, **D, **E, **F, **G, **H, **I, **J, **K}
 P = {**P, **PD, **PE, **PF, **PG, **PH, **PI, **PJ}
 LANGS = ["", "-it", "-fr", "-de", "-es"]
 ORDER = [1, 0, 2, 3, 4]  # values = en

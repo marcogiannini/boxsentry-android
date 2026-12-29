@@ -2,7 +2,7 @@
 
 *[English version below](#privacy-policy-boxsentry-for-android)*
 
-Ultimo aggiornamento: 28 dicembre 2026
+Ultimo aggiornamento: 29 dicembre 2026
 
 BoxSentry per Android («l'app») è un'app gratuita e open source sviluppata da Marco Giannini (Marco's Box, [marcosbox.com](https://www.marcosbox.com)). Questa informativa spiega quali dati usa l'app e dove vanno.
 
@@ -20,7 +20,8 @@ Restano sul telefono, senza essere inviati a nessuno:
 - il testo dei messaggi, dei QR code, dei numeri di telefono, degli IBAN e dei file che l'utente fa controllare (per messaggi e QR code vengono controllati online solo i link che contengono);
 - l'elenco delle app viste nell'ultimo controllo, con i loro permessi delicati, e gli avvisi che l'utente ha scelto di ignorare, salvati nella memoria privata dell'app;
 - lo storico del punteggio, le preferenze, le email scelte per il controllo automatico e l'eventuale chiave LeakCheck, salvati nella memoria privata dell'app;
-- il numero di chi chiama, quando il filtro chiamate è attivo: viene analizzato solo sul telefono e Android non lo passa all'app per i contatti in rubrica.
+- il numero di chi chiama, quando il filtro chiamate è attivo: viene analizzato solo sul telefono e Android non lo passa all'app per i contatti in rubrica. BoxSentry non tiene un registro delle chiamate;
+- i numeri e i prefissi che l'utente sceglie di bloccare, salvati nella memoria privata dell'app: solo il numero o il prefisso, senza nomi, date o note. Non compaiono nel report, non vengono condivisi con altri utenti e si cancellano uno per uno, tutti insieme con «Cancella tutta la lista» o disinstallando l'app.
 
 ## Dati inviati a servizi esterni
 
@@ -59,7 +60,7 @@ Le modifiche a questa informativa vengono pubblicate in questa pagina. Per doman
 
 # Privacy policy: BoxSentry for Android
 
-Last updated: 28 December 2026
+Last updated: 29 December 2026
 
 BoxSentry for Android ("the app") is a free, open-source app developed by Marco Giannini (Marco's Box, [marcosbox.com](https://www.marcosbox.com)). This policy explains what data the app uses and where it goes.
 
@@ -71,7 +72,7 @@ BoxSentry for Android ("the app") is a free, open-source app developed by Marco 
 
 ## Data that stays on the phone
 
-The following stays on the phone and is not sent anywhere: the phone's settings, the list of installed apps and their permissions; the text of messages, QR codes, phone numbers, IBANs and files the user checks (for messages and QR codes only the links they contain are checked online); the list of apps seen in the last check with their sensitive permissions, ignored warnings, score history, preferences, emails chosen for the automatic check and any LeakCheck key, stored in the app's private storage; the caller's number when the call filter is on, analysed only on the phone (Android does not pass calls from contacts to the app).
+The following stays on the phone and is not sent anywhere: the phone's settings, the list of installed apps and their permissions; the text of messages, QR codes, phone numbers, IBANs and files the user checks (for messages and QR codes only the links they contain are checked online); the list of apps seen in the last check with their sensitive permissions, ignored warnings, score history, preferences, emails chosen for the automatic check and any LeakCheck key, stored in the app's private storage; the caller's number when the call filter is on, analysed only on the phone (Android does not pass calls from contacts to the app; BoxSentry keeps no call log); the numbers and prefixes the user chooses to block, stored in the app's private storage as just the number or prefix, with no names, dates or notes. They are not in the report, are not shared with other users, and can be deleted one by one, all at once with «Delete the whole list», or by uninstalling the app.
 
 ## Data sent to external services
 

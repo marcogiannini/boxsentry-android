@@ -1,0 +1,3 @@
+• Blockiere beliebige Nummern: in der Nummernprüfung oder über die Benachrichtigung zu einem verdächtigen Anruf
+• Blockiere eine Vorwahl, praktisch bei Callcentern mit fast gleichen Nummern
+• Die Liste bleibt nur auf dem Telefon und lässt sich mit einem Tippen löschen

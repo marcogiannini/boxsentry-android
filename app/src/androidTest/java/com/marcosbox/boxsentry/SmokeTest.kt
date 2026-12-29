@@ -154,6 +154,22 @@ class SmokeTest {
         screenshot()
         rule.runOnUiThread { vm.closeTool() }
 
+        // Numeri e prefissi bloccati: si aggiungono, si vedono e si cancellano.
+        tool(Tool.NUMBER)
+        rule.runOnUiThread {
+            vm.setNumInput("+39 02 1234 5678")
+            vm.checkNumber()
+        }
+        rule.onNodeWithText(s(R.string.cl_block)).performScrollTo().performClick()
+        rule.runOnUiThread { vm.setPrefixInput("+39 02 9988") }
+        rule.onNodeWithText(s(R.string.cl_prefix_add)).performScrollTo().performClick()
+        rule.waitUntil(10_000) { vm.state.value.protection.callList.size == 2 }
+        rule.onNodeWithText("+39029988…").performScrollTo()
+        screenshot()
+        rule.runOnUiThread { vm.clearCallList() }
+        rule.waitUntil(10_000) { vm.state.value.protection.callList.isEmpty() }
+        rule.runOnUiThread { vm.closeTool() }
+
         // Guida «Mi hanno truffato».
         tool(Tool.SCAMMED)
         rule.onNodeWithText(s(R.string.scam_card)).performClick()
